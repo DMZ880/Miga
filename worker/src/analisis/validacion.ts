@@ -28,14 +28,15 @@ const CAMPOS_NUTRIENTES = [
 
 /**
  * Esquema JSON (subconjunto que admite Gemini) que se pide a la IA.
- * Debe describir lo mismo que comprueba `validarAnalisis`.
+ * Debe describir los mismos campos que comprueba `validarAnalisis`. Va sin `minimum` ni
+ * `maxItems` a propósito: Gemini rechaza el esquema por complejo ("too many states") y esos
+ * límites ya los comprueba `validarAnalisis`.
  */
 export const ESQUEMA_ANALISIS = {
   type: 'object',
   properties: {
     alimentos: {
       type: 'array',
-      maxItems: MAX_ALIMENTOS,
       items: {
         type: 'object',
         properties: {
@@ -44,13 +45,13 @@ export const ESQUEMA_ANALISIS = {
             type: 'string',
             description: 'Cantidad aproximada tal y como la diría una persona',
           },
-          gramos: { type: 'number', minimum: 0, description: 'Peso estimado en gramos' },
-          kcal: { type: 'number', minimum: 0, description: 'Kilocalorías' },
-          proteinas: { type: 'number', minimum: 0, description: 'Gramos de proteína' },
-          carbohidratos: { type: 'number', minimum: 0, description: 'Gramos de carbohidratos' },
-          grasas: { type: 'number', minimum: 0, description: 'Gramos de grasa' },
-          fibra: { type: 'number', minimum: 0, description: 'Gramos de fibra' },
-          azucares: { type: 'number', minimum: 0, description: 'Gramos de azúcares' },
+          gramos: { type: 'number', description: 'Peso estimado en gramos' },
+          kcal: { type: 'number', description: 'Kilocalorías' },
+          proteinas: { type: 'number', description: 'Gramos de proteína' },
+          carbohidratos: { type: 'number', description: 'Gramos de carbohidratos' },
+          grasas: { type: 'number', description: 'Gramos de grasa' },
+          fibra: { type: 'number', description: 'Gramos de fibra' },
+          azucares: { type: 'number', description: 'Gramos de azúcares' },
         },
         required: ['nombre', 'cantidad', 'gramos', ...CAMPOS_NUTRIENTES],
       },

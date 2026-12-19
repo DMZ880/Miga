@@ -35,7 +35,14 @@ export default {
           claves: clavesFirebase,
         }),
       limite: limiteDe(env),
-      ia: new ProveedorGemini({ claveApi: env.GEMINI_API_KEY, modelo: env.GEMINI_MODELO }),
+      // Se crea al analizar: si falta la clave, falla ese análisis (502) y no todo el Worker
+      ia: {
+        analizarTexto: (texto) =>
+          new ProveedorGemini({
+            claveApi: env.GEMINI_API_KEY,
+            modelo: env.GEMINI_MODELO,
+          }).analizarTexto(texto),
+      },
       origenesPermitidos: leerOrigenes(env.ORIGENES_PERMITIDOS),
       zonaHoraria: env.ZONA_HORARIA,
     })
