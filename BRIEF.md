@@ -1,0 +1,102 @@
+# Brief: Miga
+
+> Alcance estimado: Mediano (con camino a producción) · Fecha: 2026-12-18 · Estado: Confirmado
+
+## Resumen
+Miga (antes FitEat) es una app móvil de control nutricional. Analiza una comida a partir de una foto o una descripción escrita y estima calorías y macronutrientes con IA. Permite corregir los valores, guardar las comidas y seguir el progreso frente a unos objetivos. Empieza para uso personal y de amigos, pero se construye de forma profesional para publicarse en Play Store más adelante.
+
+## Objetivo y criterio de éxito
+- **Objetivo:** una app de nutrición rápida y fiable: hacer una foto, recibir el análisis y guardar la comida en pocos pasos.
+- **Sabremos que funciona cuando:**
+  - Cualquiera instala el APK y analiza su primera comida **sin configurar ninguna clave**.
+  - De la foto a la comida guardada se llega en 3 toques o menos.
+  - Los datos no se pierden al cerrar la app y se pueden recuperar al cambiar de móvil (con la copia opcional).
+  - El código vive en GitHub y cada fase genera un APK instalable.
+
+## Usuarios
+- **Usuario final (cualquiera):** registra comidas, ve su resumen diario y su progreso. Al principio, tú y tus amigos; más adelante, público general en Play Store.
+- No hay roles ni panel de administración.
+
+## Alcance
+
+### ✅ Sí entra (MVP)
+- **Análisis con IA por foto y por texto** (por ejemplo, "arroz con pollo casero"): alimentos detectados, cantidad aproximada, calorías, proteínas, carbohidratos, grasas, fibra, azúcares y nivel de confianza, siempre indicando que los valores son aproximados.
+- **Corrección manual:** editar cantidades, quitar alimentos o añadir ingredientes a mano.
+- **Historial diario** de comidas y **resumen del día** frente al objetivo.
+- **Perfil y objetivos:** calorías diarias, proteína objetivo, perder, mantener o ganar peso.
+- **Gráficos de progreso** (semana y mes).
+- **Favoritos y comidas repetidas**, para añadirlas con un toque.
+- **Uso sin registro**, con **copia opcional** mediante "Iniciar sesión con Google".
+- **Límite diario de análisis por usuario**, para controlar costes.
+- Textos en español, preparados para traducirse.
+
+### ❌ No entra (excluido a propósito)
+- **Pagos y suscripciones:** sin versión premium ni cobros.
+- **Pedir al usuario una clave de API:** la IA se llama siempre desde un backend propio.
+- **Registro obligatorio:** la app se usa al instante.
+- **Reutilizar tal cual el código antiguo (ZIP v7):** se usa solo como referencia de funcionalidad. Su código fuente está desactualizado y la versión buena solo existe compilada.
+
+### 🤔 A barajar (futuro, no se construye ahora)
+- **Escáner de código de barras** para productos envasados (por ejemplo, con Open Food Facts).
+- **Health Connect:** sincronizar peso, pasos y calorías quemadas.
+- Contrastar las estimaciones de la IA con una base de datos nutricional (por ejemplo, USDA FoodData Central).
+- Modelo de financiación para Play Store (ver preguntas abiertas).
+
+## Cómo se desarrolla
+| Aspecto | Decisión |
+|---|---|
+| Plataforma | Android primero (APK y luego Play Store). Capacitor deja abierta una versión iOS |
+| Stack | React + TypeScript + Vite + Capacitor, con componentes pequeños y separados por funcionalidad |
+| Datos / persistencia | Local primero, en una base de datos del móvil (SQLite o IndexedDB, no `localStorage`). Copia opcional en la nube al iniciar sesión |
+| Autenticación | Anónima e invisible para el usuario por defecto. Google opcional para copia y cambio de móvil |
+| IA | Google Gemini (modelo Flash actual), llamado desde el backend y nunca con la clave dentro de la app. Proveedor fácil de cambiar |
+| Backend | Firebase (Auth, App Check, Firestore y Gemini mediante Firebase AI Logic o una función propia). Se confirma en la Fase 0 |
+| Despliegue | GitHub y GitHub Actions para compilar el APK automáticamente. Firma de release para Play Store en la fase final |
+| Diseño / estilo | **Rediseño completo:** nueva identidad visual, modo oscuro y accesibilidad (contraste, tamaños de texto) |
+| Idioma | Español, con textos separados (i18n) para añadir inglés después |
+| Nombre | **Miga** (antes FitEat). `com.miga.app` ya lo usa otra app en Play Store: se propone `io.github.dmz880.miga` como identificador Android, a confirmar en la Fase 0 porque no se puede cambiar tras publicar |
+| Tests y calidad | Checks de CI generados con tu skill y definidos en `.github/workflows/ci.yml` (check `checks`: formato, lint, tipos, tests, build, sin llamadas directas a Gemini y APK si cambia la parte nativa), obligatorios en cada PR. Además: TypeScript estricto, ESLint y Prettier, tests unitarios de la lógica (cálculos, límites, guardado) y pruebas en móvil real en cada fase |
+
+## Restricciones
+- **Presupuesto:** gratis mientras sea para ti y tus amigos (capas gratuitas de Gemini y Firebase).
+- **Datos de salud:** de cara a Play Store hará falta una política de privacidad, la opción de borrar todos los datos y no guardar las fotos en el servidor.
+- **Plazo:** sin fecha fija.
+
+## Supuestos (decididos por Claude, revisables)
+- **Cuentas:** como pediste que lo decidiera yo, sin registro y con copia opcional con Google. Es lo más cómodo para el usuario y lo que mejor encaja con Play Store.
+- **Backend con Firebase:** tiene capa gratuita, login de Google sencillo y protección contra abusos (App Check). Si en la Fase 0 aparece un obstáculo (por ejemplo, que pida tarjeta), se valora Supabase o Cloudflare Workers.
+- **Probable causa del error "algo salió mal" del v7:** la app llamaba a `gemini-2.0-flash`, un modelo que Google ha ido retirando. Se comprobará, aunque en la nueva versión no importa porque el modelo se elige en el backend.
+- **El ZIP v7 queda como referencia**, no como base del código.
+
+## Preguntas abiertas (no bloquean el inicio)
+- **Financiación al llegar a Play Store:** límite gratuito generoso, anuncios discretos o aportación voluntaria. Se decide con datos reales de uso.
+- **Capa gratuita de Gemini:** Google puede usar esos datos para mejorar sus modelos. Antes de publicar, decidir si se pasa a la capa de pago, que no hace ese uso.
+
+## Plan por fases
+- **Fase previa – Repositorio y checks:** crear el repositorio en GitHub, proteger `main` para que solo se integre mediante PR con checks en verde y generar los checks con tu skill. → entregable: repositorio listo, donde cualquier PR pasa por los checks.
+
+A partir de aquí, cada fase se entrega mediante una o varias PR.
+
+0. **Arranque:** proyecto React + TS + Capacitor vacío pero compilable, GitHub Actions que genera el APK, proyecto Firebase y prueba de una llamada a Gemini desde el backend. → entregable: APK "hola mundo" instalable y llamada de IA funcionando.
+1. **Diseño:** nueva identidad visual (colores, tipografía, logo e iconos) y prototipo de las pantallas clave. → entregable: diseño aprobado por ti antes de programar pantallas.
+2. **Núcleo:** pantalla de bienvenida, perfil y objetivos, análisis por foto y por texto, corrección manual y guardado. → entregable: APK con el flujo foto → análisis → guardar.
+3. **Seguimiento:** historial, resumen diario y favoritos o comidas repetidas. → entregable: APK de uso diario completo.
+4. **Progreso y nube:** gráficos, límite diario de análisis y copia opcional con Google. → entregable: APK candidato a versión 1.0.
+5. **Preparar Play Store:** modo oscuro, accesibilidad, rendimiento, política de privacidad, borrado de datos, firma de release y prueba cerrada con amigos. → entregable: versión lista para publicar.
+
+## Forma de trabajar
+- **Flujo de Git: commits y Pull Requests.** Ningún cambio va directo a `main`:
+  1. Cada tarea o cambio se hace en su propia rama (por ejemplo, `feat/analisis-foto` o `fix/guardado-historial`).
+  2. Los commits son pequeños y tienen mensajes claros.
+  3. Al terminar, se abre una **PR** hacia `main` con la descripción del cambio.
+  4. La PR solo se integra cuando **pasan todos los checks** del repositorio y tú la has revisado. Claude nunca hace el merge por su cuenta.
+- **Excepción "yolo" para cambios minúsculos:** si un cambio es mínimo y pasar los checks no aporta nada, se integra **sin esperar a los checks**.
+  - **Cuándo vale:** erratas, textos o traducciones, comentarios, documentación (README, BRIEF) o un ajuste visual trivial (un color, un margen).
+  - **Cuándo nunca vale:** lógica de la app, dependencias, configuración de build o CI, backend, Firebase, reglas de seguridad o cualquier cosa que toque datos del usuario. Ante la duda, se hace el flujo normal.
+  - **Cómo se decide:** Claude lo propone diciendo "esto es un yolo" y tú lo apruebas. Sigue yendo en su rama y su PR, para que quede registrado, pero se integra sin esperar a los checks.
+  - Si se activa la protección de `main` que exige checks, el merge yolo necesitará tu permiso de administrador para saltársela.
+- **Checks del repositorio antes de desarrollar:** los checks de CI se generan con **la skill que estás preparando**. No se escribe código de la app hasta que estén en marcha.
+- **Revisión:** por fases cortas. Cada fase termina con un APK que pruebas en tu móvil.
+- **Autonomía de Claude:** decide lo técnico y te consulta lo importante (diseño, costes, cambios de alcance).
+- **Control de versiones:** GitHub desde el primer día, para que no se vuelva a perder el código.
+- **Entre sesiones:** este `BRIEF.md` irá en la raíz del repositorio y sirve de contrato. Si algo de "No entra" o "A barajar" se quiere añadir, se pregunta antes y se actualiza el brief.

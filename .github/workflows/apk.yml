@@ -1,0 +1,61 @@
+# Genera el APK debug instalable tras cada merge a main.
+# También se puede lanzar a mano (Actions > APK > Run workflow) sobre cualquier
+# rama, por ejemplo para probar en el móvil una PR antes de integrarla.
+# No es un check de PR: no lo pongas como requerido.
+name: APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true # solo importa el APK más reciente de cada rama
+
+env:
+  JAVA_VERSION: '21'
+
+jobs:
+  apk-debug:
+    name: apk-debug
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Build web y sincronizar Capacitor
+        run: |
+          npm ci
+          npm run build
+          npx cap sync android
+
+      - name: Compilar APK debug
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: miga-debug-${{ github.sha }}
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14

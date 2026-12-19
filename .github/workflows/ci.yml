@@ -1,0 +1,121 @@
+# Checks obligatorios de cada PR hacia main.
+# Check requerido en la protección de rama: "checks" (no cambies el nombre del job).
+#
+# Contrato con el proyecto (lo crea la Fase 0):
+#   - .nvmrc con la versión de Node y package-lock.json versionado
+#   - scripts npm: format:check, lint, typecheck, test, build
+#     (sin --if-present a propósito: si falta un script, el check falla)
+#   - "test" debe ser "vitest run" SIN --passWithNoTests (0 tests => fallo)
+#   - proyecto Android de Capacitor versionado en android/
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  JAVA_VERSION: '21' # Capacitor 7+ exige JDK 21
+
+jobs:
+  checks:
+    name: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # merge commit + punta de main: basta para el diff de la PR
+          persist-credentials: false
+
+      - name: Detectar qué ha cambiado
+        id: cambios
+        env:
+          EVENTO: ${{ github.event_name }}
+        run: |
+          ejecutar=true
+          android=true
+          if [ "$EVENTO" = "pull_request" ] && archivos=$(git diff --name-only HEAD^1 HEAD 2>/dev/null) && [ -n "$archivos" ]; then
+            # Solo documentación => se saltan las validaciones (el check se publica igual)
+            if ! printf '%s\n' "$archivos" | grep -Eqv '^(docs/|.*\.md$|LICENSE$)'; then
+              ejecutar=false
+            fi
+            # El APK solo se compila si cambia algo que puede romper la parte nativa
+            if ! printf '%s\n' "$archivos" | grep -Eq '^(android/|package(-lock)?\.json$|capacitor\.config\.|\.nvmrc$|\.github/)'; then
+              android=false
+            fi
+          fi
+          # Ante error en el diff o evento distinto de PR se ejecuta todo
+          [ "$ejecutar" = true ] || android=false
+          echo "ejecutar=$ejecutar" >> "$GITHUB_OUTPUT"
+          echo "android=$android" >> "$GITHUB_OUTPUT"
+          echo "Validaciones web: $ejecutar · Compilación Android: $android"
+
+      - uses: actions/setup-node@v7
+        if: steps.cambios.outputs.ejecutar == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Instalar dependencias (lockfile)
+        if: steps.cambios.outputs.ejecutar == 'true'
+        run: npm ci
+
+      # Baratos primero: fallan en segundos
+      - name: Formato (Prettier)
+        if: steps.cambios.outputs.ejecutar == 'true'
+        run: npm run format:check
+
+      - name: Lint (ESLint)
+        if: steps.cambios.outputs.ejecutar == 'true'
+        run: npm run lint
+
+      - name: Tipos (TypeScript estricto)
+        if: steps.cambios.outputs.ejecutar == 'true'
+        run: npm run typecheck
+
+      - name: Tests unitarios
+        if: steps.cambios.outputs.ejecutar == 'true'
+        run: npm test
+
+      - name: Build web (Vite)
+        if: steps.cambios.outputs.ejecutar == 'true'
+        run: npm run build
+
+      # La IA se llama siempre desde el backend (BRIEF). La v7 llamaba a
+      # generativelanguage.googleapis.com desde la app: esto impide que vuelva.
+      - name: La app no llama a Gemini directamente
+        if: steps.cambios.outputs.ejecutar == 'true'
+        run: |
+          if [ ! -d dist ] || [ -z "$(ls -A dist)" ]; then
+            echo "::error::No existe dist/ o está vacío: el check no puede revisar el bundle."
+            exit 1
+          fi
+          if grep -rlE 'generativelanguage\.googleapis\.com' dist/; then
+            echo "::error::El bundle de la app contiene llamadas directas a la API de Gemini. La IA debe ir por el backend."
+            exit 1
+          fi
+          echo "OK: sin llamadas directas a Gemini en dist/"
+
+      - uses: actions/setup-java@v6
+        if: steps.cambios.outputs.android == 'true'
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - uses: gradle/actions/setup-gradle@v6 # caché de Gradle + validación del wrapper
+        if: steps.cambios.outputs.android == 'true'
+
+      - name: Compilar APK debug
+        if: steps.cambios.outputs.android == 'true'
+        run: |
+          npx cap sync android
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleDebug
