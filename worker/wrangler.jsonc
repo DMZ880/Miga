@@ -1,0 +1,27 @@
+// Configuración del Worker de Miga. Despliegue manual: ver worker/README.md.
+// Aquí solo van valores públicos; la clave de Gemini es un secreto (wrangler secret put).
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "miga-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-16",
+  "observability": { "enabled": true },
+  "vars": {
+    "FIREBASE_PROJECT_ID": "miga-f5127",
+    "GEMINI_MODELO": "gemini-3.5-flash-lite",
+    "LIMITE_DIARIO": "20",
+    "ZONA_HORARIA": "Europe/Madrid",
+    // https://localhost: WebView de Capacitor en Android. http://localhost:5173: npm run dev
+    "ORIGENES_PERMITIDOS": "https://localhost,http://localhost:5173",
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "miga",
+      "database_id": "2ad637c6-b0ac-41b6-ada3-ec341f2cd5a2",
+      "migrations_dir": "migrations",
+    },
+  ],
+  // Borra cada noche el uso diario de hace más de 7 días
+  "triggers": { "crons": ["30 3 * * *"] },
+}

@@ -1,0 +1,86 @@
+# Worker de Miga (backend de IA)
+
+Cloudflare Worker que recibe el análisis de una comida desde la app, comprueba quién lo pide y llama a Gemini. La clave de Gemini solo vive aquí, como secreto del Worker: nunca en la app ni en el repo.
+
+```
+App (Capacitor / navegador)
+  │  Firebase Auth anónima → ID token
+  ▼
+POST /analizar  { "texto": "arroz con pollo casero" }
+  Authorization: Bearer <ID token>
+  │
+  ├─ CORS: solo https://localhost (APK) y http://localhost:5173 (npm run dev)
+  ├─ Verifica el ID token: firma RS256 con las claves públicas de Google, aud, iss, exp, iat, auth_time
+  ├─ Límite diario por usuario en D1 (sentencia atómica; si la IA falla, se devuelve el uso)
+  ├─ ProveedorIA → Gemini (Interactions API v1, salida JSON con esquema, store: false)
+  └─ Valida el JSON de la IA y suma el total
+```
+
+## Respuestas
+
+- `200` `{ analisis: { alimentos[], confianza }, total, uso: { usados, limite, restantes } }`
+- Errores: `{ error: { codigo } }` con `no_autorizado` (401), `peticion_no_valida` (400), `limite_diario` (429, incluye `uso`), `origen_no_permitido` (403), `ia_saturada` (503), `ia_no_disponible` (502), `error_interno` (500).
+- `GET /salud` → `{ ok: true }` (sin autenticación, para comprobar el despliegue).
+
+El contrato está en [`src/analisis/contrato.ts`](src/analisis/contrato.ts) y la app importa sus tipos.
+
+## Configuración
+
+| Qué | Dónde | Secreto |
+|---|---|---|
+| `GEMINI_API_KEY` | `wrangler secret put` | **Sí** |
+| `FIREBASE_PROJECT_ID` | `vars` de `wrangler.jsonc` | No |
+| `GEMINI_MODELO` (`gemini-3.5-flash-lite`) | `vars` | No |
+| `LIMITE_DIARIO` (análisis por usuario y día) | `vars` | No |
+| `ZONA_HORARIA` (cuándo empieza el día) | `vars` | No |
+| `ORIGENES_PERMITIDOS` (CORS, separados por comas) | `vars` | No |
+| Base de datos D1 `miga` | `d1_databases` | No (el id no da acceso) |
+
+Para cambiar el modelo o el límite: edita `vars` y vuelve a desplegar.
+
+## Primer despliegue (manual, una vez)
+
+Todo desde la raíz del repo. Requiere la cuenta gratuita de Cloudflare.
+
+```powershell
+npx wrangler login
+npx wrangler d1 create miga
+```
+
+1. Copia el `database_id` que imprime `d1 create` en `worker/wrangler.jsonc` y pon el id del proyecto de Firebase en `FIREBASE_PROJECT_ID`.
+2. Crea la tabla y guarda la clave de Gemini (te la pide por teclado, no queda en el historial):
+
+   ```powershell
+   npm run worker:migrar
+   npx wrangler secret put GEMINI_API_KEY --config worker/wrangler.jsonc
+   ```
+
+3. Despliega y comprueba:
+
+   ```powershell
+   npm run worker:deploy
+   curl https://miga-api.<tu-subdominio>.workers.dev/salud
+   ```
+
+4. Pon esa URL en `VITE_WORKER_URL` (`.env.local` y la variable del repositorio para el APK).
+
+Despliegues siguientes: `npm run worker:deploy`. Si se añade una migración en `worker/migrations/`, antes `npm run worker:migrar`. El despliegue no se hace desde CI (de momento).
+
+## Desarrollo local
+
+```powershell
+npx wrangler d1 migrations apply miga --local --config worker/wrangler.jsonc
+npm run worker:dev
+```
+
+Para la clave en local, crea `worker/.dev.vars` (ignorado por Git) con `GEMINI_API_KEY=...`. El Worker queda en `http://localhost:8787`.
+
+## Tests
+
+Están en `worker/test/` y los ejecuta `npm test` junto a los de la app (Vitest en Node). La SQL del límite diario se prueba contra SQLite real (`node:sqlite`) con las mismas migraciones que D1. La verificación del token usa claves RSA generadas en el test. Gemini se sustituye por un `fetch` falso.
+
+`@cloudflare/vitest-pool-workers` aún exige Vitest 4 y el repo usa Vitest 5: por eso no se usa.
+
+## Cambiar de proveedor de IA
+
+Implementa `ProveedorIA` ([`src/ia/proveedor.ts`](src/ia/proveedor.ts)) como hace [`src/ia/gemini.ts`](src/ia/gemini.ts) y cámbialo en `src/index.ts`. La validación del JSON y el resto del Worker no cambian.
