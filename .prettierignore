@@ -1,0 +1,6 @@
+dist/
+coverage/
+android/
+package-lock.json
+# Documentación en prosa: tablas largas que Prettier vuelve ilegibles
+*.md

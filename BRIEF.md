@@ -54,7 +54,7 @@ Miga (antes FitEat) es una app móvil de control nutricional. Analiza una comida
 | Despliegue | GitHub y GitHub Actions para compilar el APK automáticamente. Firma de release para Play Store en la fase final |
 | Diseño / estilo | **Rediseño completo:** nueva identidad visual, modo oscuro y accesibilidad (contraste, tamaños de texto) |
 | Idioma | Español, con textos separados (i18n) para añadir inglés después |
-| Nombre | **Miga** (antes FitEat). `com.miga.app` ya lo usa otra app en Play Store: se propone `io.github.dmz880.miga` como identificador Android, a confirmar en la Fase 0 porque no se puede cambiar tras publicar |
+| Nombre | **Miga** (antes FitEat). `com.miga.app` ya lo usa otra app en Play Store: el identificador Android es `io.github.dmz880.miga` (confirmado en la Fase 0; no se puede cambiar tras publicar) |
 | Tests y calidad | Checks de CI generados con tu skill y definidos en `.github/workflows/ci.yml` (check `checks`: formato, lint, tipos, tests, build, sin llamadas directas a Gemini y APK si cambia la parte nativa), obligatorios en cada PR. Además: TypeScript estricto, ESLint y Prettier, tests unitarios de la lógica (cálculos, límites, guardado) y pruebas en móvil real en cada fase |
 
 ## Restricciones
