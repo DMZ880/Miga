@@ -41,7 +41,15 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
+      # Configuración pública de la app (no son secretos): variables del repositorio
+      # en Settings > Secrets and variables > Actions > Variables. Ver .env.example.
       - name: Build web y sincronizar Capacitor
+        env:
+          VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+          VITE_WORKER_URL: ${{ vars.VITE_WORKER_URL }}
         run: |
           npm ci
           npm run build
