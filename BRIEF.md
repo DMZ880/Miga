@@ -50,9 +50,9 @@ Miga (antes FitEat) es una app móvil de control nutricional. Analiza una comida
 | Datos / persistencia | Local primero, en una base de datos del móvil (SQLite o IndexedDB, no `localStorage`). Copia opcional en la nube al iniciar sesión |
 | Autenticación | Anónima e invisible para el usuario por defecto. Google opcional para copia y cambio de móvil |
 | IA | Google Gemini (modelo Flash actual), llamado desde el backend y nunca con la clave dentro de la app. Proveedor fácil de cambiar |
-| Backend | Firebase (Auth, App Check, Firestore y Gemini mediante Firebase AI Logic o una función propia). Se confirma en la Fase 0 |
+| Backend | Firebase Auth anónima (invisible para el usuario) + Cloudflare Worker (`POST /analizar`) que comprueba la sesión, aplica el límite diario por usuario en D1 y llama a Gemini con la clave guardada en el Worker. Decidido en la Fase 0 |
 | Despliegue | GitHub y GitHub Actions para compilar el APK automáticamente. Firma de release para Play Store en la fase final |
-| Diseño / estilo | **Rediseño completo:** nueva identidad visual, modo oscuro y accesibilidad (contraste, tamaños de texto) |
+| Diseño / estilo | **Rediseño completo** con la dirección «Hogaza» (aprobada en la Fase 1): terracota y harina, Fraunces para titulares e Inter para texto y números, modo claro y oscuro con contraste WCAG AA y textos que respetan el tamaño de letra del sistema. Sistema de diseño en `docs/diseno.md` y tokens en `src/diseno/` |
 | Idioma | Español, con textos separados (i18n) para añadir inglés después |
 | Nombre | **Miga** (antes FitEat). `com.miga.app` ya lo usa otra app en Play Store: el identificador Android es `io.github.dmz880.miga` (confirmado en la Fase 0; no se puede cambiar tras publicar) |
 | Tests y calidad | Checks de CI generados con tu skill y definidos en `.github/workflows/ci.yml` (check `checks`: formato, lint, tipos, tests, build, sin llamadas directas a Gemini y APK si cambia la parte nativa), obligatorios en cada PR. Además: TypeScript estricto, ESLint y Prettier, tests unitarios de la lógica (cálculos, límites, guardado) y pruebas en móvil real en cada fase |
@@ -64,7 +64,7 @@ Miga (antes FitEat) es una app móvil de control nutricional. Analiza una comida
 
 ## Supuestos (decididos por Claude, revisables)
 - **Cuentas:** como pediste que lo decidiera yo, sin registro y con copia opcional con Google. Es lo más cómodo para el usuario y lo que mejor encaja con Play Store.
-- **Backend con Firebase:** tiene capa gratuita, login de Google sencillo y protección contra abusos (App Check). Si en la Fase 0 aparece un obstáculo (por ejemplo, que pida tarjeta), se valora Supabase o Cloudflare Workers.
+- **Backend (resuelto en la Fase 0):** Firebase AI Logic solo permitía límites por minuto y no un límite diario por usuario, así que se eligió Firebase Auth anónima + Cloudflare Worker con D1, sin tarjeta y sin claves en la app.
 - **Probable causa del error "algo salió mal" del v7:** la app llamaba a `gemini-2.0-flash`, un modelo que Google ha ido retirando. Se comprobará, aunque en la nueva versión no importa porque el modelo se elige en el backend.
 - **El ZIP v7 queda como referencia**, no como base del código.
 

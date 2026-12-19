@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icono de Miga (dirección «Hogaza»): rebanada de pan con migas. Fuente: src/diseno/marca/icono-app.svg
+     Escalado al 82 % para quedar dentro de la zona segura de 66 dp del icono adaptativo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.82"
+        android:scaleY="0.82"
+        android:translateY="-2">
+        <path
+            android:fillColor="#FBF6EE"
+            android:pathData="M30,50c0,-13 10.7,-22 24,-22s24,9 24,22c0,5 -2.6,8 -6,10v20a4,4 0,0 1,-4 4H40a4,4 0,0 1,-4 -4V60c-3.4,-2 -6,-5 -6,-10z" />
+        <path
+            android:fillColor="#E6CFAF"
+            android:pathData="M43.4,58a2.6,2.6 0,1 0,5.2 0a2.6,2.6 0,1 0,-5.2 0zM56,51a2,2 0,1 0,4 0a2,2 0,1 0,-4 0zM58.4,66a2.6,2.6 0,1 0,5.2 0a2.6,2.6 0,1 0,-5.2 0zM47.2,72a1.8,1.8 0,1 0,3.6 0a1.8,1.8 0,1 0,-3.6 0z" />
+        <path
+            android:fillColor="#E9B44C"
+            android:pathData="M77.4,82a2.6,2.6 0,1 0,5.2 0a2.6,2.6 0,1 0,-5.2 0zM84.3,75a1.7,1.7 0,1 0,3.4 0a1.7,1.7 0,1 0,-3.4 0z" />
+    </group>
+</vector>

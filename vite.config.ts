@@ -6,5 +6,7 @@ export default defineConfig({
   plugins: [react()],
   test: {
     include: ['src/**/*.test.{ts,tsx}', 'worker/test/**/*.test.ts'],
+    // tokens.test.ts lee tokens.css con ?raw: sin esto Vitest devuelve el CSS vacío
+    css: { include: [/\/diseno\/tokens\.css/] },
   },
 })

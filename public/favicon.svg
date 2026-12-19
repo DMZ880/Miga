@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" role="img" aria-label="Miga">
+  <rect width="108" height="108" rx="26" fill="#A8401B"/>
+  <path d="M30 50c0-13 10.7-22 24-22s24 9 24 22c0 5-2.6 8-6 10v20a4 4 0 0 1-4 4H40a4 4 0 0 1-4-4V60c-3.4-2-6-5-6-10z" fill="#FBF6EE"/>
+  <g fill="#E6CFAF">
+    <circle cx="46" cy="58" r="2.6"/>
+    <circle cx="58" cy="51" r="2"/>
+    <circle cx="61" cy="66" r="2.6"/>
+    <circle cx="49" cy="72" r="1.8"/>
+  </g>
+  <g fill="#E9B44C">
+    <circle cx="80" cy="82" r="2.6"/>
+    <circle cx="86" cy="75" r="1.7"/>
+  </g>
+</svg>
