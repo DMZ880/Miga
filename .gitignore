@@ -5,6 +5,9 @@ dist-ssr/
 coverage/
 *.tsbuildinfo
 
+# Wrangler (Cloudflare Workers): builds y base de datos local
+.wrangler/
+
 # Logs
 logs/
 *.log
@@ -12,6 +15,8 @@ npm-debug.log*
 
 # Variables de entorno y secretos
 .env*
+!.env.example
+.dev.vars*
 *.local
 *.jks
 *.keystore
