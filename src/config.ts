@@ -12,6 +12,11 @@ export interface Config {
   firebase: ConfigFirebase
   /** URL base del Worker, sin barra final. */
   urlWorker: string
+  /**
+   * ID de cliente web de OAuth de Google (Firebase › Authentication › Google). Opcional:
+   * sin él, la app funciona igual pero sin la copia en la nube.
+   */
+  clienteWebGoogle?: string
 }
 
 export type ResultadoConfig = { ok: true; config: Config } | { ok: false; faltan: string[] }
@@ -38,5 +43,7 @@ export function leerConfig(entorno: Entorno): ResultadoConfig {
     },
     urlWorker: leer('VITE_WORKER_URL').replace(/\/+$/, ''),
   }
+  const google = entorno.VITE_GOOGLE_WEB_CLIENT_ID
+  if (typeof google === 'string' && google.trim() !== '') config.clienteWebGoogle = google.trim()
   return faltan.length > 0 ? { ok: false, faltan } : { ok: true, config }
 }

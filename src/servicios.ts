@@ -2,6 +2,7 @@ import type { PeticionAnalisis, UsoDiario } from '../worker/src/analisis/contrat
 import { analizar, consultarUso, type ResultadoAnalisis } from './analisis/cliente.ts'
 import { crearSesion } from './auth/sesion.ts'
 import { leerConfig } from './config.ts'
+import { crearServiciosCopia, type ServiciosCopia } from './copia/servicio.ts'
 import { serviciosFalsos } from './servicios-falsos.ts'
 
 export interface Servicios {
@@ -11,6 +12,8 @@ export interface Servicios {
   consultarUso(): Promise<UsoDiario | null>
   /** Inicia la sesión anónima en segundo plano para que el primer análisis no espere. */
   precalentar(): void
+  /** Copia en la nube con Google. `undefined` si no está configurada. */
+  copia?: ServiciosCopia | undefined
 }
 
 export type EstadoServicios = { ok: true; servicios: Servicios } | { ok: false; faltan: string[] }
@@ -21,7 +24,7 @@ function crearServicios(): EstadoServicios {
   }
   const resultado = leerConfig(import.meta.env)
   if (!resultado.ok) return resultado
-  const { firebase, urlWorker } = resultado.config
+  const { firebase, urlWorker, clienteWebGoogle } = resultado.config
   const sesion = crearSesion(firebase)
   return {
     ok: true,
@@ -38,6 +41,9 @@ function crearServicios(): EstadoServicios {
         // Si falla (sin conexión), se reintenta al analizar
         sesion.obtenerToken().catch(() => undefined)
       },
+      copia: clienteWebGoogle
+        ? crearServiciosCopia(sesion, urlWorker, clienteWebGoogle)
+        : undefined,
     },
   }
 }
