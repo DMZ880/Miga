@@ -7,6 +7,8 @@ export interface PropsAvisoEmergente {
   /** Se llama al pasar `duracionMs` o al pulsar la acción. */
   onCerrar: () => void
   duracionMs?: number
+  /** `hecho` para confirmar algo; `info` si algo no ha salido bien. */
+  icono?: 'hecho' | 'info'
 }
 
 /** Aviso que aparece abajo unos segundos («Guardado en Comida · Deshacer»). */
@@ -15,6 +17,7 @@ export function AvisoEmergente({
   accion,
   onCerrar,
   duracionMs = 6000,
+  icono = 'hecho',
 }: PropsAvisoEmergente) {
   // El temporizador no se reinicia aunque la pantalla de debajo se vuelva a pintar
   const cerrar = useEffectEvent(onCerrar)
@@ -30,7 +33,7 @@ export function AvisoEmergente({
   return (
     <div role="status" className="aviso-emergente">
       <span className="aviso-emergente__mensaje">
-        <Icono nombre="hecho" tamano={20} trazo={2} />
+        <Icono nombre={icono} tamano={20} trazo={2} />
         {mensaje}
       </span>
       {accion && (

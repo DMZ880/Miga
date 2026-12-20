@@ -270,11 +270,48 @@
 .fila-comida {
   display: flex;
   align-items: center;
-  gap: var(--miga-espacio-3);
   background: var(--miga-color-superficie);
   border: 1px solid var(--miga-color-borde);
   border-radius: var(--miga-radio-m);
+  overflow: hidden;
+}
+
+/* Toda la fila es un botón (abrir el detalle o añadir a hoy) */
+.fila-comida__abrir {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  gap: var(--miga-espacio-3);
   padding: 10px 14px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.fila-comida__abrir:has(+ .boton-icono) {
+  padding-right: var(--miga-espacio-1);
+}
+
+.fila-comida .boton-icono {
+  margin-right: var(--miga-espacio-1);
+}
+
+.fila-comida__repetir {
+  color: var(--miga-color-primario);
+}
+
+.fila-comida--compacta {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.fila-comida--compacta .fila-comida__abrir {
+  min-height: var(--miga-tactil-minimo);
+  padding: 6px 4px 6px 0;
 }
 
 .fila-comida--nueva {
@@ -1006,4 +1043,150 @@
   align-items: center;
   justify-content: center;
   margin-bottom: var(--miga-espacio-2);
+}
+
+/* Historial */
+
+.historial .pantalla__contenido,
+.favoritos .pantalla__contenido {
+  padding-top: var(--miga-espacio-7);
+}
+
+.historial__cabecera {
+  display: flex;
+  flex-direction: column;
+  gap: var(--miga-espacio-1);
+}
+
+.historial__semana {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-inline: calc(-1 * var(--miga-espacio-3));
+}
+
+.historial__semana .boton-icono:disabled {
+  color: var(--miga-color-texto-2);
+  opacity: 0.5;
+}
+
+.historial__nombre-semana {
+  font-size: var(--miga-texto-cuerpo-compacto-tamano);
+  line-height: var(--miga-texto-cuerpo-compacto-interlineado);
+  font-weight: 600;
+  text-align: center;
+}
+
+.historial__dias {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--miga-espacio-2);
+}
+
+.dia-historial {
+  background: var(--miga-color-superficie);
+  border: 1px solid var(--miga-color-borde);
+  border-radius: var(--miga-radio-m);
+  overflow: hidden;
+}
+
+.dia-historial__cabecera {
+  width: 100%;
+  min-height: 60px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: var(--miga-espacio-3);
+  text-align: left;
+}
+
+.dia-historial__textos {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dia-historial__fila {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--miga-espacio-2);
+  font-size: var(--miga-texto-cuerpo-compacto-tamano);
+  line-height: var(--miga-texto-cuerpo-compacto-interlineado);
+}
+
+.dia-historial__pista {
+  height: 6px;
+  border-radius: var(--miga-radio-pastilla);
+  background: var(--miga-color-superficie-2);
+  overflow: hidden;
+}
+
+.dia-historial__relleno {
+  display: block;
+  height: 100%;
+  border-radius: var(--miga-radio-pastilla);
+  background: var(--miga-color-primario);
+}
+
+.dia-historial__flecha {
+  flex: none;
+  transition: transform var(--miga-duracion-rapida) var(--miga-curva);
+}
+
+.dia-historial__flecha--abierta {
+  transform: rotate(180deg);
+}
+
+.dia-historial__detalle {
+  border-top: 1px solid var(--miga-color-borde);
+  padding: var(--miga-espacio-1) var(--miga-espacio-1) var(--miga-espacio-1) 14px;
+  display: flex;
+  flex-direction: column;
+}
+
+.dia-historial__comidas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dia-historial__ver {
+  align-self: flex-start;
+  margin-left: calc(-1 * var(--miga-espacio-3));
+}
+
+/* Día y detalle de una comida */
+
+.detalle__favorita--activa {
+  color: var(--miga-color-primario);
+}
+
+/* Favoritos */
+
+.favoritos__anadir {
+  flex: none;
+  min-height: 32px;
+  padding: 0 var(--miga-espacio-3);
+  border-radius: var(--miga-radio-pastilla);
+  background: var(--miga-color-primario-suave);
+  color: var(--miga-color-primario);
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--miga-texto-pequeno-tamano);
+  font-weight: 700;
+}
+
+.texto__estrella {
+  flex: none;
+  margin-right: 6px;
+  color: var(--miga-color-primario);
+  vertical-align: -3px;
 }

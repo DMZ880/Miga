@@ -8,23 +8,43 @@ import {
   pedirAlmacenamientoPersistente,
   type Almacen,
   type Comida,
+  type Favorito,
+  type Plantilla,
 } from './datos/almacen.ts'
 import { claveDia } from './datos/fechas.ts'
 import { borradorDeAnalisis, comidaDeBorrador, restablecer } from './flujo/borrador.ts'
 import type { Borrador, Entrada } from './flujo/tipos.ts'
 import { textos } from './i18n/es.ts'
-import { totales } from './nutricion/correccion.ts'
+import { aEditable, aGuardar, totales, type AlimentoEditable } from './nutricion/correccion.ts'
+import type { Momento } from './nutricion/momentos.ts'
 import { perfilInicial, type Perfil } from './nutricion/objetivos.ts'
 import { Analizando } from './pantallas/Analizando.tsx'
 import { Bienvenida } from './pantallas/Bienvenida.tsx'
 import { Camara } from './pantallas/Camara.tsx'
 import { Correccion } from './pantallas/Correccion.tsx'
 import { ErrorAnalisis } from './pantallas/ErrorAnalisis.tsx'
-import { Hoy, type AvisoGuardado } from './pantallas/Hoy.tsx'
+import { DetalleComida } from './pantallas/DetalleComida.tsx'
+import { Dia } from './pantallas/Dia.tsx'
+import { Favoritos } from './pantallas/Favoritos.tsx'
+import { Historial } from './pantallas/Historial.tsx'
+import { Hoy } from './pantallas/Hoy.tsx'
 import { PantallaPerfil } from './pantallas/Perfil.tsx'
 import { Resultado } from './pantallas/Resultado.tsx'
 import { Texto } from './pantallas/Texto.tsx'
+import { fechaDeClave, lunesDe, sumarDias } from './seguimiento/dias.ts'
+import {
+  comidaRepetida,
+  favoritoDe,
+  favoritoDeComida,
+  plantillaDe,
+  sugerencias,
+} from './seguimiento/repetidas.ts'
 import { estadoServicios, type Servicios } from './servicios.ts'
+import { AvisoEmergente } from './ui/AvisoEmergente.tsx'
+import type { Seccion } from './ui/BarraNavegacion.tsx'
+
+/** Cuántas comidas recientes se miran para sugerir las repetidas. */
+const COMIDAS_PARA_SUGERIR = 300
 
 type Vista =
   | { nombre: 'cargando' }
@@ -38,6 +58,54 @@ type Vista =
   | { nombre: 'error'; entrada: Entrada; codigo: CodigoErrorCliente }
   | { nombre: 'resultado'; borrador: Borrador }
   | { nombre: 'correccion'; borrador: Borrador }
+  | { nombre: 'historial' }
+  | { nombre: 'favoritos' }
+  | { nombre: 'dia'; dia: string }
+  | { nombre: 'detalle'; comida: Comida; desde: Vuelta }
+  | { nombre: 'editar'; comida: Comida; alimentos: AlimentoEditable[]; desde: Vuelta }
+
+/** Adónde vuelve el detalle de una comida. */
+type Vuelta = { nombre: 'hoy' } | { nombre: 'historial' } | { nombre: 'dia'; dia: string }
+
+/** Lo que hace «Deshacer» en un aviso. */
+type Reversion =
+  | { tipo: 'borrarComida'; id: string }
+  | { tipo: 'restaurarComida'; comida: Comida }
+  | { tipo: 'borrarFavorito'; id: string }
+  | { tipo: 'restaurarFavorito'; favorito: Favorito }
+
+interface Aviso {
+  clave: number
+  mensaje: string
+  /** Comida recién guardada o repetida: «Hoy» la resalta. */
+  comidaNueva?: string
+  deshacer?: Reversion
+  error?: boolean
+}
+
+/**
+ * Lee datos del almacén para la pantalla actual. `clave` identifica qué se lee (`null`: nada);
+ * `version` cambia tras cada cambio en los datos para volver a leer.
+ */
+function useCarga<T>(clave: string | null, version: number, cargar: () => Promise<T>) {
+  const [estado, setEstado] = useState<{ clave: string; datos: T } | undefined>()
+  const leer = useEffectEvent(cargar)
+  useEffect(() => {
+    if (clave === null) return
+    let vigente = true
+    leer()
+      .then((datos) => {
+        if (vigente) setEstado({ clave, datos })
+      })
+      .catch((error: unknown) => {
+        console.error(error)
+      })
+    return () => {
+      vigente = false
+    }
+  }, [clave, version])
+  return estado?.clave === clave ? estado.datos : undefined
+}
 
 export function App() {
   if (!estadoServicios.ok) {
@@ -62,16 +130,51 @@ function Miga({ servicios }: { servicios: Servicios }) {
   const [comidas, setComidas] = useState<Comida[]>([])
   const [uso, setUso] = useState<(UsoDiario & { dia: string }) | undefined>()
   const [recientes, setRecientes] = useState<string[]>([])
-  const [aviso, setAviso] = useState<AvisoGuardado | undefined>()
+  const [favoritos, setFavoritos] = useState<Favorito[]>([])
+  const [aviso, setAviso] = useState<Aviso | undefined>()
   const [guardando, setGuardando] = useState(false)
   const [errorGuardado, setErrorGuardado] = useState<string | undefined>()
+  const [version, setVersion] = useState(0)
+  const [lunesHistorial, setLunesHistorial] = useState(() => claveDia(lunesDe(new Date())))
   const analisisEnCurso = useRef<AbortController | null>(null)
+  const contadorAvisos = useRef(0)
 
   const recargarHoy = useCallback(async () => {
     const ahora = new Date()
     setFecha(ahora)
     setComidas(await almacen.comidasDelDia(claveDia(ahora)))
   }, [almacen])
+
+  /** Tras guardar, editar o borrar: vuelve a leer «Hoy» y la pantalla actual. */
+  const datosCambiados = useCallback(() => {
+    setVersion((v) => v + 1)
+    void recargarHoy().catch(console.error)
+  }, [recargarHoy])
+
+  const recargarFavoritos = useCallback(async () => {
+    setFavoritos(await almacen.leerFavoritos())
+  }, [almacen])
+
+  const mostrarAviso = useCallback((nuevo: Omit<Aviso, 'clave'>) => {
+    contadorAvisos.current += 1
+    setAviso({ ...nuevo, clave: contadorAvisos.current })
+  }, [])
+
+  const semanaHistorial = useCarga(
+    vista.nombre === 'historial' ? `semana:${lunesHistorial}` : null,
+    version,
+    () =>
+      almacen.comidasEntre(lunesHistorial, claveDia(sumarDias(fechaDeClave(lunesHistorial), 6))),
+  )
+  const diaVisto = vista.nombre === 'dia' ? vista.dia : null
+  const comidasDia = useCarga(diaVisto && `dia:${diaVisto}`, version, () =>
+    almacen.comidasDelDia(diaVisto ?? ''),
+  )
+  const comidasParaSugerir = useCarga(
+    vista.nombre === 'favoritos' ? 'recientes' : null,
+    version,
+    () => almacen.comidasRecientes(COMIDAS_PARA_SUGERIR),
+  )
 
   // Carga inicial: perfil (si no hay, es la primera vez), comidas de hoy y último uso
   useEffect(() => {
@@ -84,10 +187,12 @@ function Miga({ servicios }: { servicios: Servicios }) {
       almacen.leerUso(),
       almacen.leerRecientes(),
       almacen.comidasDelDia(dia),
+      almacen.leerFavoritos(),
     ])
-      .then(([guardado, usoGuardado, textosRecientes, comidasDeHoy]) => {
+      .then(([guardado, usoGuardado, textosRecientes, comidasDeHoy, guardados]) => {
         if (!vigente) return
         setComidas(comidasDeHoy)
+        setFavoritos(guardados)
         setPerfil(guardado ?? null)
         setUso(usoGuardado)
         setRecientes(textosRecientes)
@@ -171,7 +276,11 @@ function Miga({ servicios }: { servicios: Servicios }) {
     })
     try {
       await almacen.guardarComida(comida)
-      setAviso({ comidaId: comida.id, momento: textos.momentos[comida.momento] })
+      mostrarAviso({
+        mensaje: textos.hoy.guardadoEn(textos.momentos[comida.momento]),
+        comidaNueva: comida.id,
+        deshacer: { tipo: 'borrarComida', id: comida.id },
+      })
       irAHoy()
     } catch (error) {
       console.error(error)
@@ -196,11 +305,200 @@ function Miga({ servicios }: { servicios: Servicios }) {
     }
   }
 
-  const deshacer = async (comidaId: string) => {
+  const fallo = (error: unknown, mensaje: string = textos.datos.noGuardado) => {
+    console.error(error)
+    mostrarAviso({ mensaje, error: true })
+  }
+
+  const deshacer = async (reversion: Reversion) => {
     try {
-      await almacen.borrarComida(comidaId)
+      switch (reversion.tipo) {
+        case 'borrarComida':
+          await almacen.borrarComida(reversion.id)
+          break
+        case 'restaurarComida': {
+          const { comida } = reversion
+          await almacen.guardarComida(comida)
+          // Si se está viendo esa comida, se ve como ha vuelto a quedar
+          setVista((actual) =>
+            actual.nombre === 'detalle' && actual.comida.id === comida.id
+              ? { ...actual, comida }
+              : actual,
+          )
+          break
+        }
+        case 'borrarFavorito':
+          await almacen.borrarFavorito(reversion.id)
+          break
+        case 'restaurarFavorito':
+          await almacen.guardarFavorito(reversion.favorito)
+          break
+      }
+    } catch (error) {
+      fallo(error)
     } finally {
-      await recargarHoy()
+      datosCambiados()
+      await recargarFavoritos().catch(console.error)
+    }
+  }
+
+  /** Vuelve a añadir una comida (favorita, repetida o del historial) a hoy, sin analizar. */
+  const repetir = async (plantilla: Plantilla) => {
+    if (guardando) return
+    setGuardando(true)
+    const comida = comidaRepetida(plantilla, { id: crypto.randomUUID(), fecha: new Date() })
+    try {
+      await almacen.guardarComida(comida)
+      mostrarAviso({
+        mensaje: textos.avisos.anadidoA(textos.momentos[comida.momento]),
+        comidaNueva: comida.id,
+        deshacer: { tipo: 'borrarComida', id: comida.id },
+      })
+      irAHoy()
+    } catch (error) {
+      fallo(error)
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  const alternarFavorito = async (plantilla: Plantilla) => {
+    if (guardando) return
+    setGuardando(true)
+    const existente = favoritoDeComida(plantilla, favoritos)
+    try {
+      if (existente) {
+        await Promise.all(
+          favoritos
+            .filter((f) => f.firma === existente.firma)
+            .map((f) => almacen.borrarFavorito(f.id)),
+        )
+        mostrarAviso({
+          mensaje: textos.avisos.quitadoFavorito,
+          deshacer: { tipo: 'restaurarFavorito', favorito: existente },
+        })
+      } else {
+        const favorito = favoritoDe(plantilla, { id: crypto.randomUUID(), fecha: new Date() })
+        await almacen.guardarFavorito(favorito)
+        mostrarAviso({
+          mensaje: textos.avisos.favorito,
+          deshacer: { tipo: 'borrarFavorito', id: favorito.id },
+        })
+      }
+      await recargarFavoritos()
+      setVersion((v) => v + 1)
+    } catch (error) {
+      fallo(error)
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  const volverA = (desde: Vuelta) => {
+    setErrorGuardado(undefined)
+    if (desde.nombre === 'hoy') irAHoy()
+    else setVista(desde)
+  }
+
+  const abrirComida = (comida: Comida, desde: Vuelta) => {
+    setErrorGuardado(undefined)
+    setVista({ nombre: 'detalle', comida, desde })
+  }
+
+  const cambiarMomento = async (comida: Comida, momento: Momento, desde: Vuelta) => {
+    const cambiada = { ...comida, momento }
+    setErrorGuardado(undefined)
+    try {
+      await almacen.guardarComida(cambiada)
+      setVista({ nombre: 'detalle', comida: cambiada, desde })
+      datosCambiados()
+    } catch (error) {
+      console.error(error)
+      setErrorGuardado(textos.datos.noGuardado)
+    }
+  }
+
+  const borrar = async (comida: Comida, desde: Vuelta) => {
+    setGuardando(true)
+    setErrorGuardado(undefined)
+    try {
+      await almacen.borrarComida(comida.id)
+      mostrarAviso({
+        mensaje: textos.avisos.borrada,
+        deshacer: { tipo: 'restaurarComida', comida },
+      })
+      volverA(desde)
+      datosCambiados()
+    } catch (error) {
+      console.error(error)
+      setErrorGuardado(textos.datos.noBorrado)
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  const guardarEdicion = async (
+    comida: Comida,
+    alimentos: readonly AlimentoEditable[],
+    desde: Vuelta,
+  ) => {
+    setGuardando(true)
+    setErrorGuardado(undefined)
+    const editada: Comida = {
+      ...comida,
+      alimentos: alimentos.map(aGuardar),
+      total: totales(alimentos),
+    }
+    try {
+      await almacen.guardarComida(editada)
+      // Si es favorita, el favorito pasa a tener la corrección
+      const favorito = favoritoDeComida(comida, favoritos)
+      if (favorito) {
+        await almacen.guardarFavorito({ ...favorito, ...plantillaDe(editada) })
+        await recargarFavoritos()
+      }
+      setVista({ nombre: 'detalle', comida: editada, desde })
+      mostrarAviso({
+        mensaje: textos.avisos.cambios,
+        deshacer: { tipo: 'restaurarComida', comida },
+      })
+      datosCambiados()
+    } catch (error) {
+      console.error(error)
+      setErrorGuardado(textos.datos.noGuardado)
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  const editar = (comida: Comida, desde: Vuelta) => {
+    setErrorGuardado(undefined)
+    setVista({
+      nombre: 'editar',
+      comida,
+      alimentos: comida.alimentos.map((a) => aEditable(a, a.manual)),
+      desde,
+    })
+  }
+
+  const irA = (seccion: Seccion) => {
+    setErrorGuardado(undefined)
+    switch (seccion) {
+      case 'hoy':
+        irAHoy()
+        return
+      case 'historial':
+        setLunesHistorial(claveDia(lunesDe(new Date())))
+        setVista({ nombre: 'historial' })
+        datosCambiados()
+        return
+      case 'favoritos':
+        setVista({ nombre: 'favoritos' })
+        datosCambiados()
+        return
+      case 'perfil':
+        setVista({ nombre: 'perfil', primeraVez: false })
+        return
     }
   }
 
@@ -221,6 +519,19 @@ function Miga({ servicios }: { servicios: Servicios }) {
       case 'correccion':
         setVista({ nombre: 'resultado', borrador: vista.borrador })
         return
+      case 'historial':
+      case 'favoritos':
+        irAHoy()
+        return
+      case 'dia':
+        setVista({ nombre: 'historial' })
+        return
+      case 'detalle':
+        volverA(vista.desde)
+        return
+      case 'editar':
+        setVista({ nombre: 'detalle', comida: vista.comida, desde: vista.desde })
+        return
       default:
         void AppNativa.exitApp()
     }
@@ -236,6 +547,25 @@ function Miga({ servicios }: { servicios: Servicios }) {
   }, [])
 
   const usoDeHoy = uso?.dia === claveDia(fecha) ? uso : undefined
+  const reversion = aviso?.deshacer
+  const nodoAviso = aviso && (
+    <AvisoEmergente
+      key={aviso.clave}
+      mensaje={aviso.mensaje}
+      icono={aviso.error ? 'info' : 'hecho'}
+      {...(reversion
+        ? {
+            accion: {
+              texto: textos.avisos.deshacer,
+              onPulsar: () => void deshacer(reversion),
+            },
+          }
+        : {})}
+      onCerrar={() => {
+        setAviso(undefined)
+      }}
+    />
+  )
   const aFoto = (foto: FotoPreparada) => void analizar({ tipo: 'foto', foto })
 
   switch (vista.nombre) {
@@ -274,7 +604,8 @@ function Miga({ servicios }: { servicios: Servicios }) {
           perfil={perfil ?? perfilInicial()}
           comidas={comidas}
           total={totales(comidas.map((c) => c.total))}
-          aviso={aviso}
+          comidaNueva={aviso?.comidaNueva}
+          aviso={nodoAviso}
           onAnadir={() => {
             setVista({ nombre: 'camara' })
           }}
@@ -284,10 +615,10 @@ function Miga({ servicios }: { servicios: Servicios }) {
           onPerfil={() => {
             setVista({ nombre: 'perfil', primeraVez: false })
           }}
-          onDeshacer={(id) => void deshacer(id)}
-          onCerrarAviso={() => {
-            setAviso(undefined)
+          onAbrir={(comida) => {
+            abrirComida(comida, { nombre: 'hoy' })
           }}
+          onIr={irA}
         />
       )
     case 'camara':
@@ -305,6 +636,8 @@ function Miga({ servicios }: { servicios: Servicios }) {
       return (
         <Texto
           recientes={recientes}
+          favoritos={favoritos}
+          onAnadirFavorito={(favorito) => void repetir(favorito)}
           uso={usoDeHoy}
           onVolver={irAHoy}
           onFoto={() => {
@@ -362,6 +695,106 @@ function Miga({ servicios }: { servicios: Servicios }) {
             setVista({ nombre: 'resultado', borrador })
           }}
           onGuardar={() => void guardarComida(borrador)}
+          onEstimar={(descripcion) => pedirAnalisis({ texto: descripcion })}
+        />
+      )
+    }
+    case 'historial':
+      return (
+        <Historial
+          hoy={fecha}
+          lunes={fechaDeClave(lunesHistorial)}
+          comidas={semanaHistorial}
+          perfil={perfil ?? perfilInicial()}
+          aviso={nodoAviso}
+          onSemana={(desplazamiento) => {
+            setLunesHistorial(claveDia(sumarDias(fechaDeClave(lunesHistorial), desplazamiento * 7)))
+          }}
+          onVerDia={(dia) => {
+            setVista({ nombre: 'dia', dia })
+          }}
+          onAbrir={(comida) => {
+            abrirComida(comida, { nombre: 'historial' })
+          }}
+          onRepetir={(comida) => void repetir(comida)}
+          onIr={irA}
+        />
+      )
+    case 'dia': {
+      const { dia } = vista
+      return (
+        <Dia
+          dia={dia}
+          hoy={fecha}
+          comidas={comidasDia}
+          perfil={perfil ?? perfilInicial()}
+          aviso={nodoAviso}
+          onVolver={() => {
+            setLunesHistorial(claveDia(lunesDe(fechaDeClave(dia))))
+            setVista({ nombre: 'historial' })
+          }}
+          onCambiarDia={(desplazamiento) => {
+            setVista({ nombre: 'dia', dia: claveDia(sumarDias(fechaDeClave(dia), desplazamiento)) })
+          }}
+          onAbrir={(comida) => {
+            abrirComida(comida, { nombre: 'dia', dia })
+          }}
+          onRepetir={(comida) => void repetir(comida)}
+        />
+      )
+    }
+    case 'favoritos':
+      return (
+        <Favoritos
+          favoritos={favoritos}
+          sugerencias={comidasParaSugerir && sugerencias(comidasParaSugerir, favoritos)}
+          ocupado={guardando}
+          aviso={nodoAviso}
+          onAnadir={(plantilla) => void repetir(plantilla)}
+          onQuitarFavorito={(favorito) => void alternarFavorito(favorito)}
+          onMarcarFavorito={(plantilla) => void alternarFavorito(plantilla)}
+          onIr={irA}
+        />
+      )
+    case 'detalle': {
+      const { comida, desde } = vista
+      return (
+        <DetalleComida
+          comida={comida}
+          favorita={favoritoDeComida(comida, favoritos) !== undefined}
+          ocupado={guardando}
+          error={errorGuardado}
+          aviso={nodoAviso}
+          onVolver={() => {
+            volverA(desde)
+          }}
+          onCambiarMomento={(momento) => void cambiarMomento(comida, momento, desde)}
+          onFavorita={() => void alternarFavorito(comida)}
+          onBorrar={() => void borrar(comida, desde)}
+          onCorregir={() => {
+            editar(comida, desde)
+          }}
+          onRepetir={() => void repetir(comida)}
+        />
+      )
+    }
+    case 'editar': {
+      const { comida, desde } = vista
+      return (
+        <Correccion
+          alimentos={vista.alimentos}
+          guardando={guardando}
+          error={errorGuardado}
+          onCambiar={(alimentos) => {
+            setVista({ ...vista, alimentos })
+          }}
+          onRestablecer={() => {
+            editar(comida, desde)
+          }}
+          onVolver={() => {
+            setVista({ nombre: 'detalle', comida, desde })
+          }}
+          onGuardar={() => void guardarEdicion(comida, vista.alimentos, desde)}
           onEstimar={(descripcion) => pedirAnalisis({ texto: descripcion })}
         />
       )
