@@ -2,6 +2,7 @@ import type { PeticionAnalisis } from '../worker/src/analisis/contrato.ts'
 import { analizar, type ResultadoAnalisis } from './analisis/cliente.ts'
 import { crearSesion } from './auth/sesion.ts'
 import { leerConfig } from './config.ts'
+import { serviciosFalsos } from './servicios-falsos.ts'
 
 export interface Servicios {
   /** Analiza una descripción o una foto. `signal` permite cancelarlo. */
@@ -13,6 +14,9 @@ export interface Servicios {
 export type EstadoServicios = { ok: true; servicios: Servicios } | { ok: false; faltan: string[] }
 
 function crearServicios(): EstadoServicios {
+  if (import.meta.env.DEV && import.meta.env.VITE_IA_FALSA === '1') {
+    return { ok: true, servicios: serviciosFalsos() }
+  }
   const resultado = leerConfig(import.meta.env)
   if (!resultado.ok) return resultado
   const { firebase, urlWorker } = resultado.config
