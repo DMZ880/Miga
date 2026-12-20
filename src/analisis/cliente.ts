@@ -6,9 +6,17 @@ import {
   type UsoDiario,
 } from '../../worker/src/analisis/contrato.ts'
 
+/** Códigos que el análisis no devuelve nunca o que la app no distingue. */
+type CodigoSoloServidor =
+  | 'no_encontrado'
+  | 'metodo_no_permitido'
+  | 'error_interno'
+  | 'cuenta_necesaria'
+  | 'copia_demasiado_grande'
+
 /** Errores que ve la app: los del Worker más los de la conexión. */
 export type CodigoErrorCliente =
-  | Exclude<CodigoError, 'no_encontrado' | 'metodo_no_permitido' | 'error_interno'>
+  | Exclude<CodigoError, CodigoSoloServidor>
   | 'sesion'
   | 'red'
   | 'respuesta_no_valida'
@@ -45,6 +53,8 @@ function aCodigoCliente(codigo: CodigoError | undefined): CodigoErrorCliente {
     case 'no_encontrado':
     case 'metodo_no_permitido':
     case 'error_interno':
+    case 'cuenta_necesaria':
+    case 'copia_demasiado_grande':
       return 'desconocido'
     default:
       return codigo

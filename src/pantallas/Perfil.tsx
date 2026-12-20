@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import type { UsoDiario } from '../../worker/src/analisis/contrato.ts'
 import type { NombreIcono } from '../diseno/iconos.ts'
 import { formatoEntero, formatoKcal } from '../formato/numeros.ts'
@@ -75,6 +75,9 @@ export interface PropsPerfil {
   error?: string | undefined
   /** Análisis de hoy, si se conocen (no se muestran la primera vez). */
   uso?: UsoDiario | undefined
+  /** Sección de la copia en la nube (no se muestra la primera vez). */
+  copia?: ReactNode
+  aviso?: ReactNode
 }
 
 export function PantallaPerfil({
@@ -85,6 +88,8 @@ export function PantallaPerfil({
   guardando = false,
   error,
   uso,
+  copia,
+  aviso,
 }: PropsPerfil) {
   const [objetivo, setObjetivo] = useState(perfil.objetivo)
   const [kcal, setKcal] = useState(perfil.kcalObjetivo)
@@ -127,6 +132,7 @@ export function PantallaPerfil({
 
   return (
     <Pantalla
+      aviso={aviso}
       cabecera={<Cabecera onVolver={onVolver} etiquetaVolver={textos.comun.volver} />}
       pie={
         <>
@@ -296,7 +302,7 @@ export function PantallaPerfil({
       </Tarjeta>
 
       {!primeraVez && uso && (
-        <Tarjeta como="section" aria-labelledby={ids.uso} className="perfil__grupo">
+        <Tarjeta como="section" aria-labelledby={ids.uso}>
           <h2 id={ids.uso} className="perfil__leyenda">
             {t.analisis}
           </h2>
@@ -306,6 +312,8 @@ export function PantallaPerfil({
           <span className="texto-pequeno texto-secundario">{t.analisisAyuda}</span>
         </Tarjeta>
       )}
+
+      {!primeraVez && copia}
     </Pantalla>
   )
 }

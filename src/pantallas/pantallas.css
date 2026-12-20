@@ -1174,6 +1174,10 @@
   margin: calc(-1 * var(--miga-espacio-2)) calc(-1 * var(--miga-espacio-3));
 }
 
+.tarjeta > h2.perfil__leyenda {
+  margin: 0;
+}
+
 .perfil__uso {
   margin: 0;
   font-weight: 600;
@@ -1249,4 +1253,42 @@
   margin-right: 6px;
   color: var(--miga-color-primario);
   vertical-align: -3px;
+}
+
+/* Copia en la nube (Perfil) */
+
+.copia {
+  display: flex;
+  flex-direction: column;
+  gap: var(--miga-espacio-2);
+}
+
+.copia__cuenta {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.copia__texto {
+  margin: 0;
+}
+
+.copia__texto--error {
+  color: var(--miga-color-error);
+}
+
+.copia__acciones,
+.copia__confirmar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--miga-espacio-1);
+  margin-top: var(--miga-espacio-2);
+}
+
+.copia .copia__peligro {
+  color: var(--miga-color-error);
+}
+
+.copia__confirmar .copia__peligro {
+  border-color: var(--miga-color-error);
 }

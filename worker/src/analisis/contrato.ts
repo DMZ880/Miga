@@ -40,6 +40,18 @@ export interface RespuestaAnalisis {
   uso: UsoDiario
 }
 
+/** Lo que devuelve PUT /copia y, junto a los datos, GET /copia. */
+export interface InfoCopia {
+  /** Cuándo se guardó (ISO 8601). */
+  actualizada: string
+  bytes: number
+}
+
+/** Respuesta de GET /copia: la copia guardada o `null` si no hay. */
+export interface RespuestaCopia {
+  copia: (InfoCopia & { datos: unknown }) | null
+}
+
 /** Respuesta de GET /uso: los análisis de hoy, sin gastar ninguno. */
 export interface RespuestaUso {
   uso: UsoDiario
@@ -58,6 +70,8 @@ export const CODIGOS_ERROR = [
   'no_autorizado',
   'peticion_no_valida',
   'limite_diario',
+  'cuenta_necesaria',
+  'copia_demasiado_grande',
   'ia_saturada',
   'ia_no_disponible',
   'error_interno',

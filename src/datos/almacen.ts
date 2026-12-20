@@ -1,5 +1,5 @@
 // Datos locales de la app en IndexedDB (no en localStorage): perfil, comidas y uso del día.
-// Sobreviven a cerrar la app; la copia en la nube llega en la Fase 4.
+// Sobreviven a cerrar la app; con la copia en la nube (Fase 4) se pueden recuperar en otro móvil.
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
 import type {
   Alimento,
@@ -59,10 +59,27 @@ export interface UsoGuardado extends UsoDiario {
   dia: string
 }
 
+/** Cómo va la copia en la nube de este móvil. */
+export interface EstadoCopia {
+  /** Última copia subida (ISO 8601). */
+  ultima?: string | undefined
+  /** Hay cambios que aún no se han subido. */
+  pendiente: boolean
+}
+
+/** Todo lo que la app guarda y merece la pena recuperar (sin el uso del día). */
+export interface DatosLocales {
+  perfil: Perfil | undefined
+  comidas: Comida[]
+  favoritos: Favorito[]
+  recientes: string[]
+}
+
 interface Ajustes {
   perfil: Perfil
   uso: UsoGuardado
   recientes: string[]
+  copia: EstadoCopia
 }
 
 /** Cuántas descripciones escritas recientes se recuerdan. */
@@ -94,6 +111,12 @@ export interface Almacen {
   leerFavoritos(): Promise<Favorito[]>
   guardarFavorito(favorito: Favorito): Promise<void>
   borrarFavorito(id: string): Promise<void>
+  /** Todo lo que se copia en la nube. */
+  volcar(): Promise<DatosLocales>
+  /** Sustituye perfil, comidas, favoritos y recientes en una sola transacción. */
+  reemplazar(datos: DatosLocales): Promise<void>
+  leerEstadoCopia(): Promise<EstadoCopia>
+  guardarEstadoCopia(estado: EstadoCopia): Promise<void>
   cerrar(): void
 }
 
@@ -183,6 +206,41 @@ export function crearAlmacen(nombre = NOMBRE_BD): Almacen {
     },
     async borrarFavorito(id) {
       await (await bd).delete('favoritos', id)
+    },
+    async volcar() {
+      const tx = (await bd).transaction(['ajustes', 'comidas', 'favoritos'])
+      const [perfil, recientes, comidas, favoritos] = await Promise.all([
+        tx.objectStore('ajustes').get('perfil') as Promise<Perfil | undefined>,
+        tx.objectStore('ajustes').get('recientes') as Promise<string[] | undefined>,
+        tx.objectStore('comidas').getAll(),
+        tx.objectStore('favoritos').getAll(),
+      ])
+      await tx.done
+      return { perfil, comidas, favoritos, recientes: recientes ?? [] }
+    },
+    async reemplazar({ perfil, comidas, favoritos, recientes }) {
+      const tx = (await bd).transaction(['ajustes', 'comidas', 'favoritos'], 'readwrite')
+      const ajustes = tx.objectStore('ajustes')
+      const almacenComidas = tx.objectStore('comidas')
+      const almacenFavoritos = tx.objectStore('favoritos')
+      await Promise.all([
+        perfil ? ajustes.put(perfil, 'perfil') : ajustes.delete('perfil'),
+        ajustes.put(recientes, 'recientes'),
+        almacenComidas.clear(),
+        almacenFavoritos.clear(),
+      ])
+      await Promise.all([
+        ...comidas.map((c) => almacenComidas.put(c)),
+        ...favoritos.map((f) => almacenFavoritos.put(f)),
+      ])
+      await tx.done
+    },
+    async leerEstadoCopia() {
+      const estado = (await (await bd).get('ajustes', 'copia')) as EstadoCopia | undefined
+      return estado ?? { pendiente: false }
+    },
+    async guardarEstadoCopia(estado) {
+      await (await bd).put('ajustes', estado, 'copia')
     },
     cerrar() {
       void bd.then((conexion) => {

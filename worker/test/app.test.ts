@@ -8,6 +8,7 @@ import {
 import { crearManejador, type Dependencias } from '../src/app.ts'
 import { TokenNoValidoError } from '../src/auth/firebase.ts'
 import { IANoDisponibleError, IASaturadaError, type ProveedorIA } from '../src/ia/proveedor.ts'
+import { CopiaNube } from '../src/copia/copia-nube.ts'
 import { LimiteDiario } from '../src/limite/limite-diario.ts'
 import { D1EnMemoria } from './d1-node.ts'
 
@@ -38,13 +39,20 @@ function montar(cambios: Partial<Dependencias> & { limiteDiario?: number } = {})
     analizarTexto: vi.fn<ProveedorIA['analizarTexto']>(() => Promise.resolve(ANALISIS)),
     analizarImagen: vi.fn<ProveedorIA['analizarImagen']>(() => Promise.resolve(ANALISIS)),
   }
-  const limite = new LimiteDiario(D1EnMemoria.conMigraciones(), limiteDiario)
+  const bd = D1EnMemoria.conMigraciones()
+  const limite = new LimiteDiario(bd, limiteDiario)
+  const copia = new CopiaNube(bd, 10)
   const deps: Dependencias = {
     verificarToken: (token) =>
       token === 'token-bueno'
         ? Promise.resolve({ uid: 'ana', proveedor: 'anonymous' })
-        : Promise.reject(new TokenNoValidoError('malo')),
+        : token === 'token-google'
+          ? Promise.resolve({ uid: 'ana', proveedor: 'google.com' })
+          : token === 'token-google-luis'
+            ? Promise.resolve({ uid: 'luis', proveedor: 'google.com' })
+            : Promise.reject(new TokenNoValidoError('malo')),
     limite,
+    copia,
     ia,
     origenesPermitidos: [APP, 'http://localhost:5173'],
     zonaHoraria: 'Europe/Madrid',
@@ -312,5 +320,123 @@ describe('CORS y rutas', () => {
 
     expect(respuesta.status).toBe(500)
     expect(await respuesta.json()).toEqual({ error: { codigo: 'error_interno' } })
+  })
+})
+
+describe('/copia', () => {
+  const URL_COPIA = 'https://miga-api.ejemplo.workers.dev/copia'
+  const DATOS = {
+    version: 1,
+    comidas: [{ id: 'a', plato: 'Tortilla de patatas 🥔' }],
+    extra: 'x'.repeat(40),
+  }
+
+  function pedir(
+    metodo: string,
+    { cuerpo, token = 'token-google' }: { cuerpo?: string; token?: string } = {},
+  ) {
+    const cabeceras = new Headers({ origin: APP, authorization: `Bearer ${token}` })
+    if (cuerpo !== undefined) cabeceras.set('content-type', 'application/json')
+    return new Request(URL_COPIA, {
+      method: metodo,
+      headers: cabeceras,
+      ...(cuerpo !== undefined ? { body: cuerpo } : {}),
+    })
+  }
+
+  it('sin copia, GET devuelve null', async () => {
+    const { manejar } = montar()
+
+    const respuesta = await manejar(pedir('GET'))
+
+    expect(respuesta.status).toBe(200)
+    expect(await respuesta.json()).toEqual({ copia: null })
+  })
+
+  it('guarda la copia en varias partes y la devuelve igual', async () => {
+    const { manejar } = montar()
+    const cuerpo = JSON.stringify(DATOS)
+
+    const guardada = await manejar(pedir('PUT', { cuerpo }))
+    expect(guardada.status).toBe(200)
+    const info = (await guardada.json()) as { actualizada: string; bytes: number }
+    expect(info.actualizada).toBe('2026-12-19T12:00:00.000Z')
+    expect(info.bytes).toBe(new TextEncoder().encode(cuerpo).length)
+
+    const leida = await manejar(pedir('GET'))
+    expect(leida.headers.get('access-control-allow-origin')).toBe(APP)
+    expect(await leida.json()).toEqual({ copia: { ...info, datos: DATOS } })
+  })
+
+  it('una copia nueva sustituye a la anterior, también si tiene menos partes', async () => {
+    const { manejar } = montar()
+    await manejar(pedir('PUT', { cuerpo: JSON.stringify(DATOS) }))
+
+    await manejar(pedir('PUT', { cuerpo: '{"version":2}' }))
+
+    const leida = (await (await manejar(pedir('GET'))).json()) as { copia: { datos: unknown } }
+    expect(leida.copia.datos).toEqual({ version: 2 })
+  })
+
+  it('cada cuenta ve solo su copia', async () => {
+    const { manejar } = montar()
+    await manejar(pedir('PUT', { cuerpo: JSON.stringify(DATOS) }))
+
+    const deLuis = await manejar(pedir('GET', { token: 'token-google-luis' }))
+
+    expect(await deLuis.json()).toEqual({ copia: null })
+  })
+
+  it('DELETE borra la copia', async () => {
+    const { manejar } = montar()
+    await manejar(pedir('PUT', { cuerpo: JSON.stringify(DATOS) }))
+
+    expect((await manejar(pedir('DELETE'))).status).toBe(200)
+
+    expect(await (await manejar(pedir('GET'))).json()).toEqual({ copia: null })
+  })
+
+  it('una sesión anónima no tiene copia (403) y sin token es 401', async () => {
+    const { manejar } = montar()
+
+    const anonima = await manejar(pedir('PUT', { cuerpo: '{"version":1}', token: 'token-bueno' }))
+    expect(anonima.status).toBe(403)
+    expect(await codigo(anonima)).toBe('cuenta_necesaria')
+    expect((await manejar(pedir('GET', { token: 'malo' }))).status).toBe(401)
+  })
+
+  it('rechaza cuerpos que no son un objeto con version', async () => {
+    const { manejar } = montar()
+
+    for (const cuerpo of [
+      'no es json',
+      '[1,2]',
+      '{"comidas":[]}',
+      '{"version":"1"}',
+      '{"version":0}',
+    ]) {
+      const respuesta = await manejar(pedir('PUT', { cuerpo }))
+      expect(respuesta.status).toBe(400)
+    }
+    expect(await (await manejar(pedir('GET'))).json()).toEqual({ copia: null })
+  })
+
+  it('rechaza una copia demasiado grande con 413', async () => {
+    const { manejar } = montar()
+    const cuerpo = JSON.stringify({ version: 1, relleno: 'x'.repeat(8 * 1024 * 1024) })
+
+    const respuesta = await manejar(pedir('PUT', { cuerpo }))
+
+    expect(respuesta.status).toBe(413)
+    expect(await codigo(respuesta)).toBe('copia_demasiado_grande')
+  })
+
+  it('otros métodos dan 405', async () => {
+    const { manejar } = montar()
+
+    const respuesta = await manejar(pedir('POST', { cuerpo: '{"version":1}' }))
+
+    expect(respuesta.status).toBe(405)
+    expect(respuesta.headers.get('allow')).toBe('GET, PUT, DELETE, OPTIONS')
   })
 })
