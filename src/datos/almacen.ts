@@ -41,7 +41,11 @@ export interface UsoGuardado extends UsoDiario {
 interface Ajustes {
   perfil: Perfil
   uso: UsoGuardado
+  recientes: string[]
 }
+
+/** Cuántas descripciones escritas recientes se recuerdan. */
+export const MAX_RECIENTES = 6
 
 interface EsquemaMiga extends DBSchema {
   ajustes: { key: keyof Ajustes; value: Ajustes[keyof Ajustes] }
@@ -53,6 +57,9 @@ export interface Almacen {
   guardarPerfil(perfil: Perfil): Promise<void>
   leerUso(): Promise<UsoGuardado | undefined>
   guardarUso(uso: UsoGuardado): Promise<void>
+  /** Últimas descripciones escritas, la más reciente primero. */
+  leerRecientes(): Promise<string[]>
+  guardarReciente(texto: string): Promise<void>
   guardarComida(comida: Comida): Promise<void>
   borrarComida(id: string): Promise<void>
   /** Comidas de un día, de la más antigua a la más reciente. */
@@ -85,6 +92,22 @@ export function crearAlmacen(nombre = NOMBRE_BD): Almacen {
     },
     async guardarUso(uso) {
       await (await bd).put('ajustes', uso, 'uso')
+    },
+    async leerRecientes() {
+      return ((await (await bd).get('ajustes', 'recientes')) as string[] | undefined) ?? []
+    },
+    async guardarReciente(texto) {
+      const conexion = await bd
+      const tx = conexion.transaction('ajustes', 'readwrite')
+      const anteriores = ((await tx.store.get('recientes')) as string[] | undefined) ?? []
+      const limpio = texto.replace(/\s+/g, ' ').trim()
+      const clave = limpio.toLocaleLowerCase('es-ES')
+      const recientes = [
+        limpio,
+        ...anteriores.filter((t) => t.toLocaleLowerCase('es-ES') !== clave),
+      ].slice(0, MAX_RECIENTES)
+      await tx.store.put(recientes, 'recientes')
+      await tx.done
     },
     async guardarComida(comida) {
       await (await bd).put('comidas', comida)

@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { afterEach, describe, expect, it } from 'vitest'
 import { perfilInicial } from '../nutricion/objetivos.ts'
-import { crearAlmacen, type Almacen, type Comida } from './almacen.ts'
+import { crearAlmacen, MAX_RECIENTES, type Almacen, type Comida } from './almacen.ts'
 import { claveDia } from './fechas.ts'
 
 let abiertos: Almacen[] = []
@@ -91,6 +91,32 @@ describe('almacén local (IndexedDB)', () => {
     const uso = { dia: '2026-12-19', usados: 2, limite: 20, restantes: 18 }
     await almacen.guardarUso(uso)
     await expect(almacen.leerUso()).resolves.toEqual(uso)
+  })
+})
+
+describe('descripciones recientes', () => {
+  it('guarda la más reciente primero, sin repetir y como mucho MAX_RECIENTES', async () => {
+    const { almacen } = nuevoAlmacen()
+    await expect(almacen.leerRecientes()).resolves.toEqual([])
+
+    for (const texto of ['Yogur', 'Tostada  con tomate', 'yogur', 'a', 'b', 'c', 'd']) {
+      await almacen.guardarReciente(texto)
+    }
+
+    expect(await almacen.leerRecientes()).toEqual([
+      'd',
+      'c',
+      'b',
+      'a',
+      'yogur',
+      'Tostada con tomate',
+    ])
+
+    await almacen.guardarReciente('e')
+    const recientes = await almacen.leerRecientes()
+    expect(recientes).toHaveLength(MAX_RECIENTES)
+    expect(recientes[0]).toBe('e')
+    expect(recientes).not.toContain('Tostada con tomate')
   })
 })
 
