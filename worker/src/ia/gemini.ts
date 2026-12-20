@@ -1,9 +1,10 @@
-import type { Analisis } from '../analisis/contrato.ts'
+import type { Analisis, ImagenComida } from '../analisis/contrato.ts'
 import { AnalisisNoValidoError, ESQUEMA_ANALISIS, validarAnalisis } from '../analisis/validacion.ts'
 import {
   IANoDisponibleError,
   IASaturadaError,
   INSTRUCCIONES_NUTRICION,
+  PETICION_FOTO,
   type ProveedorIA,
 } from './proveedor.ts'
 
@@ -65,7 +66,19 @@ export class ProveedorGemini implements ProveedorIA {
     this.tiempoMaximoMs = tiempoMaximoMs
   }
 
-  async analizarTexto(descripcion: string): Promise<Analisis> {
+  analizarTexto(descripcion: string): Promise<Analisis> {
+    return this.interactuar(descripcion)
+  }
+
+  analizarImagen({ tipo, datos }: ImagenComida): Promise<Analisis> {
+    return this.interactuar([
+      { type: 'text', text: PETICION_FOTO },
+      { type: 'image', mime_type: tipo, data: datos },
+    ])
+  }
+
+  /** `input` de la Interactions API: un texto o una lista de partes (texto e imagen). */
+  private async interactuar(input: string | readonly Record<string, string>[]): Promise<Analisis> {
     let respuesta: Response
     try {
       respuesta = await this.fetch(URL_INTERACCIONES, {
@@ -74,7 +87,7 @@ export class ProveedorGemini implements ProveedorIA {
         body: JSON.stringify({
           model: this.modelo,
           system_instruction: INSTRUCCIONES_NUTRICION,
-          input: descripcion,
+          input,
           generation_config: { thinking_level: 'minimal', max_output_tokens: 4096 },
           response_format: {
             type: 'text',

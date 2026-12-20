@@ -33,19 +33,28 @@ const POLLO = {
 
 describe('validarAnalisis', () => {
   it('acepta una respuesta correcta', () => {
-    const analisis = { alimentos: [ARROZ, POLLO], confianza: 'media' }
+    const analisis = { plato: 'Arroz con pollo', alimentos: [ARROZ, POLLO], confianza: 'media' }
     expect(validarAnalisis(analisis)).toEqual(analisis)
   })
 
-  it('acepta una lista vacía (texto que no es comida)', () => {
-    expect(validarAnalisis({ alimentos: [], confianza: 'baja' })).toEqual({
+  it('acepta una lista vacía (texto que no es comida) y deja el plato vacío', () => {
+    expect(validarAnalisis({ plato: 'Nada', alimentos: [], confianza: 'baja' })).toEqual({
+      plato: '',
       alimentos: [],
       confianza: 'baja',
     })
   })
 
+  it('si la IA no da el nombre del plato, lo forma con los dos primeros alimentos', () => {
+    const sinPlato = validarAnalisis({ alimentos: [ARROZ, POLLO, ARROZ], confianza: 'media' })
+    expect(sinPlato.plato).toBe('Arroz blanco cocido y Pechuga de pollo')
+    const vacio = validarAnalisis({ plato: '  ', alimentos: [POLLO], confianza: 'alta' })
+    expect(vacio.plato).toBe('Pechuga de pollo')
+  })
+
   it('normaliza: recorta textos, redondea cifras y quita campos de más', () => {
     const resultado = validarAnalisis({
+      plato: '  Arroz blanco  ',
       alimentos: [
         { ...ARROZ, nombre: '  Arroz  ', kcal: 260.4, gramos: 199.6, grasas: 0.66, extra: 'x' },
       ],
@@ -53,6 +62,7 @@ describe('validarAnalisis', () => {
       comentario: 'ignorado',
     })
     expect(resultado).toEqual({
+      plato: 'Arroz blanco',
       alimentos: [{ ...ARROZ, nombre: 'Arroz', kcal: 260, gramos: 200, grasas: 0.7 }],
       confianza: 'alta',
     })
@@ -110,7 +120,7 @@ describe('sumarNutrientes', () => {
 
 describe('ESQUEMA_ANALISIS', () => {
   it('pide a la IA los mismos campos que exige la validación', () => {
-    expect(ESQUEMA_ANALISIS.required).toEqual(['alimentos', 'confianza'])
+    expect(ESQUEMA_ANALISIS.required).toEqual(['plato', 'alimentos', 'confianza'])
     expect(ESQUEMA_ANALISIS.properties.confianza.enum).toEqual([...NIVELES_CONFIANZA])
     const item = ESQUEMA_ANALISIS.properties.alimentos.items
     expect([...item.required].sort()).toEqual(Object.keys(ARROZ).sort())

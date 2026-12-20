@@ -1,0 +1,95 @@
+import { useId, useState } from 'react'
+import { formatoEntero } from '../formato/numeros.ts'
+
+export interface PropsPasoAPaso {
+  valor: number
+  unidad: string
+  onMenos: () => void
+  onMas: () => void
+  etiquetaMenos: string
+  etiquetaMas: string
+  /** Si se da, el número se puede escribir a mano además de usar − y +. */
+  onCambiar?: (valor: number) => void
+  /** Nombre accesible del número (el texto que lo describe). */
+  etiqueta: string
+  tamano?: 'grande' | 'normal'
+  min?: number
+  max?: number
+}
+
+/** − valor + con botones redondos. Escribir el número a mano es opcional. */
+export function PasoAPaso({
+  valor,
+  unidad,
+  onMenos,
+  onMas,
+  etiquetaMenos,
+  etiquetaMas,
+  onCambiar,
+  etiqueta,
+  tamano = 'normal',
+  min,
+  max,
+}: PropsPasoAPaso) {
+  const id = useId()
+  // Mientras se escribe se guarda el texto tal cual; al salir del campo se aplica
+  const [escrito, setEscrito] = useState<string | null>(null)
+
+  const aplicar = () => {
+    if (escrito === null || !onCambiar) return
+    const numero = Number(escrito.replace(',', '.'))
+    if (escrito.trim() !== '' && Number.isFinite(numero)) onCambiar(numero)
+    setEscrito(null)
+  }
+
+  return (
+    <div className={`paso-a-paso paso-a-paso--${tamano}`}>
+      <button
+        type="button"
+        className="paso-a-paso__boton"
+        aria-label={etiquetaMenos}
+        onClick={onMenos}
+        disabled={min !== undefined && valor <= min}
+      >
+        −
+      </button>
+      {onCambiar ? (
+        <span className="paso-a-paso__valor">
+          <input
+            id={id}
+            className="paso-a-paso__campo cifras"
+            inputMode="numeric"
+            aria-label={etiqueta}
+            value={escrito ?? String(valor)}
+            onChange={(evento) => {
+              setEscrito(evento.target.value)
+            }}
+            onBlur={aplicar}
+            onKeyDown={(evento) => {
+              if (evento.key === 'Enter') evento.currentTarget.blur()
+            }}
+            onFocus={(evento) => {
+              evento.currentTarget.select()
+            }}
+            {...(min !== undefined ? { min } : {})}
+            {...(max !== undefined ? { max } : {})}
+          />
+          <span className="paso-a-paso__unidad">{unidad}</span>
+        </span>
+      ) : (
+        <output className="paso-a-paso__valor cifras" aria-label={etiqueta}>
+          {formatoEntero(valor)} <span className="paso-a-paso__unidad">{unidad}</span>
+        </output>
+      )}
+      <button
+        type="button"
+        className="paso-a-paso__boton"
+        aria-label={etiquetaMas}
+        onClick={onMas}
+        disabled={max !== undefined && valor >= max}
+      >
+        +
+      </button>
+    </div>
+  )
+}

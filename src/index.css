@@ -1,51 +1,137 @@
-:root {
-  font-family: system-ui, sans-serif;
-  color-scheme: light dark;
+/* Estilos base de Miga. Colores, tipos y medidas: variables --miga-* de src/diseno/tokens.css */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--miga-color-fondo);
 }
 
 body {
   margin: 0;
+  min-height: 100dvh;
+  background: var(--miga-color-fondo);
+  color: var(--miga-color-texto);
+  font-family: var(--miga-fuente-texto);
+  font-size: var(--miga-texto-cuerpo-tamano);
+  line-height: var(--miga-texto-cuerpo-interlineado);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
 }
 
-/* Pantalla de prueba de la Fase 0 (el diseño real llega en la Fase 1) */
-.prueba {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: max(1rem, env(safe-area-inset-top)) 1rem 1rem;
-}
-
-.prueba form {
-  display: grid;
-  gap: 0.5rem;
-}
-
-.prueba textarea,
-.prueba button {
+button,
+input,
+textarea,
+select {
   font: inherit;
-  padding: 0.5rem;
+  color: inherit;
+  letter-spacing: inherit;
 }
 
-.prueba__error {
-  color: #c62828;
+button {
+  cursor: pointer;
 }
 
-.prueba__tabla {
-  overflow-x: auto;
+button:disabled {
+  cursor: default;
 }
 
-.prueba table {
-  border-collapse: collapse;
-  margin-top: 1rem;
-  font-size: 0.9rem;
+img,
+svg {
+  display: block;
 }
 
-.prueba th,
-.prueba td {
-  padding: 0.25rem 0.5rem;
-  text-align: right;
-  border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+h1,
+h2,
+h3,
+p {
+  margin: 0;
 }
 
-.prueba th[scope='row'] {
-  text-align: left;
+:focus-visible {
+  outline: 3px solid var(--miga-color-primario);
+  outline-offset: 2px;
+}
+
+/* Tipografía */
+
+.titular {
+  font-family: var(--miga-fuente-titulares);
+  font-variation-settings: var(--miga-ajustes-titulares);
+  font-weight: var(--miga-texto-titulo-1-peso);
+}
+
+.texto-titulo-1 {
+  font-size: var(--miga-texto-titulo-1-tamano);
+  line-height: var(--miga-texto-titulo-1-interlineado);
+}
+
+.texto-titulo-2 {
+  font-size: var(--miga-texto-titulo-2-tamano);
+  line-height: var(--miga-texto-titulo-2-interlineado);
+}
+
+.texto-titulo-3 {
+  font-size: var(--miga-texto-titulo-3-tamano);
+  line-height: var(--miga-texto-titulo-3-interlineado);
+}
+
+.texto-cifra-grande {
+  font-size: var(--miga-texto-cifra-grande-tamano);
+  line-height: var(--miga-texto-cifra-grande-interlineado);
+  font-weight: var(--miga-texto-cifra-grande-peso);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03rem;
+}
+
+.texto-cifra {
+  font-size: var(--miga-texto-cifra-tamano);
+  line-height: var(--miga-texto-cifra-interlineado);
+  font-weight: var(--miga-texto-cifra-peso);
+  font-variant-numeric: tabular-nums;
+}
+
+.texto-compacto {
+  font-size: var(--miga-texto-cuerpo-compacto-tamano);
+  line-height: var(--miga-texto-cuerpo-compacto-interlineado);
+}
+
+.texto-pequeno {
+  font-size: var(--miga-texto-pequeno-tamano);
+  line-height: var(--miga-texto-pequeno-interlineado);
+}
+
+.texto-secundario {
+  color: var(--miga-color-texto-2);
+}
+
+.cifras {
+  font-variant-numeric: tabular-nums;
+}
+
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Pantalla de configuración incompleta (solo en desarrollo) */
+.configuracion {
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: max(var(--miga-espacio-6), env(safe-area-inset-top)) var(--miga-espacio-5);
+  display: grid;
+  gap: var(--miga-espacio-3);
 }

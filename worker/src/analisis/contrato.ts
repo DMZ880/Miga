@@ -25,6 +25,8 @@ export interface Alimento extends Nutrientes {
 
 /** Lo que devuelve el proveedor de IA, ya validado. */
 export interface Analisis {
+  /** Nombre corto del plato ("Arroz con pollo"). Vacío si no hay alimentos. */
+  plato: string
   alimentos: Alimento[]
   /** Fiabilidad de la estimación en conjunto. */
   confianza: Confianza
@@ -67,3 +69,19 @@ export interface RespuestaError {
 /** Límites de la descripción escrita que acepta POST /analizar. */
 export const TEXTO_MIN = 2
 export const TEXTO_MAX = 500
+
+/** Formatos de foto que acepta POST /analizar (la app siempre envía JPEG). */
+export const TIPOS_IMAGEN = ['image/jpeg', 'image/png', 'image/webp'] as const
+export type TipoImagen = (typeof TIPOS_IMAGEN)[number]
+
+/** Tamaño máximo de la foto ya decodificada. La app la reduce antes a unos 200–400 KB. */
+export const IMAGEN_MAX_BYTES = 1_500_000
+
+/** Foto de la comida: bytes en base64, sin el prefijo `data:`. El Worker no la guarda. */
+export interface ImagenComida {
+  tipo: TipoImagen
+  datos: string
+}
+
+/** Cuerpo de POST /analizar: una descripción escrita o una foto. */
+export type PeticionAnalisis = { texto: string } | { imagen: ImagenComida }

@@ -89,6 +89,17 @@ export const colores = {
 /** La cámara es siempre oscura, también en modo claro, para no deslumbrar ni teñir la foto. */
 export const colorCamara = '#14100D'
 
+/** Resto de colores de la cámara: los mismos en claro y en oscuro (variables --miga-camara-*). */
+export const coloresCamara = {
+  /** Visor, selector de modo y botones de galería. */
+  superficie: '#2A1F17',
+  borde: '#4A3A2E',
+  texto: '#F6EDE2',
+  texto2: '#C9B4A0',
+  /** Centro del botón de disparar. */
+  disparador: '#F2905F',
+} as const
+
 export const fuentes = {
   /** Titulares: Fraunces con el eje SOFT al máximo (OFL, se empaqueta con la app). */
   titulares: "'Fraunces Variable', 'Fraunces', Georgia, serif",

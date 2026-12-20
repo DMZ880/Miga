@@ -35,6 +35,10 @@ const CAMPOS_NUTRIENTES = [
 export const ESQUEMA_ANALISIS = {
   type: 'object',
   properties: {
+    plato: {
+      type: 'string',
+      description: 'Nombre corto del plato o la comida, como lo diría una persona',
+    },
     alimentos: {
       type: 'array',
       items: {
@@ -62,7 +66,7 @@ export const ESQUEMA_ANALISIS = {
       description: 'Fiabilidad de la estimación en conjunto',
     },
   },
-  required: ['alimentos', 'confianza'],
+  required: ['plato', 'alimentos', 'confianza'],
 } as const
 
 function esObjeto(valor: unknown): valor is Record<string, unknown> {
@@ -123,6 +127,15 @@ function esConfianza(valor: unknown): valor is Confianza {
   return NIVELES_CONFIANZA.some((nivel) => nivel === valor)
 }
 
+/** Nombre de respaldo si la IA no da el del plato: los dos primeros alimentos. */
+function platoDeAlimentos(alimentos: readonly Alimento[]): string {
+  return alimentos
+    .slice(0, 2)
+    .map((alimento) => alimento.nombre)
+    .join(' y ')
+    .slice(0, MAX_TEXTO)
+}
+
 /**
  * Comprueba que un valor desconocido (el JSON de la IA) cumple el contrato y lo normaliza:
  * recorta textos, redondea cifras y descarta campos de más.
@@ -131,7 +144,7 @@ export function validarAnalisis(valor: unknown): Analisis {
   if (!esObjeto(valor)) {
     throw new AnalisisNoValidoError('La respuesta debe ser un objeto')
   }
-  const { alimentos, confianza } = valor
+  const { alimentos, confianza, plato } = valor
   if (!Array.isArray(alimentos)) {
     throw new AnalisisNoValidoError('alimentos debe ser una lista')
   }
@@ -141,7 +154,14 @@ export function validarAnalisis(valor: unknown): Analisis {
   if (!esConfianza(confianza)) {
     throw new AnalisisNoValidoError(`confianza debe ser ${NIVELES_CONFIANZA.join(', ')}`)
   }
-  return { alimentos: alimentos.map(validarAlimento), confianza }
+  const validados = alimentos.map(validarAlimento)
+  const nombre =
+    validados.length === 0
+      ? ''
+      : typeof plato === 'string' && plato.trim() !== ''
+        ? plato.trim().slice(0, MAX_TEXTO)
+        : platoDeAlimentos(validados)
+  return { plato: nombre, alimentos: validados, confianza }
 }
 
 /** Suma los nutrientes de todos los alimentos. */

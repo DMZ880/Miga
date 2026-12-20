@@ -1,9 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { RespuestaAnalisis } from '../../worker/src/analisis/contrato.ts'
-import { analizarTexto, type OpcionesCliente } from './cliente.ts'
+import { analizar, type OpcionesCliente } from './cliente.ts'
+
+const analizarTexto = (texto: string, o: OpcionesCliente) => analizar({ texto }, o)
 
 const DATOS: RespuestaAnalisis = {
-  analisis: { alimentos: [], confianza: 'baja' },
+  analisis: { plato: '', alimentos: [], confianza: 'baja' },
   total: { kcal: 0, proteinas: 0, carbohidratos: 0, grasas: 0, fibra: 0, azucares: 0 },
   uso: { usados: 1, limite: 20, restantes: 19 },
 }
@@ -77,5 +79,58 @@ describe('analizarTexto', () => {
       ok: false,
       error: 'respuesta_no_valida',
     })
+  })
+
+  it('envía la foto como { imagen }', async () => {
+    const o = opciones(Response.json(DATOS))
+    const imagen = { tipo: 'image/jpeg', datos: '/9j/4AAQ' } as const
+
+    await expect(analizar({ imagen }, o)).resolves.toEqual({ ok: true, datos: DATOS })
+    expect(JSON.parse(o.fetch.mock.calls[0]?.[1]?.body as string)).toEqual({ imagen })
+  })
+
+  it('con un Worker antiguo sin plato, lo forma con los alimentos', async () => {
+    const alimento = {
+      nombre: 'Pan',
+      cantidad: '1 rebanada',
+      gramos: 40,
+      kcal: 100,
+      proteinas: 3,
+      carbohidratos: 20,
+      grasas: 1,
+      fibra: 1,
+      azucares: 1,
+    }
+    const antiguo = { ...DATOS, analisis: { alimentos: [alimento], confianza: 'alta' } }
+
+    const resultado = await analizarTexto('pan', opciones(Response.json(antiguo)))
+
+    expect(resultado.ok && resultado.datos.analisis.plato).toBe('Pan')
+  })
+
+  it('al cancelar o pasar el tiempo máximo devuelve un fallo de red sin registrarlo', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const fetch = vi.fn<typeof globalThis.fetch>(
+      (_url, init) =>
+        new Promise((_resolver, rechazar) => {
+          const abortar = () => {
+            rechazar(new DOMException('abortado', 'AbortError'))
+          }
+          if (init?.signal?.aborted) abortar()
+          init?.signal?.addEventListener('abort', abortar)
+        }),
+    )
+    const base = { urlWorker: 'https://w', obtenerToken: () => Promise.resolve('t'), fetch }
+
+    const control = new AbortController()
+    const cancelado = analizarTexto('pan', { ...base, signal: control.signal })
+    control.abort()
+    await expect(cancelado).resolves.toEqual({ ok: false, error: 'red' })
+
+    await expect(analizarTexto('pan', { ...base, tiempoMaximoMs: 5 })).resolves.toEqual({
+      ok: false,
+      error: 'red',
+    })
+    expect(error).not.toHaveBeenCalled()
   })
 })
