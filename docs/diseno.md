@@ -118,8 +118,8 @@ Un botón que solo tiene icono lleva siempre `aria-label`.
 
 ## Pantallas y flujo
 
-1. **Bienvenida:** qué hace la app, «Empezar», recuperar la copia con Google y el aviso de valores aproximados.
-2. **Perfil y objetivos:** perder, mantener o ganar peso (ajusta la sugerencia de kcal), calorías y proteína diarias. Fuera de la primera vez, también cuántos análisis con IA quedan hoy.
+1. **Bienvenida:** qué hace la app, «Empezar», «Ya usaba Miga: recuperar mi copia» (solo si la copia está configurada; si la copia trae perfil, va directo a «Hoy») y el aviso de valores aproximados.
+2. **Perfil y objetivos:** perder, mantener o ganar peso (ajusta la sugerencia de kcal), calorías y proteína diarias. Fuera de la primera vez, también cuántos análisis con IA quedan hoy y la tarjeta «Copia en la nube»: «Activar con Google» o, ya conectada, la cuenta, la última copia, «Hacer copia ahora», «Desconectar» y «Borrar la copia de la nube» (en `error`, con confirmación en la propia tarjeta).
 3. **Hoy:** anillo de kcal, macros, comidas del día, «Añadir comida» (cámara) y un acceso a «Escribir».
 4. **Cámara:** siempre oscura, guía de encuadre, cambio a «Escribir», galería y repetir favorito. Al disparar empieza el análisis.
 5. **Analizando:** estado automático, sin toques.
