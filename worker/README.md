@@ -7,6 +7,7 @@ App (Capacitor / navegador)
   │  Firebase Auth anónima → ID token
   ▼
 POST /analizar  { "texto": "arroz con pollo casero" }
+             o   { "imagen": { "tipo": "image/jpeg", "datos": "<base64>" } }
   Authorization: Bearer <ID token>
   │
   ├─ CORS: solo https://localhost (APK) y http://localhost:5173 (npm run dev)
@@ -16,9 +17,11 @@ POST /analizar  { "texto": "arroz con pollo casero" }
   └─ Valida el JSON de la IA y suma el total
 ```
 
+La foto solo vive en memoria mientras dura la petición: el Worker no la guarda en ningún sitio y a Gemini se le pide `store: false`. Acepta JPEG, PNG o WebP de hasta 1,5 MB (`IMAGEN_MAX_BYTES`) y comprueba la firma de los primeros bytes; la app ya la envía reducida a 1280 px y en JPEG (unos 200–400 KB).
+
 ## Respuestas
 
-- `200` `{ analisis: { alimentos[], confianza }, total, uso: { usados, limite, restantes } }`
+- `200` `{ analisis: { plato, alimentos[], confianza }, total, uso: { usados, limite, restantes } }`
 - Errores: `{ error: { codigo } }` con `no_autorizado` (401), `peticion_no_valida` (400), `limite_diario` (429, incluye `uso`), `origen_no_permitido` (403), `ia_saturada` (503), `ia_no_disponible` (502), `error_interno` (500).
 - `GET /salud` → `{ ok: true }` (sin autenticación, para comprobar el despliegue).
 

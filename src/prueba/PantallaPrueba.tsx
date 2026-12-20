@@ -89,7 +89,7 @@ export function PantallaPrueba({ servicios }: { servicios: Servicios }) {
     evento.preventDefault()
     setCargando(true)
     try {
-      setResultado(await servicios.analizar(texto))
+      setResultado(await servicios.analizar({ texto }))
     } finally {
       setCargando(false)
     }

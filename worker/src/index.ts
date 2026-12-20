@@ -26,6 +26,10 @@ function limiteDe(env: Env): LimiteDiario {
   return new LimiteDiario(env.DB, Number.parseInt(env.LIMITE_DIARIO, 10))
 }
 
+function gemini(env: Env): ProveedorGemini {
+  return new ProveedorGemini({ claveApi: env.GEMINI_API_KEY, modelo: env.GEMINI_MODELO })
+}
+
 export default {
   async fetch(peticion, env): Promise<Response> {
     const manejar = crearManejador({
@@ -37,11 +41,8 @@ export default {
       limite: limiteDe(env),
       // Se crea al analizar: si falta la clave, falla ese análisis (502) y no todo el Worker
       ia: {
-        analizarTexto: (texto) =>
-          new ProveedorGemini({
-            claveApi: env.GEMINI_API_KEY,
-            modelo: env.GEMINI_MODELO,
-          }).analizarTexto(texto),
+        analizarTexto: (texto) => gemini(env).analizarTexto(texto),
+        analizarImagen: (imagen) => gemini(env).analizarImagen(imagen),
       },
       origenesPermitidos: leerOrigenes(env.ORIGENES_PERMITIDOS),
       zonaHoraria: env.ZONA_HORARIA,

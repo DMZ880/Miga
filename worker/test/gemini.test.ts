@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
 import { ProveedorGemini, textoDeInteraccion, URL_INTERACCIONES } from '../src/ia/gemini.ts'
-import { IANoDisponibleError, IASaturadaError } from '../src/ia/proveedor.ts'
+import { IANoDisponibleError, IASaturadaError, PETICION_FOTO } from '../src/ia/proveedor.ts'
 
 const ANALISIS = {
+  plato: 'Tostada con tomate',
   alimentos: [
     {
       nombre: 'Tostada con tomate',
@@ -57,6 +58,24 @@ describe('ProveedorGemini', () => {
       input: 'una tostada con tomate',
       store: false,
       response_format: { type: 'text', mime_type: 'application/json' },
+    })
+  })
+
+  it('envía la foto en base64 junto a la petición de texto', async () => {
+    const { fetch, proveedor } = proveedorCon(Response.json(interaccion(JSON.stringify(ANALISIS))))
+
+    await expect(
+      proveedor.analizarImagen({ tipo: 'image/jpeg', datos: '/9j/4AAQ' }),
+    ).resolves.toEqual(ANALISIS)
+
+    const cuerpo = JSON.parse(fetch.mock.calls[0]?.[1]?.body as string) as Record<string, unknown>
+    expect(cuerpo).toMatchObject({
+      model: 'modelo-x',
+      store: false,
+      input: [
+        { type: 'text', text: PETICION_FOTO },
+        { type: 'image', mime_type: 'image/jpeg', data: '/9j/4AAQ' },
+      ],
     })
   })
 

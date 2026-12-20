@@ -1,6 +1,7 @@
 import {
   CODIGOS_ERROR,
   type CodigoError,
+  type PeticionAnalisis,
   type RespuestaAnalisis,
 } from '../../worker/src/analisis/contrato.ts'
 
@@ -19,7 +20,14 @@ export interface OpcionesCliente {
   urlWorker: string
   obtenerToken: (forzar?: boolean) => Promise<string>
   fetch?: typeof fetch
+  /** Para cancelar el análisis (botón «Cancelar»). */
+  signal?: AbortSignal
+  /** Tiempo máximo de espera; pasado, se trata como fallo de red. */
+  tiempoMaximoMs?: number
 }
+
+/** Una foto tarda más que un texto en subir y en analizarse. */
+const TIEMPO_MAXIMO_MS = 45_000
 
 function codigoDe(cuerpo: unknown): CodigoError | undefined {
   if (typeof cuerpo !== 'object' || cuerpo === null || !('error' in cuerpo)) return undefined
@@ -43,24 +51,70 @@ function aCodigoCliente(codigo: CodigoError | undefined): CodigoErrorCliente {
 }
 
 function esRespuestaAnalisis(cuerpo: unknown): cuerpo is RespuestaAnalisis {
+  if (
+    typeof cuerpo !== 'object' ||
+    cuerpo === null ||
+    !('analisis' in cuerpo) ||
+    !('total' in cuerpo) ||
+    !('uso' in cuerpo)
+  ) {
+    return false
+  }
+  const { analisis } = cuerpo
   return (
-    typeof cuerpo === 'object' &&
-    cuerpo !== null &&
-    'analisis' in cuerpo &&
-    'total' in cuerpo &&
-    'uso' in cuerpo
+    typeof analisis === 'object' &&
+    analisis !== null &&
+    'alimentos' in analisis &&
+    Array.isArray(analisis.alimentos)
   )
+}
+
+/** Un Worker anterior a la Fase 2 no manda `plato`: se forma con los alimentos. */
+function conPlato(datos: RespuestaAnalisis): RespuestaAnalisis {
+  const { analisis } = datos
+  if (typeof (analisis.plato as unknown) === 'string') return datos
+  const plato = analisis.alimentos
+    .slice(0, 2)
+    .map((a) => a.nombre)
+    .join(' y ')
+  return { ...datos, analisis: { ...analisis, plato } }
+}
+
+/** Une la señal de cancelar con un tiempo máximo (sin AbortSignal.any, que falta en WebViews viejos). */
+function senalConTiempo(senal: AbortSignal | undefined, ms: number) {
+  const control = new AbortController()
+  const abortar = () => {
+    control.abort()
+  }
+  const temporizador = setTimeout(abortar, ms)
+  if (senal?.aborted) control.abort()
+  senal?.addEventListener('abort', abortar, { once: true })
+  return {
+    signal: control.signal,
+    liberar: () => {
+      clearTimeout(temporizador)
+      senal?.removeEventListener('abort', abortar)
+    },
+  }
 }
 
 class ErrorSesion extends Error {
   override name = 'ErrorSesion'
 }
 
-/** Pide al Worker el análisis de una descripción escrita. Nunca lanza: devuelve el error. */
-export async function analizarTexto(
-  texto: string,
-  { urlWorker, obtenerToken, fetch: f = globalThis.fetch.bind(globalThis) }: OpcionesCliente,
+/** Pide al Worker el análisis de una descripción o de una foto. Nunca lanza: devuelve el error. */
+export async function analizar(
+  peticion: PeticionAnalisis,
+  {
+    urlWorker,
+    obtenerToken,
+    fetch: f = globalThis.fetch.bind(globalThis),
+    signal,
+    tiempoMaximoMs = TIEMPO_MAXIMO_MS,
+  }: OpcionesCliente,
 ): Promise<ResultadoAnalisis> {
+  const cuerpo = JSON.stringify(peticion)
+  const tiempo = senalConTiempo(signal, tiempoMaximoMs)
   const enviar = async (forzarToken: boolean) => {
     let token: string
     try {
@@ -71,30 +125,35 @@ export async function analizarTexto(
     return f(`${urlWorker}/analizar`, {
       method: 'POST',
       headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ texto }),
+      body: cuerpo,
+      signal: tiempo.signal,
     })
   }
 
-  let respuesta: Response
   try {
-    respuesta = await enviar(false)
-    // Un token recién caducado se arregla pidiendo uno nuevo una vez
-    if (respuesta.status === 401) respuesta = await enviar(true)
-  } catch (error) {
-    console.error(error)
-    return { ok: false, error: error instanceof ErrorSesion ? 'sesion' : 'red' }
-  }
+    let respuesta: Response
+    try {
+      respuesta = await enviar(false)
+      // Un token recién caducado se arregla pidiendo uno nuevo una vez
+      if (respuesta.status === 401) respuesta = await enviar(true)
+    } catch (error) {
+      if (!tiempo.signal.aborted) console.error(error)
+      return { ok: false, error: error instanceof ErrorSesion ? 'sesion' : 'red' }
+    }
 
-  let cuerpo: unknown
-  try {
-    cuerpo = await respuesta.json()
-  } catch {
-    return { ok: false, error: 'respuesta_no_valida' }
+    let datos: unknown
+    try {
+      datos = await respuesta.json()
+    } catch {
+      return { ok: false, error: tiempo.signal.aborted ? 'red' : 'respuesta_no_valida' }
+    }
+    if (respuesta.ok) {
+      return esRespuestaAnalisis(datos)
+        ? { ok: true, datos: conPlato(datos) }
+        : { ok: false, error: 'respuesta_no_valida' }
+    }
+    return { ok: false, error: aCodigoCliente(codigoDe(datos)) }
+  } finally {
+    tiempo.liberar()
   }
-  if (respuesta.ok) {
-    return esRespuestaAnalisis(cuerpo)
-      ? { ok: true, datos: cuerpo }
-      : { ok: false, error: 'respuesta_no_valida' }
-  }
-  return { ok: false, error: aCodigoCliente(codigoDe(cuerpo)) }
 }

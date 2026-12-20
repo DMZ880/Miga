@@ -1,7 +1,10 @@
 import {
+  IMAGEN_MAX_BYTES,
   TEXTO_MAX,
   TEXTO_MIN,
+  TIPOS_IMAGEN,
   type CodigoError,
+  type ImagenComida,
   type RespuestaAnalisis,
   type RespuestaError,
   type UsoDiario,
@@ -35,8 +38,8 @@ const ESTADO_HTTP: Record<CodigoError, number> = {
   error_interno: 500,
 }
 
-/** Tamaño máximo del cuerpo: el texto ocupa como mucho TEXTO_MAX caracteres. */
-const MAX_BYTES_CUERPO = 8 * 1024
+/** Tamaño máximo del cuerpo: una foto de IMAGEN_MAX_BYTES en base64 (4/3) y algo de margen. */
+const MAX_BYTES_CUERPO = Math.ceil((IMAGEN_MAX_BYTES * 4) / 3) + 4 * 1024
 
 function json(cuerpo: unknown, estado: number, cabeceras: Record<string, string>): Response {
   return new Response(JSON.stringify(cuerpo), {
@@ -56,8 +59,51 @@ function error(codigo: CodigoError, cabeceras: Record<string, string>, uso?: Uso
   return json(cuerpo, ESTADO_HTTP[codigo], { ...cabeceras, ...extra })
 }
 
-/** Lee `{ "texto": "..." }` y devuelve el texto limpio, o `null` si no es válido. */
-async function leerTexto(peticion: Request): Promise<string | null> {
+/** Lo que se pide analizar, ya comprobado. */
+export type Peticion = { tipo: 'texto'; texto: string } | { tipo: 'imagen'; imagen: ImagenComida }
+
+const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/
+
+/** Primeros bytes de cada formato, para no mandar a la IA algo que no es una imagen. */
+function coincideFirma(tipo: ImagenComida['tipo'], bytes: string): boolean {
+  switch (tipo) {
+    case 'image/jpeg':
+      return bytes.startsWith('\xFF\xD8\xFF')
+    case 'image/png':
+      return bytes.startsWith('\x89PNG')
+    case 'image/webp':
+      return bytes.startsWith('RIFF') && bytes.slice(8, 12) === 'WEBP'
+  }
+}
+
+function leerImagen(valor: unknown): ImagenComida | null {
+  if (typeof valor !== 'object' || valor === null) return null
+  const { tipo, datos } = valor as Record<string, unknown>
+  const formato = TIPOS_IMAGEN.find((t) => t === tipo)
+  if (formato === undefined || typeof datos !== 'string') return null
+  if (datos.length < 16 || datos.length % 4 !== 0 || !BASE64.test(datos)) return null
+  const relleno = datos.endsWith('==') ? 2 : datos.endsWith('=') ? 1 : 0
+  if ((datos.length / 4) * 3 - relleno > IMAGEN_MAX_BYTES) return null
+  let cabecera: string
+  try {
+    cabecera = atob(datos.slice(0, 16))
+  } catch {
+    return null
+  }
+  return coincideFirma(formato, cabecera) ? { tipo: formato, datos } : null
+}
+
+function leerTexto(valor: unknown): string | null {
+  if (typeof valor !== 'string') return null
+  const limpio = valor.replace(/\s+/g, ' ').trim()
+  return limpio.length >= TEXTO_MIN && limpio.length <= TEXTO_MAX ? limpio : null
+}
+
+/**
+ * Lee `{ "texto": "..." }` o `{ "imagen": { "tipo", "datos" } }` y lo devuelve limpio,
+ * o `null` si no es válido. La foto solo vive en memoria durante la petición.
+ */
+async function leerPeticion(peticion: Request): Promise<Peticion | null> {
   if (!(peticion.headers.get('content-type') ?? '').toLowerCase().includes('application/json')) {
     return null
   }
@@ -71,11 +117,16 @@ async function leerTexto(peticion: Request): Promise<string | null> {
   } catch {
     return null
   }
-  if (typeof cuerpo !== 'object' || cuerpo === null || !('texto' in cuerpo)) return null
-  const { texto } = cuerpo
-  if (typeof texto !== 'string') return null
-  const limpio = texto.replace(/\s+/g, ' ').trim()
-  return limpio.length >= TEXTO_MIN && limpio.length <= TEXTO_MAX ? limpio : null
+  if (typeof cuerpo !== 'object' || cuerpo === null) return null
+  if ('imagen' in cuerpo) {
+    const imagen = leerImagen(cuerpo.imagen)
+    return imagen ? { tipo: 'imagen', imagen } : null
+  }
+  if ('texto' in cuerpo) {
+    const texto = leerTexto(cuerpo.texto)
+    return texto === null ? null : { tipo: 'texto', texto }
+  }
+  return null
 }
 
 export function crearManejador(deps: Dependencias): (peticion: Request) => Promise<Response> {
@@ -95,15 +146,18 @@ export function crearManejador(deps: Dependencias): (peticion: Request) => Promi
       throw causa
     }
 
-    const texto = await leerTexto(peticion)
-    if (texto === null) return error('peticion_no_valida', cors)
+    const pedido = await leerPeticion(peticion)
+    if (pedido === null) return error('peticion_no_valida', cors)
 
     const dia = diaEnZona(ahora(), deps.zonaHoraria)
     const consumo = await deps.limite.consumir(usuario.uid, dia)
     if (!consumo.permitido) return error('limite_diario', cors, consumo.uso)
 
     try {
-      const analisis = await deps.ia.analizarTexto(texto)
+      const analisis =
+        pedido.tipo === 'texto'
+          ? await deps.ia.analizarTexto(pedido.texto)
+          : await deps.ia.analizarImagen(pedido.imagen)
       const respuesta: RespuestaAnalisis = {
         analisis,
         total: sumarNutrientes(analisis.alimentos),

@@ -1,9 +1,11 @@
-import { analizarTexto, type ResultadoAnalisis } from './analisis/cliente.ts'
+import type { PeticionAnalisis } from '../worker/src/analisis/contrato.ts'
+import { analizar, type ResultadoAnalisis } from './analisis/cliente.ts'
 import { crearSesion } from './auth/sesion.ts'
 import { leerConfig } from './config.ts'
 
 export interface Servicios {
-  analizar(texto: string): Promise<ResultadoAnalisis>
+  /** Analiza una descripción o una foto. `signal` permite cancelarlo. */
+  analizar(peticion: PeticionAnalisis, signal?: AbortSignal): Promise<ResultadoAnalisis>
   /** Inicia la sesión anónima en segundo plano para que el primer análisis no espere. */
   precalentar(): void
 }
@@ -18,8 +20,12 @@ function crearServicios(): EstadoServicios {
   return {
     ok: true,
     servicios: {
-      analizar: (texto) =>
-        analizarTexto(texto, { urlWorker, obtenerToken: (forzar) => sesion.obtenerToken(forzar) }),
+      analizar: (peticion, signal) =>
+        analizar(peticion, {
+          urlWorker,
+          obtenerToken: (forzar) => sesion.obtenerToken(forzar),
+          ...(signal ? { signal } : {}),
+        }),
       precalentar: () => {
         // Si falla (sin conexión), se reintenta al analizar
         sesion.obtenerToken().catch(() => undefined)

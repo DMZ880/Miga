@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { Analisis, RespuestaAnalisis, RespuestaError } from '../src/analisis/contrato.ts'
+import {
+  IMAGEN_MAX_BYTES,
+  type Analisis,
+  type RespuestaAnalisis,
+  type RespuestaError,
+} from '../src/analisis/contrato.ts'
 import { crearManejador, type Dependencias } from '../src/app.ts'
 import { TokenNoValidoError } from '../src/auth/firebase.ts'
 import { IANoDisponibleError, IASaturadaError, type ProveedorIA } from '../src/ia/proveedor.ts'
@@ -9,6 +14,7 @@ import { D1EnMemoria } from './d1-node.ts'
 const APP = 'https://localhost'
 const URL_ANALIZAR = 'https://miga-api.ejemplo.workers.dev/analizar'
 const ANALISIS: Analisis = {
+  plato: 'Manzana',
   alimentos: [
     {
       nombre: 'Manzana',
@@ -27,7 +33,10 @@ const ANALISIS: Analisis = {
 
 function montar(cambios: Partial<Dependencias> & { limiteDiario?: number } = {}) {
   const { limiteDiario = 2, ...resto } = cambios
-  const ia = { analizarTexto: vi.fn<ProveedorIA['analizarTexto']>(() => Promise.resolve(ANALISIS)) }
+  const ia = {
+    analizarTexto: vi.fn<ProveedorIA['analizarTexto']>(() => Promise.resolve(ANALISIS)),
+    analizarImagen: vi.fn<ProveedorIA['analizarImagen']>(() => Promise.resolve(ANALISIS)),
+  }
   const limite = new LimiteDiario(D1EnMemoria.conMigraciones(), limiteDiario)
   const deps: Dependencias = {
     verificarToken: (token) =>
@@ -135,7 +144,10 @@ describe('POST /analizar', () => {
     ['saturada', (): Error => new IASaturadaError('429'), 503, 'ia_saturada'],
     ['caída', (): Error => new IANoDisponibleError('roto'), 502, 'ia_no_disponible'],
   ])('si la IA está %s devuelve el uso consumido', async (_caso, fallo, estado, cod) => {
-    const ia = { analizarTexto: vi.fn(() => Promise.reject(fallo())) }
+    const ia = {
+      analizarTexto: vi.fn(() => Promise.reject(fallo())),
+      analizarImagen: vi.fn(() => Promise.reject(fallo())),
+    }
     const { manejar, limite, deps } = montar({ ia })
 
     const respuesta = await manejar(peticion())
@@ -144,6 +156,62 @@ describe('POST /analizar', () => {
     expect(await codigo(respuesta)).toBe(cod)
     expect((await limite.consultar('ana', '2026-12-19')).usados).toBe(0)
     expect(deps.registrarError).toHaveBeenCalled()
+  })
+})
+
+/** Base64 de unos bytes con la firma de cada formato. */
+function base64(bytes: number[], relleno = 32): string {
+  return btoa(String.fromCharCode(...bytes, ...Array.from({ length: relleno }, () => 0)))
+}
+const JPEG = base64([0xff, 0xd8, 0xff, 0xe0])
+const PNG = base64([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+const ascii = (texto: string) => Array.from(new TextEncoder().encode(texto))
+const WEBP = base64([...ascii('RIFF'), 0, 0, 0, 0, ...ascii('WEBP')])
+
+describe('POST /analizar con foto', () => {
+  it.each([
+    ['image/jpeg', JPEG],
+    ['image/png', PNG],
+    ['image/webp', WEBP],
+  ])('analiza una foto %s y gasta un uso', async (tipo, datos) => {
+    const { manejar, ia, limite } = montar()
+
+    const respuesta = await manejar(peticion({ imagen: { tipo, datos } }))
+
+    expect(respuesta.status).toBe(200)
+    expect(((await respuesta.json()) as RespuestaAnalisis).analisis.plato).toBe('Manzana')
+    expect(ia.analizarImagen).toHaveBeenCalledWith({ tipo, datos })
+    expect(ia.analizarTexto).not.toHaveBeenCalled()
+    expect((await limite.consultar('ana', '2026-12-19')).usados).toBe(1)
+  })
+
+  it.each([
+    ['sin datos', { tipo: 'image/jpeg' }],
+    ['formato no admitido', { tipo: 'image/gif', datos: JPEG }],
+    ['datos que no son base64', { tipo: 'image/jpeg', datos: '###no-es-base64###' }],
+    ['firma que no es de JPEG', { tipo: 'image/jpeg', datos: PNG }],
+    ['datos demasiado cortos', { tipo: 'image/jpeg', datos: 'AAAA' }],
+    ['imagen que no es objeto', 'foto.jpg'],
+  ])('rechaza con 400 una foto %s sin gastar uso', async (_caso, imagen) => {
+    const { manejar, ia, limite } = montar()
+
+    const respuesta = await manejar(peticion({ imagen }))
+
+    expect(respuesta.status).toBe(400)
+    expect(await codigo(respuesta)).toBe('peticion_no_valida')
+    expect(ia.analizarImagen).not.toHaveBeenCalled()
+    expect((await limite.consultar('ana', '2026-12-19')).usados).toBe(0)
+  })
+
+  it('rechaza una foto de más de IMAGEN_MAX_BYTES', async () => {
+    const { manejar, ia } = montar()
+    const enorme = JPEG.slice(0, 8) + 'A'.repeat(Math.ceil((IMAGEN_MAX_BYTES * 4) / 3) + 8)
+    const datos = enorme.slice(0, enorme.length - (enorme.length % 4))
+
+    const respuesta = await manejar(peticion({ imagen: { tipo: 'image/jpeg', datos } }))
+
+    expect(respuesta.status).toBe(400)
+    expect(ia.analizarImagen).not.toHaveBeenCalled()
   })
 })
 
