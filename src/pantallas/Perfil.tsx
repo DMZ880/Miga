@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
+import type { UsoDiario } from '../../worker/src/analisis/contrato.ts'
 import type { NombreIcono } from '../diseno/iconos.ts'
-import { formatoKcal } from '../formato/numeros.ts'
+import { formatoEntero, formatoKcal } from '../formato/numeros.ts'
 import { textos } from '../i18n/es.ts'
 import {
   ACTIVIDADES,
@@ -72,6 +73,8 @@ export interface PropsPerfil {
   onVolver: () => void
   guardando?: boolean
   error?: string | undefined
+  /** Análisis de hoy, si se conocen (no se muestran la primera vez). */
+  uso?: UsoDiario | undefined
 }
 
 export function PantallaPerfil({
@@ -81,13 +84,14 @@ export function PantallaPerfil({
   onVolver,
   guardando = false,
   error,
+  uso,
 }: PropsPerfil) {
   const [objetivo, setObjetivo] = useState(perfil.objetivo)
   const [kcal, setKcal] = useState(perfil.kcalObjetivo)
   const [proteina, setProteina] = useState(perfil.proteinaObjetivo)
   const [verCalculo, setVerCalculo] = useState(perfil.datos !== undefined)
   const [borrador, setBorrador] = useState<Borrador>(() => aBorrador(perfil.datos))
-  const ids = { kcal: useId(), proteina: useId(), calculo: useId() }
+  const ids = { kcal: useId(), proteina: useId(), calculo: useId(), uso: useId() }
 
   const datos = verCalculo ? aDatos(borrador) : undefined
   const sugerencia = sugerirKcal(objetivo, datos)
@@ -290,6 +294,18 @@ export function PantallaPerfil({
         />
         <span className="texto-pequeno texto-secundario">{t.recomendacionProteina}</span>
       </Tarjeta>
+
+      {!primeraVez && uso && (
+        <Tarjeta como="section" aria-labelledby={ids.uso} className="perfil__grupo">
+          <h2 id={ids.uso} className="perfil__leyenda">
+            {t.analisis}
+          </h2>
+          <p className="cifras perfil__uso">
+            {textos.comun.usosRestantes(formatoEntero(uso.restantes), formatoEntero(uso.limite))}
+          </p>
+          <span className="texto-pequeno texto-secundario">{t.analisisAyuda}</span>
+        </Tarjeta>
+      )}
     </Pantalla>
   )
 }

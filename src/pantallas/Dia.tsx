@@ -20,6 +20,8 @@ export interface PropsDia {
   comidas: readonly Comida[] | undefined
   perfil: Perfil
   aviso?: ReactNode
+  /** Texto del botón de volver para lectores de pantalla. */
+  etiquetaVolver?: string
   onVolver: () => void
   onCambiarDia: (desplazamiento: -1 | 1) => void
   onAbrir: (comida: Comida) => void
@@ -33,6 +35,7 @@ export function Dia({
   comidas,
   perfil,
   aviso,
+  etiquetaVolver = t.volver,
   onVolver,
   onCambiarDia,
   onAbrir,
@@ -47,7 +50,7 @@ export function Dia({
       cabecera={
         <Cabecera
           onVolver={onVolver}
-          etiquetaVolver={t.volver}
+          etiquetaVolver={etiquetaVolver}
           derecha={
             <>
               <BotonIcono

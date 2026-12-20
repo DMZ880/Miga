@@ -23,6 +23,7 @@ La foto solo vive en memoria mientras dura la petición: el Worker no la guarda 
 
 - `200` `{ analisis: { plato, alimentos[], confianza }, total, uso: { usados, limite, restantes } }`
 - Errores: `{ error: { codigo } }` con `no_autorizado` (401), `peticion_no_valida` (400), `limite_diario` (429, incluye `uso`), `origen_no_permitido` (403), `ia_saturada` (503), `ia_no_disponible` (502), `error_interno` (500).
+- `GET /uso` → `{ uso: { usados, limite, restantes } }`: los análisis de hoy sin gastar ninguno (con el mismo `Authorization`). La app lo pregunta una vez al día para mostrar lo que queda antes del primer análisis. Un Worker sin esta ruta responde 404 y la app simplemente no lo muestra hasta analizar.
 - `GET /salud` → `{ ok: true }` (sin autenticación, para comprobar el despliegue).
 
 El contrato está en [`src/analisis/contrato.ts`](src/analisis/contrato.ts) y la app importa sus tipos.

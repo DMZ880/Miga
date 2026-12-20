@@ -6,11 +6,14 @@ import { textos } from '../i18n/es.ts'
 import type { Perfil } from '../nutricion/objetivos.ts'
 import { agruparPorDia, diasDeSemana, resumenDia, sumarDias } from '../seguimiento/dias.ts'
 import { nombreDia, nombreSemana, textoEstado } from '../seguimiento/presentacion.ts'
+import { progresoDe, rangoDe } from '../seguimiento/progreso.ts'
 import { BarraNavegacion, type Seccion } from '../ui/BarraNavegacion.tsx'
 import { Boton, BotonIcono } from '../ui/Boton.tsx'
 import { FilaComida } from '../ui/FilaComida.tsx'
+import { GraficoKcal } from '../ui/GraficoKcal.tsx'
 import { Icono } from '../ui/Icono.tsx'
 import { Pantalla } from '../ui/Pantalla.tsx'
+import { Tarjeta } from '../ui/Tarjeta.tsx'
 
 const t = textos.historial
 
@@ -24,6 +27,7 @@ export interface PropsHistorial {
   aviso?: ReactNode
   onSemana: (desplazamiento: -1 | 1) => void
   onVerDia: (dia: string) => void
+  onProgreso: () => void
   onAbrir: (comida: Comida) => void
   onRepetir: (comida: Comida) => void
   onIr: (seccion: Seccion) => void
@@ -37,6 +41,7 @@ export function Historial({
   aviso,
   onSemana,
   onVerDia,
+  onProgreso,
   onAbrir,
   onRepetir,
   onIr,
@@ -48,6 +53,7 @@ export function Historial({
   const [abierto, setAbierto] = useState<string | null | undefined>(undefined)
   const abiertoPorDefecto = dias.find((dia) => grupos.has(dia))
   const diaAbierto = abierto === undefined ? abiertoPorDefecto : abierto
+  const progreso = progresoDe(comidas ?? [], rangoDe('semana', lunes), perfil, hoy)
 
   return (
     <Pantalla
@@ -80,6 +86,24 @@ export function Historial({
           />
         </div>
       </header>
+
+      <Tarjeta
+        como="section"
+        aria-label={t.grafico}
+        className="historial__grafico"
+        aria-busy={comidas === undefined}
+      >
+        <GraficoKcal
+          dias={progreso.dias}
+          objetivo={perfil.kcalObjetivo}
+          hoy={hoy}
+          media={progreso.media.kcal}
+          onDia={onVerDia}
+        />
+        <Boton variante="texto" className="historial__progreso" onClick={onProgreso}>
+          {t.verProgreso}
+        </Boton>
+      </Tarjeta>
 
       {comidas && grupos.size === 0 && <p className="hoy__vacio texto-secundario">{t.vacio}</p>}
 

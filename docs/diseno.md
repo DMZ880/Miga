@@ -114,11 +114,12 @@ Un botón que solo tiene icono lleva siempre `aria-label`.
 - **Paso a paso (−/+):** botones redondos de 44–52 px. Las cantidades cambian de 10 en 10 g (5 g en aceites).
 - **Barra inferior:** Hoy, Historial, Favoritos y Perfil. La activa va en negrita, con una pastilla `superficie2` detrás del icono.
 - **Aviso emergente:** fondo `texto`, texto `fondo` y la acción «Deshacer» en `miel` (en claro) o `primario` (en oscuro).
+- **Gráfico de kcal por día** (Fase 4): barras `primario` de 9 rem de alto, con la línea del objetivo discontinua en `texto2` y su cifra encima. Los días sin comidas son una raya de 3 px en `borde` y los que aún no han llegado no se dibujan. El eje llega a 1,25 veces el objetivo o al día más alto, redondeado a centenas. En la semana, cada barra es un botón que abre el resumen de ese día y debajo van la inicial y el número del día; en el mes las barras no se tocan (son demasiado estrechas) y solo se rotulan el 1, el 8, el 15, el 22 y el 29. Hoy va en negrita.
 
 ## Pantallas y flujo
 
 1. **Bienvenida:** qué hace la app, «Empezar», recuperar la copia con Google y el aviso de valores aproximados.
-2. **Perfil y objetivos:** perder, mantener o ganar peso (ajusta la sugerencia de kcal), calorías y proteína diarias.
+2. **Perfil y objetivos:** perder, mantener o ganar peso (ajusta la sugerencia de kcal), calorías y proteína diarias. Fuera de la primera vez, también cuántos análisis con IA quedan hoy.
 3. **Hoy:** anillo de kcal, macros, comidas del día, «Añadir comida» (cámara) y un acceso a «Escribir».
 4. **Cámara:** siempre oscura, guía de encuadre, cambio a «Escribir», galería y repetir favorito. Al disparar empieza el análisis.
 5. **Analizando:** estado automático, sin toques.
@@ -126,10 +127,11 @@ Un botón que solo tiene icono lleva siempre `aria-label`.
 7. **Resultado:** plato, confianza, momento del día, aviso, kcal, proteínas, carbohidratos, grasas, fibra y azúcares, alimentos con su cantidad, «Corregir» y «Guardar».
 8. **Corrección manual:** cambiar gramos, quitar alimentos y añadir ingredientes, con los totales al momento.
 9. **Hoy tras guardar:** la comida nueva y el aviso «Guardado en Comida · Deshacer».
-10. **Historial:** semanas con ← →, días desplegables (kcal frente al objetivo, número de comidas y «quedan X kcal», «objetivo cumplido» si queda a menos de un 5 %, o «X kcal por debajo / por encima») y «Repetir» en cada comida. El gráfico semanal llega en la Fase 4.
+10. **Historial:** semanas con ← →, el gráfico de kcal de la semana con «Ver progreso», días desplegables (kcal frente al objetivo, número de comidas y «quedan X kcal», «objetivo cumplido» si queda a menos de un 5 %, o «X kcal por debajo / por encima») y «Repetir» en cada comida.
 11. **Día:** el mismo resumen que «Hoy» (anillo y macros) para cualquier día, con ← → para cambiar de día. Se abre con «Ver el resumen del día».
 12. **Detalle de una comida:** se abre al tocarla en «Hoy», el historial o un día. Cambiar el momento, «Corregir» (la misma corrección manual), estrella de favorita, «Repetir hoy» y borrar con «Deshacer».
 13. **Favoritos:** tus favoritos y sugerencias (las más repetidas y luego las más recientes). Un toque la añade a hoy sin gastar análisis; la estrella la guarda o la quita. Los favoritos también salen en «Describir con texto».
+14. **Progreso** (Fase 4): se abre desde el historial. «Semana» o «Mes» con ← →, el gráfico de kcal, tres cifras (media diaria de kcal, proteína media y días en el objetivo) y las barras de macros de media al día. Las medias cuentan los días ya terminados con comidas; si aún no hay ninguno, el de hoy.
 
 Las pantallas principales (Hoy, Historial y Favoritos) llevan la barra inferior; el aviso emergente se coloca siempre justo encima del pie y de la barra.
 
