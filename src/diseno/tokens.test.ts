@@ -5,6 +5,7 @@ import {
   ajustesTitulares,
   colorCamara,
   colores,
+  coloresCamara,
   espacios,
   fuentes,
   movimiento,
@@ -54,6 +55,9 @@ describe('tokens.css coincide con tokens.ts', () => {
       expect(raiz.get(nombre), nombre).toBe(valor)
     }
     expect(raiz.get('--miga-color-camara')).toBe(colorCamara.toLowerCase())
+    for (const [nombre, valor] of entradas(coloresCamara)) {
+      expect(raiz.get(`--miga-camara-${kebab(nombre)}`), nombre).toBe(valor.toLowerCase())
+    }
   })
 
   it('modo oscuro según el sistema y forzado con data-tema', () => {
@@ -135,5 +139,20 @@ describe('escalas', () => {
     }
     expect(tamanos.tactilMinimo).toBeGreaterThanOrEqual(48)
     expect(tamanos.botonPrincipal).toBeGreaterThanOrEqual(tamanos.tactilMinimo)
+  })
+})
+
+describe('contraste WCAG AA en la cámara', () => {
+  it.each([
+    ['texto', colorCamara],
+    ['texto', coloresCamara.superficie],
+    ['texto2', colorCamara],
+    ['texto2', coloresCamara.superficie],
+  ] as const)('texto %s sobre %s ≥ 4,5:1', (texto, fondo) => {
+    expect(contraste(coloresCamara[texto], fondo)).toBeGreaterThanOrEqual(MINIMO_TEXTO)
+  })
+
+  it('el disparador y el borde se distinguen del fondo (≥ 3:1 el disparador)', () => {
+    expect(contraste(coloresCamara.disparador, colorCamara)).toBeGreaterThanOrEqual(MINIMO_GRAFICO)
   })
 })

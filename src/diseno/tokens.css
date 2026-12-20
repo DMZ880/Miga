@@ -26,6 +26,11 @@
   --miga-macro-fibra: #3f7a6a;
   --miga-macro-azucares: #c0577a;
   --miga-color-camara: #14100d;
+  --miga-camara-superficie: #2a1f17;
+  --miga-camara-borde: #4a3a2e;
+  --miga-camara-texto: #f6ede2;
+  --miga-camara-texto-2: #c9b4a0;
+  --miga-camara-disparador: #f2905f;
 
   --miga-fuente-titulares: 'Fraunces Variable', 'Fraunces', Georgia, serif;
   --miga-fuente-texto: 'Inter Variable', 'Inter', system-ui, sans-serif;

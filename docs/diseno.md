@@ -46,6 +46,8 @@ Modo claro por defecto. El oscuro se activa según el sistema y se puede forzar 
 | `error` | `#B3261E` | `#FFB4AB` | Errores y confianza baja |
 | `colorCamara` | `#14100D` | `#14100D` | La cámara es siempre oscura |
 
+**Cámara** (`coloresCamara`, variables `--miga-camara-*`, iguales en claro y en oscuro): `superficie` `#2A1F17` (visor y botones), `borde` `#4A3A2E`, `texto` `#F6EDE2`, `texto2` `#C9B4A0` y `disparador` `#F2905F` (centro del botón de disparar).
+
 **Macros** (gráficos, al menos 3:1 sobre fondo y superficie):
 
 | Macro | Claro | Oscuro |
