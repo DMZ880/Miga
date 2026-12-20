@@ -40,6 +40,11 @@ export interface RespuestaAnalisis {
   uso: UsoDiario
 }
 
+/** Respuesta de GET /uso: los análisis de hoy, sin gastar ninguno. */
+export interface RespuestaUso {
+  uso: UsoDiario
+}
+
 export interface UsoDiario {
   usados: number
   limite: number

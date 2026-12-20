@@ -13,6 +13,7 @@ import { D1EnMemoria } from './d1-node.ts'
 
 const APP = 'https://localhost'
 const URL_ANALIZAR = 'https://miga-api.ejemplo.workers.dev/analizar'
+const URL_USO = 'https://miga-api.ejemplo.workers.dev/uso'
 const ANALISIS: Analisis = {
   plato: 'Manzana',
   alimentos: [
@@ -215,6 +216,39 @@ describe('POST /analizar con foto', () => {
   })
 })
 
+describe('GET /uso', () => {
+  it('devuelve los análisis de hoy sin gastar ninguno', async () => {
+    const { manejar } = montar({ limiteDiario: 3 })
+    await manejar(peticion())
+
+    for (let i = 0; i < 2; i += 1) {
+      const respuesta = await manejar(peticion(undefined, { metodo: 'GET', url: URL_USO }))
+      expect(respuesta.status).toBe(200)
+      expect(respuesta.headers.get('access-control-allow-origin')).toBe(APP)
+      expect(await respuesta.json()).toEqual({ uso: { usados: 1, limite: 3, restantes: 2 } })
+    }
+  })
+
+  it('un usuario sin análisis tiene todo el cupo', async () => {
+    const { manejar } = montar({ limiteDiario: 5 })
+
+    const respuesta = await manejar(peticion(undefined, { metodo: 'GET', url: URL_USO }))
+
+    expect(await respuesta.json()).toEqual({ uso: { usados: 0, limite: 5, restantes: 5 } })
+  })
+
+  it('sin token válido responde 401', async () => {
+    const { manejar } = montar()
+
+    const respuesta = await manejar(
+      peticion(undefined, { metodo: 'GET', url: URL_USO, token: 'malo' }),
+    )
+
+    expect(respuesta.status).toBe(401)
+    expect(await codigo(respuesta)).toBe('no_autorizado')
+  })
+})
+
 describe('CORS y rutas', () => {
   it('responde al preflight del origen de la app', async () => {
     const { manejar } = montar()
@@ -252,7 +286,12 @@ describe('CORS y rutas', () => {
   it('otros métodos dan 405 y otras rutas 404', async () => {
     const { manejar } = montar()
 
-    expect((await manejar(peticion(undefined, { metodo: 'GET' }))).status).toBe(405)
+    const get = await manejar(peticion(undefined, { metodo: 'GET' }))
+    expect(get.status).toBe(405)
+    expect(get.headers.get('allow')).toBe('POST, OPTIONS')
+    const post = await manejar(peticion(undefined, { url: URL_USO }))
+    expect(post.status).toBe(405)
+    expect(post.headers.get('allow')).toBe('GET, OPTIONS')
     const otra = await manejar(peticion(undefined, { url: 'https://x.workers.dev/otra' }))
     expect(otra.status).toBe(404)
   })

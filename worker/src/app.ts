@@ -7,6 +7,7 @@ import {
   type ImagenComida,
   type RespuestaAnalisis,
   type RespuestaError,
+  type RespuestaUso,
   type UsoDiario,
 } from './analisis/contrato.ts'
 import { sumarNutrientes } from './analisis/validacion.ts'
@@ -54,9 +55,15 @@ function json(cuerpo: unknown, estado: number, cabeceras: Record<string, string>
 
 function error(codigo: CodigoError, cabeceras: Record<string, string>, uso?: UsoDiario): Response {
   const cuerpo: RespuestaError = { error: { codigo }, ...(uso ? { uso } : {}) }
-  const extra: Record<string, string> =
-    codigo === 'metodo_no_permitido' ? { allow: 'POST, OPTIONS' } : {}
-  return json(cuerpo, ESTADO_HTTP[codigo], { ...cabeceras, ...extra })
+  return json(cuerpo, ESTADO_HTTP[codigo], cabeceras)
+}
+
+/** Método de cada ruta autenticada. */
+const RUTAS = { '/analizar': 'POST', '/uso': 'GET' } as const
+type Ruta = keyof typeof RUTAS
+
+function esRuta(ruta: string): ruta is Ruta {
+  return Object.hasOwn(RUTAS, ruta)
 }
 
 /** Lo que se pide analizar, ya comprobado. */
@@ -137,14 +144,28 @@ export function crearManejador(deps: Dependencias): (peticion: Request) => Promi
       console.error(mensaje, causa)
     })
 
-  async function analizar(peticion: Request, cors: Record<string, string>): Promise<Response> {
-    let usuario: UsuarioFirebase
+  /** El usuario del ID token, o `null` si no es válido. */
+  async function usuarioDe(peticion: Request): Promise<UsuarioFirebase | null> {
     try {
-      usuario = await deps.verificarToken(tokenDeCabecera(peticion.headers.get('authorization')))
+      return await deps.verificarToken(tokenDeCabecera(peticion.headers.get('authorization')))
     } catch (causa) {
-      if (causa instanceof TokenNoValidoError) return error('no_autorizado', cors)
+      if (causa instanceof TokenNoValidoError) return null
       throw causa
     }
+  }
+
+  /** Cuántos análisis lleva hoy el usuario, sin gastar ninguno. */
+  async function uso(peticion: Request, cors: Record<string, string>): Promise<Response> {
+    const usuario = await usuarioDe(peticion)
+    if (usuario === null) return error('no_autorizado', cors)
+    const dia = diaEnZona(ahora(), deps.zonaHoraria)
+    const respuesta: RespuestaUso = { uso: await deps.limite.consultar(usuario.uid, dia) }
+    return json(respuesta, 200, cors)
+  }
+
+  async function analizar(peticion: Request, cors: Record<string, string>): Promise<Response> {
+    const usuario = await usuarioDe(peticion)
+    if (usuario === null) return error('no_autorizado', cors)
 
     const pedido = await leerPeticion(peticion)
     if (pedido === null) return error('peticion_no_valida', cors)
@@ -185,13 +206,16 @@ export function crearManejador(deps: Dependencias): (peticion: Request) => Promi
     if (url.pathname === '/salud' && peticion.method === 'GET') {
       return json({ ok: true }, 200, cors)
     }
-    if (url.pathname !== '/analizar') return error('no_encontrado', cors)
+    const ruta = url.pathname
+    if (!esRuta(ruta)) return error('no_encontrado', cors)
     if (estado === 'prohibido') return error('origen_no_permitido', {})
     if (peticion.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
-    if (peticion.method !== 'POST') return error('metodo_no_permitido', cors)
+    if (peticion.method !== RUTAS[ruta]) {
+      return error('metodo_no_permitido', { ...cors, allow: `${RUTAS[ruta]}, OPTIONS` })
+    }
 
     try {
-      return await analizar(peticion, cors)
+      return ruta === '/uso' ? await uso(peticion, cors) : await analizar(peticion, cors)
     } catch (causa) {
       registrarError('Error inesperado', causa)
       return error('error_interno', cors)
