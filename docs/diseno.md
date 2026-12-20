@@ -126,7 +126,12 @@ Un botón que solo tiene icono lleva siempre `aria-label`.
 7. **Resultado:** plato, confianza, momento del día, aviso, kcal, proteínas, carbohidratos, grasas, fibra y azúcares, alimentos con su cantidad, «Corregir» y «Guardar».
 8. **Corrección manual:** cambiar gramos, quitar alimentos y añadir ingredientes, con los totales al momento.
 9. **Hoy tras guardar:** la comida nueva y el aviso «Guardado en Comida · Deshacer».
-10. **Historial:** gráfico semanal frente al objetivo y días desplegables con «Repetir» en cada comida.
+10. **Historial:** semanas con ← →, días desplegables (kcal frente al objetivo, número de comidas y «quedan X kcal», «objetivo cumplido» si queda a menos de un 5 %, o «X kcal por debajo / por encima») y «Repetir» en cada comida. El gráfico semanal llega en la Fase 4.
+11. **Día:** el mismo resumen que «Hoy» (anillo y macros) para cualquier día, con ← → para cambiar de día. Se abre con «Ver el resumen del día».
+12. **Detalle de una comida:** se abre al tocarla en «Hoy», el historial o un día. Cambiar el momento, «Corregir» (la misma corrección manual), estrella de favorita, «Repetir hoy» y borrar con «Deshacer».
+13. **Favoritos:** tus favoritos y sugerencias (las más repetidas y luego las más recientes). Un toque la añade a hoy sin gastar análisis; la estrella la guarda o la quita. Los favoritos también salen en «Describir con texto».
+
+Las pantallas principales (Hoy, Historial y Favoritos) llevan la barra inferior; el aviso emergente se coloca siempre justo encima del pie y de la barra.
 
 El prototipo navegable (lienzo «Miga · Identidad visual», privado del propietario) tiene estas pantallas en claro y en oscuro.
 
