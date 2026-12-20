@@ -228,7 +228,8 @@ export const es = {
     sesion: 'No se ha podido iniciar sesión. Revisa la conexión e inténtalo de nuevo.',
     red: 'No hay conexión con el servidor. Revisa tu conexión a internet.',
     no_autorizado: 'La sesión no es válida. Cierra y vuelve a abrir la app.',
-    peticion_no_valida: 'Escribe una descripción de entre 2 y 500 caracteres.',
+    peticion_no_valida:
+      'El servidor no ha aceptado la petición. Si era una foto, prueba con otra; si era texto, escribe entre 2 y 500 caracteres.',
     limite_diario: 'Has llegado al límite de análisis de hoy. Vuelve a intentarlo mañana.',
     ia_saturada: 'El servicio de análisis está saturado. Inténtalo dentro de un rato.',
     ia_no_disponible: 'El análisis ha fallado. Inténtalo de nuevo.',

@@ -274,7 +274,6 @@ function Miga({ servicios }: { servicios: Servicios }) {
           perfil={perfil ?? perfilInicial()}
           comidas={comidas}
           total={totales(comidas.map((c) => c.total))}
-          uso={usoDeHoy}
           aviso={aviso}
           onAnadir={() => {
             setVista({ nombre: 'camara' })

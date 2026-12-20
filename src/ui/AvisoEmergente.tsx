@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useEffectEvent } from 'react'
 import { Icono } from './Icono.tsx'
 
 export interface PropsAvisoEmergente {
@@ -16,12 +16,16 @@ export function AvisoEmergente({
   onCerrar,
   duracionMs = 6000,
 }: PropsAvisoEmergente) {
+  // El temporizador no se reinicia aunque la pantalla de debajo se vuelva a pintar
+  const cerrar = useEffectEvent(onCerrar)
   useEffect(() => {
-    const temporizador = setTimeout(onCerrar, duracionMs)
+    const temporizador = setTimeout(() => {
+      cerrar()
+    }, duracionMs)
     return () => {
       clearTimeout(temporizador)
     }
-  }, [onCerrar, duracionMs])
+  }, [duracionMs])
 
   return (
     <div role="status" className="aviso-emergente">

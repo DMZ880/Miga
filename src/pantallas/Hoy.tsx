@@ -1,4 +1,4 @@
-import type { Nutrientes, UsoDiario } from '../../worker/src/analisis/contrato.ts'
+import type { Nutrientes } from '../../worker/src/analisis/contrato.ts'
 import type { Comida } from '../datos/almacen.ts'
 import {
   formatoFechaLarga,
@@ -28,7 +28,6 @@ export interface PropsHoy {
   perfil: Perfil
   comidas: readonly Comida[]
   total: Nutrientes
-  uso?: UsoDiario | undefined
   aviso?: AvisoGuardado | undefined
   onAnadir: () => void
   onEscribir: () => void
