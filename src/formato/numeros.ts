@@ -11,6 +11,8 @@ const fechaLarga = new Intl.DateTimeFormat(LOCALE, {
   day: 'numeric',
   month: 'long',
 })
+const diaSemana = new Intl.DateTimeFormat(LOCALE, { weekday: 'long' })
+const diaMes = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'long' })
 const hora = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit' })
 
 /** Kilocalorías: siempre enteras. */
@@ -35,11 +37,25 @@ export function formatoPorcentaje(proporcion: number): string {
 
 /** «Sábado, 19 de diciembre». */
 export function formatoFechaLarga(fecha: Date): string {
-  const texto = fechaLarga.format(fecha)
-  return texto.charAt(0).toLocaleUpperCase(LOCALE) + texto.slice(1)
+  return mayuscula(fechaLarga.format(fecha))
 }
 
 /** «14:05». */
 export function formatoHora(fecha: Date): string {
   return hora.format(fecha)
+}
+
+/** «jueves 17» (en minúsculas, para componer frases). */
+export function formatoDiaSemana(fecha: Date): string {
+  return `${diaSemana.format(fecha)} ${String(fecha.getDate())}`
+}
+
+/** «20 de diciembre». */
+export function formatoDiaMes(fecha: Date): string {
+  return diaMes.format(fecha)
+}
+
+/** Primera letra en mayúscula: «Jueves 17». */
+export function mayuscula(texto: string): string {
+  return texto.charAt(0).toLocaleUpperCase(LOCALE) + texto.slice(1)
 }

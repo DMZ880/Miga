@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import {
+  formatoDiaMes,
+  formatoDiaSemana,
   formatoEntero,
   formatoFechaLarga,
   formatoGramos,
   formatoHora,
   formatoKcal,
   formatoPorcentaje,
+  mayuscula,
 } from './numeros.ts'
 
 // Intl usa espacios de no separación; se normalizan para comparar
@@ -33,5 +36,14 @@ describe('formato de números (es-ES)', () => {
     const fecha = new Date(2026, 11, 19, 14, 5)
     expect(formatoFechaLarga(fecha)).toBe('Sábado, 19 de diciembre')
     expect(formatoHora(fecha)).toBe('14:05')
+  })
+})
+
+describe('fechas del historial', () => {
+  it('día de la semana con número y día con mes', () => {
+    const jueves = new Date(2026, 11, 17, 12)
+    expect(formatoDiaSemana(jueves)).toBe('jueves 17')
+    expect(formatoDiaMes(jueves)).toBe('17 de diciembre')
+    expect(mayuscula(formatoDiaSemana(jueves))).toBe('Jueves 17')
   })
 })
