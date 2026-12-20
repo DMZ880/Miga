@@ -29,6 +29,17 @@ function nuevoAlmacen() {
 function nube({ cuenta = null as Cuenta | null, guardada = null as CopiaBajada | null } = {}) {
   const estado = { cuenta, guardada, fallarBajada: false, fallarSubida: false }
   const subidas: DatosCopia[] = []
+  const salir = vi.fn(() => {
+    estado.cuenta = null
+    return Promise.resolve()
+  })
+  const subir = vi.fn((datos: DatosCopia): Promise<Resultado<InfoCopia>> => {
+    if (estado.fallarSubida) return Promise.resolve({ ok: false, error: 'red' })
+    subidas.push(datos)
+    const info = { actualizada: `2026-12-20T10:00:0${String(subidas.length)}.000Z`, bytes: 1 }
+    estado.guardada = { ...info, datos: JSON.parse(JSON.stringify(datos)) as unknown }
+    return Promise.resolve({ ok: true, valor: info })
+  })
   const servicios: ServiciosCopia = {
     cuenta: () => Promise.resolve(estado.cuenta),
     entrar: vi.fn(() => {
@@ -38,17 +49,8 @@ function nube({ cuenta = null as Cuenta | null, guardada = null as CopiaBajada |
         entrada: { cuenta: CUENTA, cambioDeCuenta: true },
       })
     }),
-    salir: vi.fn(() => {
-      estado.cuenta = null
-      return Promise.resolve()
-    }),
-    subir: vi.fn((datos: DatosCopia): Promise<Resultado<InfoCopia>> => {
-      if (estado.fallarSubida) return Promise.resolve({ ok: false, error: 'red' })
-      subidas.push(datos)
-      const info = { actualizada: `2026-12-20T10:00:0${String(subidas.length)}.000Z`, bytes: 1 }
-      estado.guardada = { ...info, datos: JSON.parse(JSON.stringify(datos)) as unknown }
-      return Promise.resolve({ ok: true, valor: info })
-    }),
+    salir,
+    subir,
     bajar: () =>
       Promise.resolve(
         estado.fallarBajada
@@ -60,7 +62,7 @@ function nube({ cuenta = null as Cuenta | null, guardada = null as CopiaBajada |
       return Promise.resolve({ ok: true as const, valor: null })
     }),
   }
-  return { servicios, estado, subidas }
+  return { servicios, estado, subidas, subir, salir }
 }
 
 function gestor(servicios: ServiciosCopia, almacen: Almacen) {
@@ -77,7 +79,7 @@ const esperar = () => new Promise((r) => setTimeout(r, 20))
 
 describe('gestor de la copia', () => {
   it('sin cuenta de Google queda inactiva y no sube nada', async () => {
-    const { servicios } = nube()
+    const { servicios, subir } = nube()
     const { g } = gestor(servicios, nuevoAlmacen())
 
     await g.iniciar()
@@ -85,7 +87,7 @@ describe('gestor de la copia', () => {
     await esperar()
 
     expect(g.actual).toEqual({ tipo: 'inactiva' })
-    expect(servicios.subir).not.toHaveBeenCalled()
+    expect(subir).not.toHaveBeenCalled()
   })
 
   it('al activar en un móvil nuevo recupera la copia de la cuenta y la vuelve a subir', async () => {
@@ -126,14 +128,14 @@ describe('gestor de la copia', () => {
   })
 
   it('si no puede leer la copia de la cuenta, sale de Google y no sube nada encima', async () => {
-    const { servicios, estado } = nube()
+    const { servicios, estado, subir, salir } = nube()
     estado.fallarBajada = true
     const { g } = gestor(servicios, nuevoAlmacen())
     await g.iniciar()
 
     expect(await g.activar()).toEqual({ ok: false, error: 'red' })
-    expect(servicios.salir).toHaveBeenCalled()
-    expect(servicios.subir).not.toHaveBeenCalled()
+    expect(salir).toHaveBeenCalled()
+    expect(subir).not.toHaveBeenCalled()
     expect(g.actual).toEqual({ tipo: 'inactiva' })
   })
 
@@ -163,7 +165,7 @@ describe('gestor de la copia', () => {
   })
 
   it('el uso del día no cuenta como cambio', async () => {
-    const { servicios } = nube({ cuenta: CUENTA })
+    const { subir } = nube({ cuenta: CUENTA })
     const almacen = nuevoAlmacen()
     const alCambiar = vi.fn()
     const observado = observarCambios(almacen, alCambiar)
@@ -172,7 +174,7 @@ describe('gestor de la copia', () => {
     await observado.borrarComida('nada')
 
     expect(alCambiar).toHaveBeenCalledTimes(1)
-    expect(servicios.subir).not.toHaveBeenCalled()
+    expect(subir).not.toHaveBeenCalled()
   })
 
   it('borrar la copia la quita de la nube, sale de Google y deja los datos del móvil', async () => {

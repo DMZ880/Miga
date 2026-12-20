@@ -11,6 +11,7 @@ import {
   type Favorito,
   type Plantilla,
 } from './datos/almacen.ts'
+import { GestorCopia, observarCambios, type EstadoNube } from './copia/gestor.ts'
 import { claveDia } from './datos/fechas.ts'
 import { borradorDeAnalisis, comidaDeBorrador, restablecer } from './flujo/borrador.ts'
 import type { Borrador, Entrada } from './flujo/tipos.ts'
@@ -44,6 +45,7 @@ import {
 import { estadoServicios, type Servicios } from './servicios.ts'
 import { AvisoEmergente } from './ui/AvisoEmergente.tsx'
 import type { Seccion } from './ui/BarraNavegacion.tsx'
+import { SeccionCopia } from './ui/SeccionCopia.tsx'
 
 /** Cuántas comidas recientes se miran para sugerir las repetidas. */
 const COMIDAS_PARA_SUGERIR = 300
@@ -130,7 +132,20 @@ export function App() {
 }
 
 function Miga({ servicios }: { servicios: Servicios }) {
-  const [almacen] = useState<Almacen>(() => crearAlmacen())
+  const [estadoNube, setEstadoNube] = useState<EstadoNube>({ tipo: 'cargando' })
+  const [ocupadoCopia, setOcupadoCopia] = useState(false)
+  // La copia en la nube se entera de cada cambio porque el almacén avisa al escribir
+  const [{ almacen, gestor }] = useState<{ almacen: Almacen; gestor: GestorCopia | null }>(() => {
+    const base = crearAlmacen()
+    if (!servicios.copia) return { almacen: base, gestor: null }
+    const nuevo = new GestorCopia(servicios.copia, base, { alCambiarEstado: setEstadoNube })
+    return {
+      almacen: observarCambios(base, () => {
+        nuevo.marcarCambio()
+      }),
+      gestor: nuevo,
+    }
+  })
   const [vista, setVista] = useState<Vista>({ nombre: 'cargando' })
   const [perfil, setPerfil] = useState<Perfil | null>(null)
   const [fecha, setFecha] = useState(() => new Date())
@@ -220,6 +235,34 @@ function Miga({ servicios }: { servicios: Servicios }) {
       vigente = false
     }
   }, [almacen, servicios])
+
+  // Copia en la nube: estado al abrir y subida de lo pendiente al pasar a segundo plano
+  useEffect(() => {
+    if (!gestor) return
+    void gestor.iniciar().catch(console.error)
+    const escucha = AppNativa.addListener('pause', () => {
+      void gestor.subirAhora()
+    })
+    return () => {
+      gestor.detener()
+      void escucha.then((e) => e.remove())
+    }
+  }, [gestor])
+
+  /** Tras recuperar una copia: vuelve a leer todo lo que se muestra. */
+  const recargarTodo = useCallback(async () => {
+    const [guardado, textosRecientes, guardados] = await Promise.all([
+      almacen.leerPerfil(),
+      almacen.leerRecientes(),
+      almacen.leerFavoritos(),
+    ])
+    setPerfil(guardado ?? null)
+    setRecientes(textosRecientes)
+    setFavoritos(guardados)
+    setVersion((v) => v + 1)
+    await recargarHoy()
+    return guardado
+  }, [almacen, recargarHoy])
 
   const irAHoy = useCallback(() => {
     analisisEnCurso.current?.abort()
@@ -328,6 +371,69 @@ function Miga({ servicios }: { servicios: Servicios }) {
       setErrorGuardado(textos.datos.noGuardado)
     } finally {
       setGuardando(false)
+    }
+  }
+
+  /**
+   * Entra con Google y recupera la copia de esa cuenta (juntándola con lo del móvil).
+   * Desde la bienvenida, si la copia trae perfil se va directo a «Hoy».
+   */
+  const activarCopia = async (desdeBienvenida: boolean) => {
+    if (!gestor || ocupadoCopia) return
+    setOcupadoCopia(true)
+    try {
+      const resultado = await gestor.activar()
+      if (!resultado.ok) {
+        if (resultado.error !== 'cancelado') {
+          mostrarAviso({ mensaje: textos.copia.avisos[resultado.error], error: true })
+        }
+        return
+      }
+      const guardado = await recargarTodo()
+      const a = textos.copia.avisos
+      let mensaje: string
+      if (resultado.comidasRecuperadas > 0) mensaje = a.recuperada(resultado.comidasRecuperadas)
+      else if (resultado.habiaCopia) mensaje = a.recuperadaSinNuevas
+      else mensaje = desdeBienvenida ? a.sinCopia : a.activada
+      mostrarAviso({ mensaje })
+      if (desdeBienvenida) {
+        if (guardado) irAHoy()
+        else setVista({ nombre: 'perfil', primeraVez: true })
+      }
+    } catch (error) {
+      fallo(error, textos.copia.avisos.otro)
+    } finally {
+      setOcupadoCopia(false)
+    }
+  }
+
+  const desconectarCopia = async () => {
+    if (!gestor) return
+    setOcupadoCopia(true)
+    try {
+      await gestor.desconectar()
+      mostrarAviso({ mensaje: textos.copia.avisos.desconectada })
+    } catch (error) {
+      fallo(error, textos.copia.avisos.otro)
+    } finally {
+      setOcupadoCopia(false)
+    }
+  }
+
+  const borrarCopiaNube = async () => {
+    if (!gestor) return
+    setOcupadoCopia(true)
+    try {
+      const borrada = await gestor.borrarNube()
+      mostrarAviso(
+        borrada
+          ? { mensaje: textos.copia.avisos.borrada }
+          : { mensaje: textos.copia.avisos.noBorrada, error: true },
+      )
+    } catch (error) {
+      fallo(error, textos.copia.avisos.noBorrada)
+    } finally {
+      setOcupadoCopia(false)
     }
   }
 
@@ -622,6 +728,9 @@ function Miga({ servicios }: { servicios: Servicios }) {
     case 'bienvenida':
       return (
         <Bienvenida
+          ocupado={ocupadoCopia}
+          aviso={nodoAviso}
+          onRecuperar={gestor ? () => void activarCopia(true) : undefined}
           onEmpezar={() => {
             setVista({ nombre: 'perfil', primeraVez: true })
           }}
@@ -635,6 +744,20 @@ function Miga({ servicios }: { servicios: Servicios }) {
           guardando={guardando}
           error={errorGuardado}
           uso={usoDeHoy}
+          aviso={nodoAviso}
+          copia={
+            gestor && (
+              <SeccionCopia
+                estado={estadoNube}
+                ocupado={ocupadoCopia}
+                ahora={new Date()}
+                onActivar={() => void activarCopia(false)}
+                onCopiarAhora={() => void gestor.subirAhora()}
+                onDesconectar={() => void desconectarCopia()}
+                onBorrar={() => void borrarCopiaNube()}
+              />
+            )
+          }
           onGuardar={(nuevo) => void guardarPerfil(nuevo)}
           onVolver={volver}
         />

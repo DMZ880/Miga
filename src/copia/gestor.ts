@@ -33,7 +33,7 @@ const ESCRITURAS = [
 export function observarCambios(almacen: Almacen, alCambiar: () => void): Almacen {
   const observado: Almacen = { ...almacen }
   for (const metodo of ESCRITURAS) {
-    const original = almacen[metodo] as (...argumentos: unknown[]) => Promise<void>
+    const original = almacen[metodo].bind(almacen) as (...argumentos: unknown[]) => Promise<void>
     ;(observado[metodo] as (...argumentos: unknown[]) => Promise<void>) = async (...argumentos) => {
       await original(...argumentos)
       alCambiar()

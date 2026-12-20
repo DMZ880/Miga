@@ -149,7 +149,7 @@ async function leerPeticion(peticion: Request): Promise<Peticion | null> {
  * Lee el cuerpo de PUT /copia: un objeto JSON con un `version` numérico. Lo demás es cosa
  * de la app. Devuelve el JSON tal cual llegó, `'grande'` o `null` si no vale.
  */
-async function leerCopia(peticion: Request): Promise<string | 'grande' | null> {
+async function leerCopia(peticion: Request): Promise<{ json: string } | 'grande' | null> {
   if (!(peticion.headers.get('content-type') ?? '').toLowerCase().includes('application/json')) {
     return null
   }
@@ -164,7 +164,9 @@ async function leerCopia(peticion: Request): Promise<string | 'grande' | null> {
   }
   if (typeof cuerpo !== 'object' || cuerpo === null || Array.isArray(cuerpo)) return null
   const { version } = cuerpo as Record<string, unknown>
-  return typeof version === 'number' && Number.isInteger(version) && version > 0 ? crudo : null
+  return typeof version === 'number' && Number.isInteger(version) && version > 0
+    ? { json: crudo }
+    : null
 }
 
 export function crearManejador(deps: Dependencias): (peticion: Request) => Promise<Response> {
@@ -218,7 +220,7 @@ export function crearManejador(deps: Dependencias): (peticion: Request) => Promi
     const datos = await leerCopia(peticion)
     if (datos === 'grande') return error('copia_demasiado_grande', cors)
     if (datos === null) return error('peticion_no_valida', cors)
-    const guardada = await deps.copia.guardar(usuario.uid, datos, ahora())
+    const guardada = await deps.copia.guardar(usuario.uid, datos.json, ahora())
     const info: InfoCopia = { actualizada: guardada.actualizada, bytes: guardada.bytes }
     return json(info, 200, cors)
   }

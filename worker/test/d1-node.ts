@@ -26,6 +26,7 @@ class SentenciaNode implements Sentencia {
     return Promise.resolve((fila ?? null) as T | null)
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- la misma firma que D1
   all<T = Record<string, unknown>>(): Promise<{ results: T[] }> {
     return Promise.resolve({ results: this.bd.prepare(this.consulta).all(...this.valores) as T[] })
   }

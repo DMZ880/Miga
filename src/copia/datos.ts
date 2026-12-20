@@ -98,7 +98,7 @@ function esPerfil(v: unknown): v is Perfil {
  */
 export function leerCopia(valor: unknown): DatosCopia | null {
   if (!esObjeto(valor) || valor.version !== VERSION_COPIA) return null
-  const lista = (v: unknown) => (Array.isArray(v) ? v : [])
+  const lista = (v: unknown): unknown[] => (Array.isArray(v) ? (v as unknown[]) : [])
   return {
     version: VERSION_COPIA,
     creada: esTexto(valor.creada) ? valor.creada : '',

@@ -31,7 +31,7 @@ describe('cliente de la copia', () => {
     const [url, init] = o.fetch.mock.calls[0] ?? []
     expect(url).toBe('https://worker.example/copia')
     expect(init?.method).toBe('PUT')
-    expect(JSON.parse(String(init?.body))).toEqual(DATOS)
+    expect(JSON.parse(init?.body as string)).toEqual(DATOS)
     expect(new Headers(init?.headers).get('authorization')).toBe('Bearer viejo')
   })
 
