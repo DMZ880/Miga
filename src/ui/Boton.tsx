@@ -36,12 +36,15 @@ export interface PropsBotonIcono extends ButtonHTMLAttributes<HTMLButtonElement>
   /** Obligatorio: es lo único que oye un lector de pantalla. */
   'aria-label': string
   variante?: 'plano' | 'tarjeta' | 'camara'
+  /** Icono relleno (por ejemplo, la estrella de una favorita). */
+  relleno?: boolean
 }
 
 /** Botón redondo que solo tiene icono (48 × 48, zona táctil mínima). */
 export function BotonIcono({
   icono,
   variante = 'plano',
+  relleno = false,
   className,
   type = 'button',
   ...resto
@@ -52,7 +55,7 @@ export function BotonIcono({
       className={['boton-icono', `boton-icono--${variante}`, className ?? ''].join(' ').trim()}
       {...resto}
     >
-      <Icono nombre={icono} />
+      <Icono nombre={icono} relleno={relleno} />
     </button>
   )
 }

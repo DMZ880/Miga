@@ -28,16 +28,78 @@
   padding: var(--miga-espacio-1) var(--miga-espacio-5) var(--miga-espacio-4);
 }
 
-.pantalla__pie {
+/* Pie y barra inferior: fijos abajo; el aviso emergente se apoya encima */
+.pantalla__abajo {
   position: sticky;
   bottom: 0;
   z-index: 2;
+  background: var(--miga-color-fondo);
+}
+
+.pantalla__pie {
   display: flex;
   flex-direction: column;
   gap: var(--miga-espacio-2);
   padding: var(--miga-espacio-3) var(--miga-espacio-5)
     max(var(--miga-espacio-6), env(safe-area-inset-bottom));
   background: var(--miga-color-fondo);
+}
+
+/* Con barra inferior, la barra ya deja sitio para la zona de gestos */
+.pantalla__abajo:has(.navegacion) .pantalla__pie {
+  padding-bottom: var(--miga-espacio-3);
+}
+
+.pantalla__abajo .aviso-emergente {
+  position: absolute;
+  bottom: calc(100% + var(--miga-espacio-2));
+}
+
+/* Barra inferior (Hoy, Historial, Favoritos, Perfil) */
+
+.navegacion {
+  display: flex;
+  justify-content: space-around;
+  gap: var(--miga-espacio-1);
+  padding: 6px var(--miga-espacio-2) max(var(--miga-espacio-3), env(safe-area-inset-bottom));
+  border-top: 1px solid var(--miga-color-borde);
+  background: var(--miga-color-superficie);
+}
+
+.navegacion__boton {
+  flex: 1 1 0;
+  min-width: 64px;
+  min-height: 52px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--miga-color-texto-2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: var(--miga-texto-mini-tamano);
+  line-height: var(--miga-texto-mini-interlineado);
+  font-weight: var(--miga-texto-mini-peso);
+}
+
+.navegacion__icono {
+  width: 56px;
+  height: 30px;
+  border-radius: var(--miga-radio-pastilla);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.navegacion__boton[aria-current='page'] {
+  color: var(--miga-color-texto);
+  font-weight: 700;
+}
+
+.navegacion__boton[aria-current='page'] .navegacion__icono {
+  background: var(--miga-color-superficie-2);
 }
 
 /* Cabecera */
@@ -63,6 +125,7 @@
 
 .cabecera__lado--derecho {
   justify-content: flex-end;
+  gap: var(--miga-espacio-1);
 }
 
 /* Botones */

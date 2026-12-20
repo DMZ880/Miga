@@ -81,6 +81,7 @@ A partir de aquí, cada fase se entrega mediante una o varias PR.
 1. **Diseño:** nueva identidad visual (colores, tipografía, logo e iconos) y prototipo de las pantallas clave. → entregable: diseño aprobado por ti antes de programar pantallas.
 2. **Núcleo:** pantalla de bienvenida, perfil y objetivos, análisis por foto y por texto, corrección manual y guardado. → entregable: APK con el flujo foto → análisis → guardar.
 3. **Seguimiento:** historial, resumen diario y favoritos o comidas repetidas. → entregable: APK de uso diario completo.
+   - *Decidido en la Fase 3:* los favoritos se guardan aparte de las comidas (borrar una comida no borra su favorito) y se reconocen por el nombre del plato sin mayúsculas, tildes ni espacios de más. Repetir una comida o un favorito crea una comida nueva ahora, con el momento según la hora y sin gastar análisis. Un día pasado cuenta como «objetivo cumplido» si queda a menos de un 5 % del objetivo de kcal. La base de datos local pasa a la versión 2 con una migración que conserva los datos de la Fase 2. El gráfico semanal del historial queda para la Fase 4.
 4. **Progreso y nube:** gráficos, límite diario de análisis y copia opcional con Google. → entregable: APK candidato a versión 1.0.
 5. **Preparar Play Store:** modo oscuro, accesibilidad, rendimiento, política de privacidad, borrado de datos, firma de release y prueba cerrada con amigos. → entregable: versión lista para publicar.
 

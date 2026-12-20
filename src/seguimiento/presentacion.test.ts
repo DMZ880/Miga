@@ -1,0 +1,27 @@
+import { describe, expect, it } from 'vitest'
+import { fechaDeClave } from './dias.ts'
+import { nombreDia, nombreSemana, textoEstado } from './presentacion.ts'
+
+describe('textos del historial', () => {
+  it('nombra la semana, también cuando cambia de mes', () => {
+    expect(nombreSemana(fechaDeClave('2026-12-14'))).toBe('Semana del 14 al 20 de diciembre')
+    expect(nombreSemana(fechaDeClave('2026-12-28'))).toBe(
+      'Semana del 28 de diciembre al 3 de enero',
+    )
+  })
+
+  it('nombra hoy, ayer y el resto de días', () => {
+    const hoy = fechaDeClave('2026-12-19')
+    expect(nombreDia('2026-12-19', hoy)).toBe('Hoy, sábado 19')
+    expect(nombreDia('2026-12-18', hoy)).toBe('Ayer, viernes 18')
+    expect(nombreDia('2026-12-17', hoy)).toBe('Jueves 17')
+  })
+
+  it('describe el estado del día frente al objetivo', () => {
+    expect(textoEstado({ tipo: 'vacio' })).toBe('Sin comidas')
+    expect(textoEstado({ tipo: 'quedan', kcal: 1135 })).toBe('quedan 1135 kcal')
+    expect(textoEstado({ tipo: 'cumplido' })).toBe('objetivo cumplido')
+    expect(textoEstado({ tipo: 'debajo', kcal: 210 })).toBe('210 kcal por debajo')
+    expect(textoEstado({ tipo: 'encima', kcal: 1250 })).toBe('1250 kcal por encima')
+  })
+})

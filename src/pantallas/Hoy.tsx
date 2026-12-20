@@ -1,39 +1,30 @@
+import type { ReactNode } from 'react'
 import type { Nutrientes } from '../../worker/src/analisis/contrato.ts'
 import type { Comida } from '../datos/almacen.ts'
-import {
-  formatoFechaLarga,
-  formatoHora,
-  formatoKcal,
-  formatoPorcentaje,
-} from '../formato/numeros.ts'
+import { formatoFechaLarga } from '../formato/numeros.ts'
 import { textos } from '../i18n/es.ts'
-import { objetivosMacros, type Perfil } from '../nutricion/objetivos.ts'
-import { Anillo } from '../ui/Anillo.tsx'
-import { AvisoEmergente } from '../ui/AvisoEmergente.tsx'
-import { BarraMacro } from '../ui/BarraMacro.tsx'
+import type { Perfil } from '../nutricion/objetivos.ts'
+import { BarraNavegacion, type Seccion } from '../ui/BarraNavegacion.tsx'
 import { Boton, BotonIcono } from '../ui/Boton.tsx'
-import { Icono } from '../ui/Icono.tsx'
+import { FilaComida } from '../ui/FilaComida.tsx'
 import { Pantalla } from '../ui/Pantalla.tsx'
-import { Tarjeta } from '../ui/Tarjeta.tsx'
+import { ResumenDia } from '../ui/ResumenDia.tsx'
 
 const t = textos.hoy
-
-export interface AvisoGuardado {
-  comidaId: string
-  momento: string
-}
 
 export interface PropsHoy {
   fecha: Date
   perfil: Perfil
   comidas: readonly Comida[]
   total: Nutrientes
-  aviso?: AvisoGuardado | undefined
+  /** Comida recién guardada o repetida: se resalta. */
+  comidaNueva?: string | undefined
+  aviso?: ReactNode
   onAnadir: () => void
   onEscribir: () => void
   onPerfil: () => void
-  onDeshacer: (comidaId: string) => void
-  onCerrarAviso: () => void
+  onAbrir: (comida: Comida) => void
+  onIr: (seccion: Seccion) => void
 }
 
 export function Hoy({
@@ -41,21 +32,19 @@ export function Hoy({
   perfil,
   comidas,
   total,
+  comidaNueva,
   aviso,
   onAnadir,
   onEscribir,
   onPerfil,
-  onDeshacer,
-  onCerrarAviso,
+  onAbrir,
+  onIr,
 }: PropsHoy) {
-  const objetivo = perfil.kcalObjetivo
-  const proporcion = objetivo > 0 ? total.kcal / objetivo : 0
-  const diferencia = objetivo - total.kcal
-  const metas = objetivosMacros(perfil)
-
   return (
     <Pantalla
       className="hoy"
+      aviso={aviso}
+      navegacion={<BarraNavegacion activa="hoy" onIr={onIr} />}
       pie={
         <div className="hoy__acciones">
           <Boton icono="camara" className="hoy__anadir" onClick={onAnadir}>
@@ -79,32 +68,7 @@ export function Hoy({
         <BotonIcono icono="perfil" variante="tarjeta" aria-label={t.perfil} onClick={onPerfil} />
       </header>
 
-      <Tarjeta como="section" aria-label={t.resumen} className="hoy__resumen">
-        <div className="hoy__kcal">
-          <Anillo proporcion={proporcion}>
-            <span className="cifras hoy__porcentaje">{formatoPorcentaje(proporcion)}</span>
-            <span className="hoy__del-objetivo texto-secundario">{t.delObjetivo}</span>
-          </Anillo>
-          <div className="hoy__restantes">
-            <span className="texto-cifra-grande">{formatoKcal(Math.abs(diferencia))}</span>
-            <span className="hoy__restantes-texto">
-              {diferencia >= 0 ? t.restantes : t.porEncima}
-            </span>
-            <span className="texto-pequeno texto-secundario cifras">
-              {t.consumidas(formatoKcal(total.kcal), formatoKcal(objetivo))}
-            </span>
-          </div>
-        </div>
-        <div className="hoy__macros">
-          <BarraMacro macro="proteinas" valor={total.proteinas} meta={metas.proteinas} />
-          <BarraMacro
-            macro="carbohidratos"
-            valor={total.carbohidratos}
-            meta={metas.carbohidratos}
-          />
-          <BarraMacro macro="grasas" valor={total.grasas} meta={metas.grasas} />
-        </div>
-      </Tarjeta>
+      <ResumenDia perfil={perfil} total={total} etiqueta={t.resumen} />
 
       <section aria-labelledby="titulo-comidas" className="hoy__comidas">
         <h2 id="titulo-comidas" className="titular texto-titulo-3">
@@ -115,49 +79,18 @@ export function Hoy({
         ) : (
           <ul className="lista-comidas">
             {comidas.map((comida) => (
-              <FilaComida key={comida.id} comida={comida} nueva={comida.id === aviso?.comidaId} />
+              <FilaComida
+                key={comida.id}
+                comida={comida}
+                nueva={comida.id === comidaNueva}
+                onAbrir={() => {
+                  onAbrir(comida)
+                }}
+              />
             ))}
           </ul>
         )}
       </section>
-
-      {aviso && (
-        <AvisoEmergente
-          key={aviso.comidaId}
-          mensaje={t.guardadoEn(aviso.momento)}
-          accion={{
-            texto: t.deshacer,
-            onPulsar: () => {
-              onDeshacer(aviso.comidaId)
-            },
-          }}
-          onCerrar={onCerrarAviso}
-        />
-      )}
     </Pantalla>
-  )
-}
-
-function FilaComida({ comida, nueva }: { comida: Comida; nueva: boolean }) {
-  const hora = formatoHora(new Date(comida.creada))
-  return (
-    <li className={['fila-comida', nueva ? 'fila-comida--nueva' : ''].join(' ').trim()}>
-      <span className="fila-comida__icono">
-        {comida.miniatura ? (
-          <img src={comida.miniatura} alt="" className="fila-comida__miniatura" />
-        ) : (
-          <Icono nombre="comida" tamano={20} />
-        )}
-      </span>
-      <span className="fila-comida__textos">
-        <span className="texto-pequeno texto-secundario">
-          {textos.momentos[comida.momento]} · {hora}
-        </span>
-        <span className="fila-comida__plato">{comida.plato}</span>
-      </span>
-      <span className="fila-comida__kcal cifras">
-        {formatoKcal(comida.total.kcal)} {textos.comun.kcal}
-      </span>
-    </li>
   )
 }
