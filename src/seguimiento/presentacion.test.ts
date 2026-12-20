@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { fechaDeClave } from './dias.ts'
-import { nombreDia, nombreSemana, textoEstado } from './presentacion.ts'
+import { nombreDia, nombreMes, nombreSemana, textoEstado } from './presentacion.ts'
 
 describe('textos del historial', () => {
   it('nombra la semana, también cuando cambia de mes', () => {
@@ -8,6 +8,11 @@ describe('textos del historial', () => {
     expect(nombreSemana(fechaDeClave('2026-12-28'))).toBe(
       'Semana del 28 de diciembre al 3 de enero',
     )
+  })
+
+  it('nombra el mes con su año', () => {
+    expect(nombreMes(fechaDeClave('2026-12-20'))).toBe('Diciembre de 2026')
+    expect(nombreMes(fechaDeClave('2027-01-01'))).toBe('Enero de 2027')
   })
 
   it('nombra hoy, ayer y el resto de días', () => {

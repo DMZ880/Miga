@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { RespuestaAnalisis } from '../../worker/src/analisis/contrato.ts'
-import { analizar, type OpcionesCliente } from './cliente.ts'
+import { analizar, consultarUso, type OpcionesCliente } from './cliente.ts'
 
 const analizarTexto = (texto: string, o: OpcionesCliente) => analizar({ texto }, o)
 
@@ -132,5 +132,39 @@ describe('analizarTexto', () => {
       error: 'red',
     })
     expect(error).not.toHaveBeenCalled()
+  })
+})
+
+describe('consultarUso', () => {
+  const USO = { usados: 3, limite: 20, restantes: 17 }
+
+  it('pide GET /uso con el token y devuelve el uso', async () => {
+    const o = opciones(Response.json({ uso: USO }))
+
+    await expect(consultarUso(o)).resolves.toEqual(USO)
+
+    const [url, init] = o.fetch.mock.calls[0] ?? []
+    expect(url).toBe('https://worker.example/uso')
+    expect(init?.method).toBeUndefined()
+    expect(new Headers(init?.headers).get('authorization')).toBe('Bearer viejo')
+  })
+
+  it('ante un 401 reintenta una vez con un token renovado', async () => {
+    const o = opciones(
+      Response.json({ error: { codigo: 'no_autorizado' } }, { status: 401 }),
+      Response.json({ uso: USO }),
+    )
+
+    await expect(consultarUso(o)).resolves.toEqual(USO)
+    expect(o.obtenerToken).toHaveBeenLastCalledWith(true)
+  })
+
+  it('sin conexión, con un Worker antiguo o con una respuesta rara devuelve null', async () => {
+    await expect(consultarUso(opciones(new TypeError('sin red')))).resolves.toBeNull()
+    const antiguo = Response.json({ error: { codigo: 'no_encontrado' } }, { status: 404 })
+    await expect(consultarUso(opciones(antiguo))).resolves.toBeNull()
+    await expect(
+      consultarUso(opciones(Response.json({ uso: { usados: 'x' } }))),
+    ).resolves.toBeNull()
   })
 })

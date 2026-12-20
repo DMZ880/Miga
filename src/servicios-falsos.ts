@@ -55,6 +55,7 @@ export function serviciosFalsos(): Servicios {
   const limite = 20
   return {
     precalentar: () => undefined,
+    consultarUso: () => Promise.resolve({ usados, limite, restantes: limite - usados }),
     analizar: (peticion: PeticionAnalisis, signal?: AbortSignal) =>
       new Promise<ResultadoAnalisis>((resolver) => {
         const temporizador = setTimeout(() => {

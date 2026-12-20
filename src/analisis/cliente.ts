@@ -3,6 +3,7 @@ import {
   type CodigoError,
   type PeticionAnalisis,
   type RespuestaAnalisis,
+  type UsoDiario,
 } from '../../worker/src/analisis/contrato.ts'
 
 /** Errores que ve la app: los del Worker más los de la conexión. */
@@ -153,6 +154,45 @@ export async function analizar(
         : { ok: false, error: 'respuesta_no_valida' }
     }
     return { ok: false, error: aCodigoCliente(codigoDe(datos)) }
+  } finally {
+    tiempo.liberar()
+  }
+}
+
+/** Tiempo máximo para consultar el uso: es un dato secundario y no debe hacer esperar. */
+const TIEMPO_MAXIMO_USO_MS = 10_000
+
+function esUsoDiario(valor: unknown): valor is UsoDiario {
+  if (typeof valor !== 'object' || valor === null) return false
+  const { usados, limite, restantes } = valor as Record<string, unknown>
+  return [usados, limite, restantes].every((n) => typeof n === 'number' && Number.isFinite(n))
+}
+
+/**
+ * Pregunta al Worker cuántos análisis quedan hoy, sin gastar ninguno (GET /uso).
+ * Devuelve `null` si no se puede saber (sin conexión, Worker anterior a la Fase 4…).
+ */
+export async function consultarUso({
+  urlWorker,
+  obtenerToken,
+  fetch: f = globalThis.fetch.bind(globalThis),
+  tiempoMaximoMs = TIEMPO_MAXIMO_USO_MS,
+}: Omit<OpcionesCliente, 'signal'>): Promise<UsoDiario | null> {
+  const tiempo = senalConTiempo(undefined, tiempoMaximoMs)
+  const enviar = async (forzarToken: boolean) =>
+    f(`${urlWorker}/uso`, {
+      headers: { authorization: `Bearer ${await obtenerToken(forzarToken)}` },
+      signal: tiempo.signal,
+    })
+  try {
+    let respuesta = await enviar(false)
+    if (respuesta.status === 401) respuesta = await enviar(true)
+    if (!respuesta.ok) return null
+    const datos: unknown = await respuesta.json()
+    const uso = typeof datos === 'object' && datos !== null && 'uso' in datos ? datos.uso : null
+    return esUsoDiario(uso) ? uso : null
+  } catch {
+    return null
   } finally {
     tiempo.liberar()
   }
