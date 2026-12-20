@@ -1,7 +1,15 @@
 import 'fake-indexeddb/auto'
+import { openDB } from 'idb'
 import { afterEach, describe, expect, it } from 'vitest'
 import { perfilInicial } from '../nutricion/objetivos.ts'
-import { crearAlmacen, MAX_RECIENTES, type Almacen, type Comida } from './almacen.ts'
+import {
+  crearAlmacen,
+  MAX_RECIENTES,
+  VERSION_BD,
+  type Almacen,
+  type Comida,
+  type Favorito,
+} from './almacen.ts'
 import { claveDia } from './fechas.ts'
 
 let abiertos: Almacen[] = []
@@ -117,6 +125,104 @@ describe('descripciones recientes', () => {
     expect(recientes).toHaveLength(MAX_RECIENTES)
     expect(recientes[0]).toBe('e')
     expect(recientes).not.toContain('Tostada con tomate')
+  })
+})
+
+describe('historial y favoritos', () => {
+  it('lee las comidas de un intervalo de días, ambos incluidos y en orden', async () => {
+    const { almacen } = nuevoAlmacen()
+    await almacen.guardarComida(comida('lunes', '2026-12-14T13:00:00.000Z'))
+    await almacen.guardarComida(comida('domingo', '2026-12-20T09:00:00.000Z'))
+    await almacen.guardarComida(comida('miercoles', '2026-12-16T20:00:00.000Z'))
+    await almacen.guardarComida(comida('antes', '2026-12-13T20:00:00.000Z'))
+    await almacen.guardarComida(comida('despues', '2026-12-21T08:00:00.000Z'))
+
+    const semana = await almacen.comidasEntre('2026-12-14', '2026-12-20')
+    expect(semana.map((c) => c.id)).toEqual(['lunes', 'miercoles', 'domingo'])
+  })
+
+  it('lee las últimas comidas, la más reciente primero y con límite', async () => {
+    const { almacen } = nuevoAlmacen()
+    await almacen.guardarComida(comida('b', '2026-12-18T09:00:00.000Z'))
+    await almacen.guardarComida(comida('c', '2026-12-19T09:00:00.000Z'))
+    await almacen.guardarComida(comida('a', '2026-12-17T09:00:00.000Z'))
+
+    expect((await almacen.comidasRecientes(2)).map((c) => c.id)).toEqual(['c', 'b'])
+    expect(await almacen.comidasRecientes(10)).toHaveLength(3)
+  })
+
+  it('edita una comida guardándola con el mismo id', async () => {
+    const { almacen } = nuevoAlmacen()
+    await almacen.guardarComida(comida('a', '2026-12-19T08:00:00.000Z'))
+    await almacen.guardarComida(comida('a', '2026-12-19T08:00:00.000Z', { momento: 'cena' }))
+
+    const dia = await almacen.comidasDelDia('2026-12-19')
+    expect(dia).toHaveLength(1)
+    expect(dia[0]?.momento).toBe('cena')
+  })
+
+  it('guarda, lee (el más reciente primero) y borra favoritos', async () => {
+    const { almacen, nombre } = nuevoAlmacen()
+    const base = comida('x', '2026-12-19T08:00:00.000Z')
+    const favorito = (id: string, creado: string): Favorito => ({
+      id,
+      creado,
+      firma: id,
+      plato: base.plato,
+      alimentos: base.alimentos,
+      total: base.total,
+      confianza: base.confianza,
+      origen: base.origen,
+    })
+    await expect(almacen.leerFavoritos()).resolves.toEqual([])
+    await almacen.guardarFavorito(favorito('viejo', '2026-12-01T08:00:00.000Z'))
+    await almacen.guardarFavorito(favorito('nuevo', '2026-12-19T08:00:00.000Z'))
+    almacen.cerrar()
+
+    const { almacen: reabierto } = nuevoAlmacen(nombre)
+    expect((await reabierto.leerFavoritos()).map((f) => f.id)).toEqual(['nuevo', 'viejo'])
+    await reabierto.borrarFavorito('viejo')
+    expect((await reabierto.leerFavoritos()).map((f) => f.id)).toEqual(['nuevo'])
+  })
+})
+
+describe('migración desde la base de datos de la Fase 2 (versión 1)', () => {
+  it('conserva perfil, uso, recientes y comidas, y añade favoritos y el índice de recientes', async () => {
+    const nombre = `fase2-${String((nombres += 1))}`
+    const perfil = { ...perfilInicial(), kcalObjetivo: 1900 }
+    const uso = { dia: '2026-12-19', usados: 3, limite: 20, restantes: 17 }
+    const desayuno = comida('desayuno', '2026-12-19T08:00:00.000Z', { miniatura: 'data:x' })
+    const cena = comida('cena', '2026-12-18T21:00:00.000Z', { momento: 'cena', origen: 'texto' })
+
+    // Base de datos tal cual la dejaba la Fase 2
+    const v1 = await openDB(nombre, 1, {
+      upgrade(bd) {
+        bd.createObjectStore('ajustes')
+        bd.createObjectStore('comidas', { keyPath: 'id' }).createIndex('dia', 'dia')
+      },
+    })
+    await v1.put('ajustes', perfil, 'perfil')
+    await v1.put('ajustes', uso, 'uso')
+    await v1.put('ajustes', ['Yogur con nueces'], 'recientes')
+    await v1.put('comidas', desayuno)
+    await v1.put('comidas', cena)
+    v1.close()
+
+    const { almacen } = nuevoAlmacen(nombre)
+    await expect(almacen.leerPerfil()).resolves.toEqual(perfil)
+    await expect(almacen.leerUso()).resolves.toEqual(uso)
+    await expect(almacen.leerRecientes()).resolves.toEqual(['Yogur con nueces'])
+    await expect(almacen.comidasDelDia('2026-12-19')).resolves.toEqual([desayuno])
+    await expect(almacen.comidasDelDia('2026-12-18')).resolves.toEqual([cena])
+    // Las comidas antiguas entran en el índice nuevo
+    await expect(almacen.comidasRecientes(5)).resolves.toEqual([desayuno, cena])
+    await expect(almacen.leerFavoritos()).resolves.toEqual([])
+    almacen.cerrar()
+
+    const comprobacion = await openDB(nombre)
+    expect(comprobacion.version).toBe(VERSION_BD)
+    expect([...comprobacion.objectStoreNames].sort()).toEqual(['ajustes', 'comidas', 'favoritos'])
+    comprobacion.close()
   })
 })
 
