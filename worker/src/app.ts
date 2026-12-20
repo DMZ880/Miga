@@ -5,6 +5,7 @@ import {
   TIPOS_IMAGEN,
   type CodigoError,
   type ImagenComida,
+  type InfoCopia,
   type RespuestaAnalisis,
   type RespuestaError,
   type RespuestaUso,
@@ -12,6 +13,7 @@ import {
 } from './analisis/contrato.ts'
 import { sumarNutrientes } from './analisis/validacion.ts'
 import { TokenNoValidoError, tokenDeCabecera, type UsuarioFirebase } from './auth/firebase.ts'
+import { COPIA_MAX_BYTES, type CopiaNube } from './copia/copia-nube.ts'
 import { cabecerasCors, estadoOrigen } from './cors.ts'
 import { IASaturadaError, type ProveedorIA } from './ia/proveedor.ts'
 import { diaEnZona, type LimiteDiario } from './limite/limite-diario.ts'
@@ -20,6 +22,7 @@ import { diaEnZona, type LimiteDiario } from './limite/limite-diario.ts'
 export interface Dependencias {
   verificarToken(token: string): Promise<UsuarioFirebase>
   limite: LimiteDiario
+  copia: CopiaNube
   ia: ProveedorIA
   origenesPermitidos: readonly string[]
   zonaHoraria: string
@@ -34,6 +37,8 @@ const ESTADO_HTTP: Record<CodigoError, number> = {
   no_autorizado: 401,
   peticion_no_valida: 400,
   limite_diario: 429,
+  cuenta_necesaria: 403,
+  copia_demasiado_grande: 413,
   ia_saturada: 503,
   ia_no_disponible: 502,
   error_interno: 500,
@@ -58,8 +63,12 @@ function error(codigo: CodigoError, cabeceras: Record<string, string>, uso?: Uso
   return json(cuerpo, ESTADO_HTTP[codigo], cabeceras)
 }
 
-/** Método de cada ruta autenticada. */
-const RUTAS = { '/analizar': 'POST', '/uso': 'GET' } as const
+/** Métodos de cada ruta autenticada. */
+const RUTAS = {
+  '/analizar': ['POST'],
+  '/uso': ['GET'],
+  '/copia': ['GET', 'PUT', 'DELETE'],
+} as const satisfies Record<string, readonly string[]>
 type Ruta = keyof typeof RUTAS
 
 function esRuta(ruta: string): ruta is Ruta {
@@ -136,6 +145,28 @@ async function leerPeticion(peticion: Request): Promise<Peticion | null> {
   return null
 }
 
+/**
+ * Lee el cuerpo de PUT /copia: un objeto JSON con un `version` numérico. Lo demás es cosa
+ * de la app. Devuelve el JSON tal cual llegó, `'grande'` o `null` si no vale.
+ */
+async function leerCopia(peticion: Request): Promise<string | 'grande' | null> {
+  if (!(peticion.headers.get('content-type') ?? '').toLowerCase().includes('application/json')) {
+    return null
+  }
+  if (Number(peticion.headers.get('content-length') ?? '0') > COPIA_MAX_BYTES) return 'grande'
+  const crudo = await peticion.text()
+  if (new TextEncoder().encode(crudo).length > COPIA_MAX_BYTES) return 'grande'
+  let cuerpo: unknown
+  try {
+    cuerpo = JSON.parse(crudo)
+  } catch {
+    return null
+  }
+  if (typeof cuerpo !== 'object' || cuerpo === null || Array.isArray(cuerpo)) return null
+  const { version } = cuerpo as Record<string, unknown>
+  return typeof version === 'number' && Number.isInteger(version) && version > 0 ? crudo : null
+}
+
 export function crearManejador(deps: Dependencias): (peticion: Request) => Promise<Response> {
   const ahora = deps.ahora ?? (() => new Date())
   const registrarError =
@@ -152,6 +183,44 @@ export function crearManejador(deps: Dependencias): (peticion: Request) => Promi
       if (causa instanceof TokenNoValidoError) return null
       throw causa
     }
+  }
+
+  /**
+   * Copia en la nube: solo para cuentas de Google. Una sesión anónima no podría recuperarla
+   * en otro móvil, así que no tiene sentido guardarla.
+   */
+  async function copia(peticion: Request, cors: Record<string, string>): Promise<Response> {
+    const usuario = await usuarioDe(peticion)
+    if (usuario === null) return error('no_autorizado', cors)
+    if (usuario.proveedor !== 'google.com') return error('cuenta_necesaria', cors)
+
+    if (peticion.method === 'GET') {
+      const guardada = await deps.copia.leer(usuario.uid)
+      if (guardada === null) return json({ copia: null }, 200, cors)
+      // Los datos ya son JSON: se insertan tal cual, sin volver a interpretarlos
+      const info: InfoCopia = { actualizada: guardada.actualizada, bytes: guardada.bytes }
+      const cuerpo = `{"copia":${JSON.stringify(info).slice(0, -1)},"datos":${guardada.datos}}}`
+      return new Response(cuerpo, {
+        status: 200,
+        headers: {
+          'content-type': 'application/json; charset=utf-8',
+          'cache-control': 'no-store',
+          ...cors,
+        },
+      })
+    }
+
+    if (peticion.method === 'DELETE') {
+      await deps.copia.borrar(usuario.uid)
+      return json({ ok: true }, 200, cors)
+    }
+
+    const datos = await leerCopia(peticion)
+    if (datos === 'grande') return error('copia_demasiado_grande', cors)
+    if (datos === null) return error('peticion_no_valida', cors)
+    const guardada = await deps.copia.guardar(usuario.uid, datos, ahora())
+    const info: InfoCopia = { actualizada: guardada.actualizada, bytes: guardada.bytes }
+    return json(info, 200, cors)
   }
 
   /** Cuántos análisis lleva hoy el usuario, sin gastar ninguno. */
@@ -210,12 +279,20 @@ export function crearManejador(deps: Dependencias): (peticion: Request) => Promi
     if (!esRuta(ruta)) return error('no_encontrado', cors)
     if (estado === 'prohibido') return error('origen_no_permitido', {})
     if (peticion.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
-    if (peticion.method !== RUTAS[ruta]) {
-      return error('metodo_no_permitido', { ...cors, allow: `${RUTAS[ruta]}, OPTIONS` })
+    const metodos: readonly string[] = RUTAS[ruta]
+    if (!metodos.includes(peticion.method)) {
+      return error('metodo_no_permitido', { ...cors, allow: [...metodos, 'OPTIONS'].join(', ') })
     }
 
     try {
-      return ruta === '/uso' ? await uso(peticion, cors) : await analizar(peticion, cors)
+      switch (ruta) {
+        case '/uso':
+          return await uso(peticion, cors)
+        case '/copia':
+          return await copia(peticion, cors)
+        case '/analizar':
+          return await analizar(peticion, cors)
+      }
     } catch (causa) {
       registrarError('Error inesperado', causa)
       return error('error_interno', cors)
