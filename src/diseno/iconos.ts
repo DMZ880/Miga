@@ -11,6 +11,9 @@ export const ICONOS = {
   historial: [circulo(12, 12, 8), 'M12 8v4l3 2'],
   favoritos: ['M12 4l2.5 5 5.5.8-4 3.9.9 5.5L12 16.6 7.1 19.2 8 13.7 4 9.8 9.5 9z'],
   perfil: [circulo(12, 8, 3.5), 'M5 20c1-4 4-6 7-6s6 2 7 6'],
+  progreso: ['M5 20V11M10 20V5M15 20v-6M20 20H3', 'M20 9v11'],
+  /** Abre el menú lateral: la última raya más corta, como un corte de la hogaza. */
+  menu: ['M4 7h16M4 12h16M4 17h10'],
 
   // Añadir comida
   camara: ['M4 8h3l2-3h6l2 3h3v11H4z', circulo(12, 13, 3.5)],

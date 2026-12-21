@@ -103,7 +103,7 @@
   width: 44px;
   height: 44px;
   flex: none;
-  border-radius: var(--miga-radio-pastilla);
+  border-radius: var(--miga-radio-boton);
   background: var(--miga-color-superficie-2);
   color: var(--miga-color-primario);
   display: flex;
@@ -217,21 +217,32 @@
 
 /* Hoy */
 
+/* La banda del resumen sube hasta arriba, también bajo la barra de estado */
+.pantalla.hoy {
+  padding-top: 0;
+}
+
 .hoy .pantalla__contenido {
-  gap: 18px;
-  padding-top: var(--miga-espacio-7);
+  gap: var(--miga-espacio-6);
+  padding-top: 0;
+}
+
+.hoy__banda {
+  padding-top: calc(env(safe-area-inset-top) + var(--miga-espacio-5));
+  padding-bottom: var(--miga-espacio-6);
 }
 
 .hoy__cabecera {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--miga-espacio-3);
 }
 
 .hoy__fecha {
-  font-size: 0.875rem;
-  line-height: 1.25rem;
+  font-size: var(--miga-texto-pequeno-tamano);
+  line-height: var(--miga-texto-pequeno-interlineado);
+  font-weight: var(--miga-texto-pequeno-peso);
 }
 
 .hoy__saludo {
@@ -244,11 +255,13 @@
 
 .hoy__completar {
   align-self: flex-start;
+  margin: calc(-1 * var(--miga-espacio-3)) calc(-1 * var(--miga-espacio-3)) 0;
   text-align: left;
 }
 
 .hoy__resumen {
-  padding: var(--miga-espacio-5);
+  display: flex;
+  flex-direction: column;
   gap: var(--miga-espacio-5);
 }
 
@@ -261,89 +274,139 @@
 .hoy__porcentaje {
   font-size: 1.375rem;
   line-height: 1.625rem;
-  font-weight: 700;
-}
-
-.hoy__del-objetivo {
-  font-size: var(--miga-texto-mini-tamano);
-  line-height: var(--miga-texto-mini-interlineado);
+  font-weight: 750;
 }
 
 .hoy__restantes {
   display: flex;
   flex-direction: column;
-  gap: var(--miga-espacio-1);
+  gap: 2px;
   min-width: 0;
 }
 
 .hoy__restantes-texto {
-  font-size: var(--miga-texto-cuerpo-compacto-tamano);
-  line-height: var(--miga-texto-cuerpo-compacto-interlineado);
+  font-size: var(--miga-texto-cuerpo-tamano);
+  line-height: var(--miga-texto-cuerpo-interlineado);
   font-weight: 600;
 }
 
+/* Una casilla por macro; en pantallas estrechas o con letra grande pasan a dos filas */
 .hoy__macros {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
+  gap: 6px;
+}
+
+.resumen-macro {
+  position: relative;
+  min-width: 0;
+  padding: calc(4px + var(--miga-espacio-2)) var(--miga-espacio-2) var(--miga-espacio-2);
+  border-radius: var(--miga-radio-s);
+  background: var(--miga-color-fondo);
+  overflow: hidden;
+}
+
+/* Filo de color arriba: se llena según la meta; sin meta va entero */
+.resumen-macro__filo {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: var(--miga-color-borde);
+}
+
+.resumen-macro__filo:empty {
+  background: var(--color-macro);
+}
+
+.resumen-macro__relleno {
+  display: block;
+  height: 100%;
+  background: var(--color-macro);
+  transition: width var(--miga-duracion-normal) var(--miga-curva);
+}
+
+.resumen-macro__textos {
   display: flex;
   flex-direction: column;
-  gap: var(--miga-espacio-3);
+  gap: 2px;
+}
+
+.resumen-macro__nombre {
+  font-size: var(--miga-texto-mini-tamano);
+  line-height: var(--miga-texto-mini-interlineado);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.resumen-macro__valor {
+  font-size: 1.125rem;
+  line-height: 1.5rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.resumen-macro__meta {
+  font-size: var(--miga-texto-mini-tamano);
+  line-height: var(--miga-texto-mini-interlineado);
+  font-weight: var(--miga-texto-mini-peso);
+  color: var(--miga-color-texto-2);
 }
 
 .hoy__comidas {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--miga-espacio-1);
 }
 
 .hoy__vacio {
   padding: var(--miga-espacio-4);
   border: 1px dashed var(--miga-color-borde);
-  border-radius: var(--miga-radio-m);
+  border-radius: var(--miga-radio-s);
   font-size: var(--miga-texto-cuerpo-compacto-tamano);
   line-height: 1.375rem;
 }
 
 .hoy__acciones {
   display: flex;
-  gap: 10px;
+  gap: var(--miga-espacio-2);
 }
 
 .hoy__anadir {
   flex: 1 1 auto;
 }
 
-.hoy .boton-icono--tarjeta.hoy__escribir {
-  width: var(--miga-boton-principal);
-  height: var(--miga-boton-principal);
-  border-radius: var(--miga-radio-boton);
+.hoy__escribir {
+  flex: none;
+  padding-inline: 18px;
 }
 
+/* Las comidas van sobre el propio fondo, separadas por líneas finas, sin tarjetas */
 .lista-comidas {
   margin: 0;
   padding: 0;
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 10px;
 }
 
 .fila-comida {
   display: flex;
   align-items: center;
-  background: var(--miga-color-superficie);
-  border: 1px solid var(--miga-color-borde);
-  border-radius: var(--miga-radio-m);
-  overflow: hidden;
+  border-bottom: 1px solid var(--miga-color-borde);
 }
 
 /* Toda la fila es un botón (abrir el detalle o añadir a hoy) */
 .fila-comida__abrir {
   flex: 1 1 auto;
   min-width: 0;
-  min-height: 60px;
+  min-height: 64px;
   display: flex;
   align-items: center;
   gap: var(--miga-espacio-3);
-  padding: 10px 14px;
+  padding: var(--miga-espacio-3) 0;
   border: 0;
   background: transparent;
   color: inherit;
@@ -355,7 +418,7 @@
 }
 
 .fila-comida .boton-icono {
-  margin-right: var(--miga-espacio-1);
+  margin-right: calc(-1 * var(--miga-espacio-2));
 }
 
 .fila-comida__repetir {
@@ -364,8 +427,6 @@
 
 .fila-comida--compacta {
   border: 0;
-  border-radius: 0;
-  background: transparent;
 }
 
 .fila-comida--compacta .fila-comida__abrir {
@@ -373,16 +434,18 @@
   padding: 6px 4px 6px 0;
 }
 
+/* Recién guardada: la fila se tiñe de corteza suave de lado a lado */
 .fila-comida--nueva {
-  border-color: var(--miga-color-primario);
-  box-shadow: inset 0 0 0 1px var(--miga-color-primario);
+  margin-inline: calc(-1 * var(--miga-espacio-5));
+  padding-inline: var(--miga-espacio-5);
+  background: var(--miga-color-primario-suave);
 }
 
 .fila-comida__icono {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   flex: none;
-  border-radius: 12px;
+  border-radius: var(--miga-radio-s);
   background: var(--miga-color-superficie-2);
   color: var(--miga-color-primario);
   display: flex;
@@ -405,8 +468,8 @@
 }
 
 .fila-comida__plato {
-  font-size: var(--miga-texto-cuerpo-compacto-tamano);
-  line-height: var(--miga-texto-cuerpo-compacto-interlineado);
+  font-size: var(--miga-texto-cuerpo-tamano);
+  line-height: 1.375rem;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -414,7 +477,7 @@
 }
 
 .fila-comida__kcal {
-  font-size: var(--miga-texto-cuerpo-compacto-tamano);
+  font-size: var(--miga-texto-cuerpo-tamano);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -465,7 +528,7 @@
   top: 0;
   border-left-width: 3px;
   border-top-width: 3px;
-  border-top-left-radius: 14px;
+  border-top-left-radius: var(--miga-radio-s);
 }
 
 .camara__esquina--2 {
@@ -473,7 +536,7 @@
   top: 0;
   border-right-width: 3px;
   border-top-width: 3px;
-  border-top-right-radius: 14px;
+  border-top-right-radius: var(--miga-radio-s);
 }
 
 .camara__esquina--3 {
@@ -481,7 +544,7 @@
   bottom: 0;
   border-left-width: 3px;
   border-bottom-width: 3px;
-  border-bottom-left-radius: 14px;
+  border-bottom-left-radius: var(--miga-radio-s);
 }
 
 .camara__esquina--4 {
@@ -489,7 +552,7 @@
   bottom: 0;
   border-right-width: 3px;
   border-bottom-width: 3px;
-  border-bottom-right-radius: 14px;
+  border-bottom-right-radius: var(--miga-radio-s);
 }
 
 .camara__barra {
@@ -507,7 +570,7 @@
 
 .camara__pastilla {
   padding: var(--miga-espacio-2) 14px;
-  border-radius: 18px;
+  border-radius: var(--miga-radio-s);
   background: color-mix(in srgb, var(--miga-color-camara) 70%, transparent);
   font-size: 0.875rem;
   line-height: 1.25rem;
@@ -606,7 +669,7 @@
 .camara__disparador {
   width: 84px;
   height: 84px;
-  border-radius: var(--miga-radio-pastilla);
+  border-radius: var(--miga-radio-circulo);
   border: 4px solid var(--miga-camara-texto);
   background: transparent;
   padding: 0;
@@ -618,7 +681,7 @@
 .camara__disparador-centro {
   width: 64px;
   height: 64px;
-  border-radius: var(--miga-radio-pastilla);
+  border-radius: var(--miga-radio-circulo);
   background: var(--miga-camara-disparador);
   transition: transform var(--miga-duracion-rapida) var(--miga-curva);
 }
@@ -652,7 +715,7 @@
 .analizando__foto {
   width: 100%;
   height: 240px;
-  border-radius: 28px;
+  border-radius: var(--miga-radio-l);
   object-fit: cover;
   background: var(--miga-camara-superficie);
 }
@@ -660,7 +723,7 @@
 .analizando__texto {
   margin: 0;
   padding: var(--miga-espacio-5);
-  border-radius: 28px;
+  border-radius: var(--miga-radio-l);
   background: var(--miga-color-superficie-2);
   display: flex;
   gap: var(--miga-espacio-3);
@@ -675,7 +738,7 @@
 
 .analizando__progreso {
   height: 6px;
-  border-radius: 3px;
+  border-radius: var(--miga-radio-xs);
   background: var(--miga-color-superficie-2);
   overflow: hidden;
 }
@@ -683,7 +746,7 @@
 .analizando__barra {
   width: 40%;
   height: 100%;
-  border-radius: 3px;
+  border-radius: var(--miga-radio-xs);
   background: var(--miga-color-primario);
   animation: progreso 1.4s var(--miga-curva) infinite;
 }
@@ -728,13 +791,13 @@
 
 .esqueleto--casilla {
   height: 44px;
-  border-radius: 12px;
+  border-radius: var(--miga-radio-s);
 }
 
 .esqueleto--linea {
   width: 85%;
   height: 14px;
-  border-radius: 7px;
+  border-radius: var(--miga-radio-xs);
 }
 
 .esqueleto--corta {
@@ -899,7 +962,7 @@
   width: 8px;
   height: 8px;
   flex: none;
-  border-radius: 4px;
+  border-radius: 1px;
   background: var(--color-macro);
 }
 
@@ -916,13 +979,16 @@
   gap: var(--miga-espacio-2);
 }
 
+.totales-comida {
+  gap: var(--miga-espacio-3);
+}
+
 .lista-alimentos {
   margin: 0;
-  padding: 0 14px;
+  padding: 0;
   list-style: none;
-  background: var(--miga-color-superficie);
-  border: 1px solid var(--miga-color-borde);
-  border-radius: var(--miga-radio-boton);
+  border-top: 1px solid var(--miga-color-borde);
+  border-bottom: 1px solid var(--miga-color-borde);
 }
 
 .lista-alimentos__fila {
@@ -962,9 +1028,10 @@
   position: sticky;
   top: 0;
   z-index: 1;
+  margin-inline: calc(-1 * var(--miga-espacio-5));
   background: var(--miga-color-superficie-2);
-  border-radius: var(--miga-radio-m);
-  padding: var(--miga-espacio-3) var(--miga-espacio-4);
+  border-bottom: 3px solid var(--miga-color-primario);
+  padding: var(--miga-espacio-3) var(--miga-espacio-5);
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -983,14 +1050,11 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: var(--miga-espacio-2);
 }
 
 .fila-correccion {
-  background: var(--miga-color-superficie);
-  border: 1px solid var(--miga-color-borde);
-  border-radius: var(--miga-radio-m);
-  padding: 10px 6px 10px 14px;
+  border-bottom: 1px solid var(--miga-color-borde);
+  padding: var(--miga-espacio-3) 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1095,7 +1159,7 @@
 .error-analisis__icono {
   width: 72px;
   height: 72px;
-  border-radius: var(--miga-radio-pastilla);
+  border-radius: var(--miga-radio-l);
   background: var(--miga-color-superficie-2);
   color: var(--miga-color-primario);
   display: flex;
@@ -1142,23 +1206,21 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: var(--miga-espacio-2);
+  border-top: 1px solid var(--miga-color-borde);
 }
 
+/* Cada día es una fila del propio fondo, como las comidas de «Hoy» */
 .dia-historial {
-  background: var(--miga-color-superficie);
-  border: 1px solid var(--miga-color-borde);
-  border-radius: var(--miga-radio-m);
-  overflow: hidden;
+  border-bottom: 1px solid var(--miga-color-borde);
 }
 
 .dia-historial__cabecera {
   width: 100%;
-  min-height: 60px;
+  min-height: 64px;
   border: 0;
   background: transparent;
   color: inherit;
-  padding: 10px 14px;
+  padding: var(--miga-espacio-3) 0;
   display: flex;
   align-items: center;
   gap: var(--miga-espacio-3);
@@ -1183,7 +1245,7 @@
 
 .dia-historial__pista {
   height: 6px;
-  border-radius: var(--miga-radio-pastilla);
+  border-radius: var(--miga-radio-xs);
   background: var(--miga-color-superficie-2);
   overflow: hidden;
 }
@@ -1191,7 +1253,7 @@
 .dia-historial__relleno {
   display: block;
   height: 100%;
-  border-radius: var(--miga-radio-pastilla);
+  border-radius: var(--miga-radio-xs);
   background: var(--miga-color-primario);
 }
 
@@ -1205,8 +1267,7 @@
 }
 
 .dia-historial__detalle {
-  border-top: 1px solid var(--miga-color-borde);
-  padding: var(--miga-espacio-1) var(--miga-espacio-1) var(--miga-espacio-1) 14px;
+  padding: 0 0 var(--miga-espacio-3) var(--miga-espacio-3);
   display: flex;
   flex-direction: column;
 }
@@ -1223,9 +1284,11 @@
 }
 
 .historial__grafico {
-  display: flex;
-  flex-direction: column;
   gap: var(--miga-espacio-2);
+}
+
+.banda .grafico__objetivo-texto {
+  background: var(--miga-color-superficie-2);
 }
 
 .historial__progreso {
@@ -1266,9 +1329,9 @@
 }
 
 .progreso__cifra {
-  background: var(--miga-color-superficie);
-  border: 1px solid var(--miga-color-borde);
-  border-radius: var(--miga-radio-m);
+  background: var(--miga-color-superficie-2);
+  border-top: 4px solid var(--miga-color-primario);
+  border-radius: var(--miga-radio-s);
   padding: var(--miga-espacio-3);
   display: flex;
   flex-direction: column;
@@ -1298,7 +1361,7 @@
   flex: none;
   min-height: 32px;
   padding: 0 var(--miga-espacio-3);
-  border-radius: var(--miga-radio-pastilla);
+  border-radius: var(--miga-radio-s);
   background: var(--miga-color-primario-suave);
   color: var(--miga-color-primario);
   display: inline-flex;

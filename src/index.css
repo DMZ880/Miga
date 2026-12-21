@@ -20,9 +20,15 @@ body {
   font-family: var(--miga-fuente-texto);
   font-size: var(--miga-texto-cuerpo-tamano);
   line-height: var(--miga-texto-cuerpo-interlineado);
+  font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
+}
+
+/* Con el menú lateral abierto, lo de detrás no se desplaza */
+html:has(dialog[open]) {
+  overflow: hidden;
 }
 
 button,
@@ -63,8 +69,8 @@ p {
 
 .titular {
   font-family: var(--miga-fuente-titulares);
-  font-variation-settings: var(--miga-ajustes-titulares);
   font-weight: var(--miga-texto-titulo-1-peso);
+  letter-spacing: -0.015em;
 }
 
 .texto-titulo-1 {
@@ -75,11 +81,14 @@ p {
 .texto-titulo-2 {
   font-size: var(--miga-texto-titulo-2-tamano);
   line-height: var(--miga-texto-titulo-2-interlineado);
+  font-weight: var(--miga-texto-titulo-2-peso);
 }
 
 .texto-titulo-3 {
   font-size: var(--miga-texto-titulo-3-tamano);
   line-height: var(--miga-texto-titulo-3-interlineado);
+  font-weight: var(--miga-texto-titulo-3-peso);
+  letter-spacing: -0.005em;
 }
 
 .texto-cifra-grande {
@@ -87,7 +96,7 @@ p {
   line-height: var(--miga-texto-cifra-grande-interlineado);
   font-weight: var(--miga-texto-cifra-grande-peso);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.03rem;
+  letter-spacing: -0.02em;
 }
 
 .texto-cifra {
@@ -100,11 +109,15 @@ p {
 .texto-compacto {
   font-size: var(--miga-texto-cuerpo-compacto-tamano);
   line-height: var(--miga-texto-cuerpo-compacto-interlineado);
+  font-weight: var(--miga-texto-cuerpo-compacto-peso);
 }
 
+/* Lo pequeño va algo más grueso y espaciado: se lee mejor en pantallas de móvil */
 .texto-pequeno {
   font-size: var(--miga-texto-pequeno-tamano);
   line-height: var(--miga-texto-pequeno-interlineado);
+  font-weight: var(--miga-texto-pequeno-peso);
+  letter-spacing: 0.005em;
 }
 
 .texto-secundario {

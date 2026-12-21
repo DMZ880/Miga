@@ -3,9 +3,9 @@ import type { Favorito, Plantilla } from '../datos/almacen.ts'
 import { formatoEntero, formatoKcal } from '../formato/numeros.ts'
 import { textos } from '../i18n/es.ts'
 import type { Sugerencia } from '../seguimiento/repetidas.ts'
-import { BarraNavegacion, type Seccion } from '../ui/BarraNavegacion.tsx'
 import { BotonIcono } from '../ui/Boton.tsx'
 import { Icono } from '../ui/Icono.tsx'
+import { MenuLateral, type Seccion } from '../ui/MenuLateral.tsx'
 import { Pantalla } from '../ui/Pantalla.tsx'
 
 const t = textos.favoritos
@@ -83,13 +83,12 @@ export function Favoritos({
   onIr,
 }: PropsFavoritos) {
   return (
-    <Pantalla
-      className="favoritos"
-      aviso={aviso}
-      navegacion={<BarraNavegacion activa="favoritos" onIr={onIr} />}
-    >
+    <Pantalla className="favoritos" aviso={aviso}>
       <header className="encabezado favoritos__cabecera">
-        <h1 className="titular texto-titulo-1">{t.titulo}</h1>
+        <div className="titulo-con-menu">
+          <h1 className="titular texto-titulo-1">{t.titulo}</h1>
+          <MenuLateral activa="favoritos" onIr={onIr} />
+        </div>
         <p className="texto-secundario">{t.subtitulo}</p>
       </header>
 

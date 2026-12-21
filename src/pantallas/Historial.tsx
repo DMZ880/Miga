@@ -7,13 +7,12 @@ import { metasDe, type Perfil } from '../nutricion/objetivos.ts'
 import { agruparPorDia, diasDeSemana, resumenDia, sumarDias } from '../seguimiento/dias.ts'
 import { nombreDia, nombreSemana, textoEstado } from '../seguimiento/presentacion.ts'
 import { progresoDe, rangoDe } from '../seguimiento/progreso.ts'
-import { BarraNavegacion, type Seccion } from '../ui/BarraNavegacion.tsx'
 import { Boton, BotonIcono } from '../ui/Boton.tsx'
 import { FilaComida } from '../ui/FilaComida.tsx'
 import { GraficoKcal } from '../ui/GraficoKcal.tsx'
 import { Icono } from '../ui/Icono.tsx'
+import { MenuLateral, type Seccion } from '../ui/MenuLateral.tsx'
 import { Pantalla } from '../ui/Pantalla.tsx'
-import { Tarjeta } from '../ui/Tarjeta.tsx'
 
 const t = textos.historial
 
@@ -57,13 +56,12 @@ export function Historial({
   const objetivo = metasDe(perfil)?.kcal
 
   return (
-    <Pantalla
-      className="historial"
-      aviso={aviso}
-      navegacion={<BarraNavegacion activa="historial" onIr={onIr} />}
-    >
+    <Pantalla className="historial" aviso={aviso}>
       <header className="historial__cabecera">
-        <h1 className="titular texto-titulo-1">{t.titulo}</h1>
+        <div className="titulo-con-menu">
+          <h1 className="titular texto-titulo-1">{t.titulo}</h1>
+          <MenuLateral activa="historial" onIr={onIr} />
+        </div>
         <div className="historial__semana">
           <BotonIcono
             icono="volver"
@@ -88,10 +86,9 @@ export function Historial({
         </div>
       </header>
 
-      <Tarjeta
-        como="section"
+      <section
         aria-label={t.grafico}
-        className="historial__grafico"
+        className="banda historial__grafico"
         aria-busy={comidas === undefined}
       >
         <GraficoKcal
@@ -104,7 +101,7 @@ export function Historial({
         <Boton variante="texto" className="historial__progreso" onClick={onProgreso}>
           {t.verProgreso}
         </Boton>
-      </Tarjeta>
+      </section>
 
       {comidas && grupos.size === 0 && <p className="hoy__vacio texto-secundario">{t.vacio}</p>}
 

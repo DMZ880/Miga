@@ -4,9 +4,7 @@ export interface PropsPantalla {
   cabecera?: ReactNode
   /** Botones fijos abajo (siguen visibles al desplazar el contenido). */
   pie?: ReactNode
-  /** Barra inferior de navegación, debajo del pie. */
-  navegacion?: ReactNode
-  /** Aviso emergente: se coloca justo encima del pie y de la barra inferior. */
+  /** Aviso emergente: se coloca justo encima del pie. */
   aviso?: ReactNode
   children: ReactNode
   /** La cámara es siempre oscura. */
@@ -20,7 +18,6 @@ export interface PropsPantalla {
 export function Pantalla({
   cabecera,
   pie,
-  navegacion,
   aviso,
   children,
   oscura,
@@ -35,11 +32,10 @@ export function Pantalla({
       <main className="pantalla__contenido" {...(etiqueta ? { 'aria-label': etiqueta } : {})}>
         {children}
       </main>
-      {[pie, navegacion, aviso].some(Boolean) && (
+      {[pie, aviso].some(Boolean) && (
         <div className="pantalla__abajo">
           {aviso}
           {pie && <div className="pantalla__pie">{pie}</div>}
-          {navegacion}
         </div>
       )}
     </div>

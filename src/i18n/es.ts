@@ -37,6 +37,13 @@ export const es = {
     fibra: 'Fibra',
     azucares: 'Azúcares',
   } satisfies Record<keyof Nutrientes, string>,
+  /** Nombres cortos para las casillas estrechas del resumen de «Hoy». */
+  nutrientesCortos: {
+    proteinas: 'Proteínas',
+    carbohidratos: 'Hidratos',
+    grasas: 'Grasas',
+    fibra: 'Fibra',
+  },
   /** Iniciales para el resumen compacto de la corrección: «P 40 · C 80 · G 12 g». */
   iniciales: {
     proteinas: 'P',
@@ -164,8 +171,12 @@ export const es = {
   },
   navegacion: {
     etiqueta: 'Principal',
+    menu: 'Menú',
+    abrir: 'Abrir el menú',
+    cerrar: 'Cerrar el menú',
     hoy: 'Hoy',
     historial: 'Historial',
+    progreso: 'Progreso',
     favoritos: 'Favoritos',
     perfil: 'Perfil',
   },
@@ -314,13 +325,17 @@ export const es = {
     porEncima: 'kcal por encima',
     consumidas: (consumidas: string, objetivo: string) => `${consumidas} de ${objetivo} consumidas`,
     consumidasHoy: 'consumidas hoy',
+    deMeta: (meta: string) => `de ${meta}`,
+    macroLector: (nombre: string, valor: string, meta: string | undefined) =>
+      meta === undefined ? `${nombre}: ${valor} g` : `${nombre}: ${valor} de ${meta} g`,
     saludos: { manana: 'Buenos días', tarde: 'Buenas tardes', noche: 'Buenas noches' },
     saludoConNombre: (saludo: string, apodo: string) => `${saludo}, ${apodo}`,
     completarPerfil: 'Añade tus datos en el perfil para ver tu objetivo diario',
     comidas: 'Comidas de hoy',
     vacio: 'Aún no has añadido nada hoy. Haz una foto a tu plato para empezar.',
     anadir: 'Añadir comida',
-    escribir: 'Describir la comida con texto',
+    escribir: 'Escribir',
+    escribirEtiqueta: 'Escribir la comida con texto',
     guardadoEn: (momento: string) => `Guardado en ${momento}`,
     deshacer: 'Deshacer',
   },

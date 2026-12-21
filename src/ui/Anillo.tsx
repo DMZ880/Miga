@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react'
 
-const LADO = 128
-const TRAZO = 12
-const RADIO = (LADO - TRAZO) / 2 - 4
+const LADO = 112
+const TRAZO = 14
+const RADIO = (LADO - TRAZO) / 2
 const CIRCUNFERENCIA = 2 * Math.PI * RADIO
 
-/** Anillo de progreso de 128 px. `proporcion` de 0 a 1 (por encima de 1 se ve lleno). */
+/** Anillo de progreso de 112 px, grueso y con extremos rectos. `proporcion` de 0 a 1 (por encima de 1 se ve lleno). */
 export function Anillo({ proporcion, children }: { proporcion: number; children: ReactNode }) {
   const lleno = Math.min(1, Math.max(0, proporcion)) * CIRCUNFERENCIA
   return (

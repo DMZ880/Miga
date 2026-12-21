@@ -11,9 +11,9 @@ import { BarraMacro } from '../ui/BarraMacro.tsx'
 import { BotonIcono } from '../ui/Boton.tsx'
 import { Cabecera } from '../ui/Cabecera.tsx'
 import { GraficoKcal } from '../ui/GraficoKcal.tsx'
+import { MenuLateral, type Seccion } from '../ui/MenuLateral.tsx'
 import { Pantalla } from '../ui/Pantalla.tsx'
 import { Selector } from '../ui/Selector.tsx'
-import { Tarjeta } from '../ui/Tarjeta.tsx'
 
 const t = textos.progreso
 
@@ -29,6 +29,7 @@ export interface PropsProgreso {
   onPeriodo: (periodo: Periodo) => void
   onDesplazar: (desplazamiento: -1 | 1) => void
   onVerDia: (dia: string) => void
+  onIr: (seccion: Seccion) => void
 }
 
 function Cifra({ titulo, valor, detalle }: { titulo: string; valor: string; detalle?: string }) {
@@ -53,6 +54,7 @@ export function Progreso({
   onPeriodo,
   onDesplazar,
   onVerDia,
+  onIr,
 }: PropsProgreso) {
   const progreso = progresoDe(comidas ?? [], rango, perfil, hoy)
   const inicio = fechaDeClave(rango.desde)
@@ -63,7 +65,13 @@ export function Progreso({
     <Pantalla
       className="progreso"
       aviso={aviso}
-      cabecera={<Cabecera onVolver={onVolver} etiquetaVolver={t.volver} />}
+      cabecera={
+        <Cabecera
+          onVolver={onVolver}
+          etiquetaVolver={t.volver}
+          derecha={<MenuLateral activa="progreso" onIr={onIr} />}
+        />
+      }
     >
       <h1 className="titular texto-titulo-1">{t.titulo}</h1>
 
@@ -96,7 +104,7 @@ export function Progreso({
         />
       </div>
 
-      <Tarjeta className="progreso__grafico" aria-busy={comidas === undefined}>
+      <div className="banda progreso__grafico" aria-busy={comidas === undefined}>
         <GraficoKcal
           dias={progreso.dias}
           objetivo={objetivos?.kcal}
@@ -107,7 +115,7 @@ export function Progreso({
         {comidas && progreso.diasConComidas === 0 && (
           <p className="texto-secundario progreso__vacio">{t.vacio[periodo]}</p>
         )}
-      </Tarjeta>
+      </div>
 
       {progreso.diasConComidas > 0 && (
         <>
@@ -131,11 +139,7 @@ export function Progreso({
             )}
           </div>
 
-          <Tarjeta
-            como="section"
-            aria-labelledby="titulo-macros-media"
-            className="progreso__macros"
-          >
+          <section aria-labelledby="titulo-macros-media" className="progreso__macros">
             <h2 id="titulo-macros-media" className="titular texto-titulo-3">
               {t.macros}
             </h2>
@@ -146,7 +150,7 @@ export function Progreso({
               meta={objetivos?.carbohidratos}
             />
             <BarraMacro macro="grasas" valor={media.grasas} meta={objetivos?.grasas} />
-          </Tarjeta>
+          </section>
 
           <p className="texto-pequeno texto-secundario">
             {objetivos ? t.ayuda : t.ayudaSinObjetivo}

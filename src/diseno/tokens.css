@@ -1,5 +1,5 @@
 /*
- * Tokens de diseño de Miga, dirección «Hogaza».
+ * Tokens de diseño de Miga, dirección «Miga y corteza».
  * Copia en CSS de src/diseno/tokens.ts (la fuente de verdad); tokens.test.ts
  * comprueba que coinciden. Modo claro por defecto, oscuro según el sistema o
  * forzado con data-tema="oscuro" en <html>. Documentación: docs/diseno.md
@@ -12,15 +12,15 @@
   --miga-color-superficie-2: #f3e8d8;
   --miga-color-borde: #e6d8c4;
   --miga-color-texto: #2b1d14;
-  --miga-color-texto-2: #6b5443;
-  --miga-color-primario: #a8401b;
+  --miga-color-texto-2: #5e4838;
+  --miga-color-primario: #8c3414;
   --miga-color-sobre-primario: #ffffff;
   --miga-color-primario-suave: #f7e4d9;
   --miga-color-miel: #e9b44c;
   --miga-color-exito: #5c6b2a;
   --miga-color-aviso: #b37800;
   --miga-color-error: #b3261e;
-  --miga-macro-proteinas: #a8401b;
+  --miga-macro-proteinas: #8c3414;
   --miga-macro-carbohidratos: #b37800;
   --miga-macro-grasas: #6e7f33;
   --miga-macro-fibra: #3f7a6a;
@@ -32,25 +32,25 @@
   --miga-camara-texto-2: #c9b4a0;
   --miga-camara-disparador: #f2905f;
 
-  --miga-fuente-titulares: 'Fraunces Variable', 'Fraunces', Georgia, serif;
-  --miga-fuente-texto: 'Inter Variable', 'Inter', system-ui, sans-serif;
-  --miga-ajustes-titulares: 'SOFT' 100;
+  --miga-fuente-titulares:
+    'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif;
+  --miga-fuente-texto: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif;
 
-  --miga-texto-titulo-1-tamano: 1.875rem;
-  --miga-texto-titulo-1-interlineado: 2.25rem;
-  --miga-texto-titulo-1-peso: 650;
+  --miga-texto-titulo-1-tamano: 2.125rem;
+  --miga-texto-titulo-1-interlineado: 2.5rem;
+  --miga-texto-titulo-1-peso: 750;
   --miga-texto-titulo-2-tamano: 1.5rem;
   --miga-texto-titulo-2-interlineado: 1.875rem;
-  --miga-texto-titulo-2-peso: 650;
-  --miga-texto-titulo-3-tamano: 1.1875rem;
-  --miga-texto-titulo-3-interlineado: 1.5rem;
-  --miga-texto-titulo-3-peso: 650;
-  --miga-texto-cifra-grande-tamano: 2.5rem;
-  --miga-texto-cifra-grande-interlineado: 2.75rem;
-  --miga-texto-cifra-grande-peso: 700;
+  --miga-texto-titulo-2-peso: 700;
+  --miga-texto-titulo-3-tamano: 1.25rem;
+  --miga-texto-titulo-3-interlineado: 1.625rem;
+  --miga-texto-titulo-3-peso: 700;
+  --miga-texto-cifra-grande-tamano: 2.75rem;
+  --miga-texto-cifra-grande-interlineado: 3rem;
+  --miga-texto-cifra-grande-peso: 800;
   --miga-texto-cifra-tamano: 1.625rem;
   --miga-texto-cifra-interlineado: 2rem;
-  --miga-texto-cifra-peso: 700;
+  --miga-texto-cifra-peso: 750;
   --miga-texto-boton-tamano: 1.0625rem;
   --miga-texto-boton-interlineado: 1.5rem;
   --miga-texto-boton-peso: 700;
@@ -58,13 +58,13 @@
   --miga-texto-cuerpo-interlineado: 1.5rem;
   --miga-texto-cuerpo-peso: 400;
   --miga-texto-cuerpo-compacto-tamano: 0.9375rem;
-  --miga-texto-cuerpo-compacto-interlineado: 1.25rem;
-  --miga-texto-cuerpo-compacto-peso: 400;
-  --miga-texto-pequeno-tamano: 0.8125rem;
-  --miga-texto-pequeno-interlineado: 1.125rem;
-  --miga-texto-pequeno-peso: 400;
-  --miga-texto-mini-tamano: 0.75rem;
-  --miga-texto-mini-interlineado: 1rem;
+  --miga-texto-cuerpo-compacto-interlineado: 1.375rem;
+  --miga-texto-cuerpo-compacto-peso: 450;
+  --miga-texto-pequeno-tamano: 0.875rem;
+  --miga-texto-pequeno-interlineado: 1.25rem;
+  --miga-texto-pequeno-peso: 500;
+  --miga-texto-mini-tamano: 0.8125rem;
+  --miga-texto-mini-interlineado: 1.125rem;
   --miga-texto-mini-peso: 500;
 
   --miga-espacio-1: 4px;
@@ -79,13 +79,13 @@
   --miga-espacio-12: 48px;
   --miga-espacio-16: 64px;
 
-  --miga-radio-xs: 8px;
-  --miga-radio-s: 14px;
-  --miga-radio-campo: 16px;
-  --miga-radio-m: 18px;
-  --miga-radio-boton: 20px;
-  --miga-radio-l: 24px;
-  --miga-radio-pastilla: 9999px;
+  --miga-radio-xs: 2px;
+  --miga-radio-s: 4px;
+  --miga-radio-campo: 6px;
+  --miga-radio-m: 6px;
+  --miga-radio-boton: 8px;
+  --miga-radio-l: 8px;
+  --miga-radio-circulo: 9999px;
 
   --miga-tactil-minimo: 48px;
   --miga-boton-principal: 56px;
@@ -106,14 +106,14 @@
     --miga-color-borde: #3d3026;
     --miga-color-texto: #f6ede2;
     --miga-color-texto-2: #c9b4a0;
-    --miga-color-primario: #f2905f;
+    --miga-color-primario: #e8834f;
     --miga-color-sobre-primario: #1a130e;
     --miga-color-primario-suave: #3f2519;
     --miga-color-miel: #e9b44c;
     --miga-color-exito: #a9bc63;
     --miga-color-aviso: #e9b44c;
     --miga-color-error: #ffb4ab;
-    --miga-macro-proteinas: #f2905f;
+    --miga-macro-proteinas: #e8834f;
     --miga-macro-carbohidratos: #e9b44c;
     --miga-macro-grasas: #a9bc63;
     --miga-macro-fibra: #6fc2a8;
@@ -129,14 +129,14 @@
   --miga-color-borde: #3d3026;
   --miga-color-texto: #f6ede2;
   --miga-color-texto-2: #c9b4a0;
-  --miga-color-primario: #f2905f;
+  --miga-color-primario: #e8834f;
   --miga-color-sobre-primario: #1a130e;
   --miga-color-primario-suave: #3f2519;
   --miga-color-miel: #e9b44c;
   --miga-color-exito: #a9bc63;
   --miga-color-aviso: #e9b44c;
   --miga-color-error: #ffb4ab;
-  --miga-macro-proteinas: #f2905f;
+  --miga-macro-proteinas: #e8834f;
   --miga-macro-carbohidratos: #e9b44c;
   --miga-macro-grasas: #a9bc63;
   --miga-macro-fibra: #6fc2a8;

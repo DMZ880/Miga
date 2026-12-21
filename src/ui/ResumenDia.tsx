@@ -1,12 +1,11 @@
 import type { Nutrientes } from '../../worker/src/analisis/contrato.ts'
-import { formatoKcal, formatoPorcentaje } from '../formato/numeros.ts'
+import { formatoGramos, formatoKcal, formatoPorcentaje } from '../formato/numeros.ts'
 import { textos } from '../i18n/es.ts'
 import { metasDe, type Perfil } from '../nutricion/objetivos.ts'
 import { Anillo } from './Anillo.tsx'
-import { BarraMacro } from './BarraMacro.tsx'
-import { Tarjeta } from './Tarjeta.tsx'
 
 const t = textos.hoy
+const MACROS = ['proteinas', 'carbohidratos', 'grasas', 'fibra'] as const
 
 export interface PropsResumenDia {
   perfil: Perfil
@@ -16,14 +15,15 @@ export interface PropsResumenDia {
 }
 
 /**
- * Tarjeta del día: anillo de kcal frente al objetivo, kcal restantes y barras de macros.
- * Sin objetivo, solo lo consumido: kcal grandes y los gramos de cada macro, sin barras.
+ * Resumen del día, dentro de la banda de «Hoy»: anillo de kcal frente al objetivo, kcal
+ * restantes y una casilla por macro con su filo de color, que se llena según la meta.
+ * Sin objetivo, solo lo consumido: kcal grandes y los gramos de cada macro.
  */
 export function ResumenDia({ perfil, total, etiqueta }: PropsResumenDia) {
   const metas = metasDe(perfil)
 
   return (
-    <Tarjeta como="section" aria-label={etiqueta} className="hoy__resumen">
+    <section aria-label={etiqueta} className="hoy__resumen">
       {metas ? (
         <ConObjetivo objetivo={metas.kcal} consumidas={total.kcal} />
       ) : (
@@ -34,13 +34,12 @@ export function ResumenDia({ perfil, total, etiqueta }: PropsResumenDia) {
           <span className="hoy__restantes-texto">{t.consumidasHoy}</span>
         </div>
       )}
-      <div className="hoy__macros">
-        <BarraMacro macro="proteinas" valor={total.proteinas} meta={metas?.proteinas} />
-        <BarraMacro macro="carbohidratos" valor={total.carbohidratos} meta={metas?.carbohidratos} />
-        <BarraMacro macro="grasas" valor={total.grasas} meta={metas?.grasas} />
-        <BarraMacro macro="fibra" valor={total.fibra} meta={metas?.fibra} />
-      </div>
-    </Tarjeta>
+      <ul className="hoy__macros">
+        {MACROS.map((macro) => (
+          <CasillaMacro key={macro} macro={macro} valor={total[macro]} meta={metas?.[macro]} />
+        ))}
+      </ul>
+    </section>
   )
 }
 
@@ -51,7 +50,7 @@ function ConObjetivo({ objetivo, consumidas }: { objetivo: number; consumidas: n
     <div className="hoy__kcal">
       <Anillo proporcion={proporcion}>
         <span className="cifras hoy__porcentaje">{formatoPorcentaje(proporcion)}</span>
-        <span className="hoy__del-objetivo texto-secundario">{t.delObjetivo}</span>
+        <span className="solo-lectores">{t.delObjetivo}</span>
       </Anillo>
       <div className="hoy__restantes">
         <span className="texto-cifra-grande">{formatoKcal(Math.abs(diferencia))}</span>
@@ -61,5 +60,44 @@ function ConObjetivo({ objetivo, consumidas }: { objetivo: number; consumidas: n
         </span>
       </div>
     </div>
+  )
+}
+
+function CasillaMacro({
+  macro,
+  valor,
+  meta,
+}: {
+  macro: (typeof MACROS)[number]
+  valor: number
+  meta: number | undefined
+}) {
+  const proporcion = meta !== undefined && meta > 0 ? Math.min(1, valor / meta) : 0
+  const lector = t.macroLector(
+    textos.nutrientes[macro],
+    formatoGramos(valor),
+    meta === undefined ? undefined : formatoGramos(meta),
+  )
+  return (
+    <li className={`resumen-macro macro--${macro}`}>
+      <span className="resumen-macro__filo" aria-hidden="true">
+        {meta !== undefined && (
+          <span
+            className="resumen-macro__relleno"
+            style={{ width: `${String(proporcion * 100)}%` }}
+          />
+        )}
+      </span>
+      <span className="solo-lectores">{lector}</span>
+      <span aria-hidden="true" className="resumen-macro__textos">
+        <span className="resumen-macro__nombre">{textos.nutrientesCortos[macro]}</span>
+        <span className="resumen-macro__valor cifras">
+          {formatoGramos(valor)} {textos.comun.g}
+        </span>
+        {meta !== undefined && (
+          <span className="resumen-macro__meta cifras">{t.deMeta(formatoGramos(meta))}</span>
+        )}
+      </span>
+    </li>
   )
 }

@@ -1,4 +1,4 @@
-// Tokens de diseño de Miga, dirección «Hogaza» (aprobada en la Fase 1).
+// Tokens de diseño de Miga, dirección «Miga y corteza» (evolución de «Hogaza», aprobada antes de la Fase 5).
 // Es la fuente de verdad: tokens.css repite estos valores como variables CSS y
 // tokens.test.ts comprueba que ambos coinciden y que el contraste cumple WCAG AA.
 // Documentación: docs/diseno.md
@@ -8,9 +8,9 @@ export type NombreTema = 'claro' | 'oscuro'
 export interface ColoresTema {
   /** Fondo de la pantalla (harina en claro, corteza tostada en oscuro). */
   fondo: string
-  /** Tarjetas, listas y barra de navegación. */
+  /** Campos, menú lateral y las pocas tarjetas que quedan. */
   superficie: string
-  /** Pistas de barras, chips, avisos y estados vacíos. */
+  /** Bandas a todo lo ancho (resumen del día), pistas de barras, chips y avisos. */
   superficie2: string
   borde: string
   texto: string
@@ -46,8 +46,8 @@ export const colores = {
     superficie2: '#F3E8D8',
     borde: '#E6D8C4',
     texto: '#2B1D14',
-    texto2: '#6B5443',
-    primario: '#A8401B',
+    texto2: '#5E4838',
+    primario: '#8C3414',
     sobrePrimario: '#FFFFFF',
     primarioSuave: '#F7E4D9',
     miel: '#E9B44C',
@@ -55,7 +55,7 @@ export const colores = {
     aviso: '#B37800',
     error: '#B3261E',
     macros: {
-      proteinas: '#A8401B',
+      proteinas: '#8C3414',
       carbohidratos: '#B37800',
       grasas: '#6E7F33',
       fibra: '#3F7A6A',
@@ -69,7 +69,7 @@ export const colores = {
     borde: '#3D3026',
     texto: '#F6EDE2',
     texto2: '#C9B4A0',
-    primario: '#F2905F',
+    primario: '#E8834F',
     sobrePrimario: '#1A130E',
     primarioSuave: '#3F2519',
     miel: '#E9B44C',
@@ -77,7 +77,7 @@ export const colores = {
     aviso: '#E9B44C',
     error: '#FFB4AB',
     macros: {
-      proteinas: '#F2905F',
+      proteinas: '#E8834F',
       carbohidratos: '#E9B44C',
       grasas: '#A9BC63',
       fibra: '#6FC2A8',
@@ -100,14 +100,15 @@ export const coloresCamara = {
   disparador: '#F2905F',
 } as const
 
-export const fuentes = {
-  /** Titulares: Fraunces con el eje SOFT al máximo (OFL, se empaqueta con la app). */
-  titulares: "'Fraunces Variable', 'Fraunces', Georgia, serif",
-  /** Texto y números: Inter, con cifras tabulares en los valores nutricionales (OFL). */
-  texto: "'Inter Variable', 'Inter', system-ui, sans-serif",
-} as const
+/** Bricolage Grotesque para todo (OFL, se empaqueta con la app con su eje de tamaño óptico). */
+const bricolage = "'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif"
 
-export const ajustesTitulares = "'SOFT' 100"
+export const fuentes = {
+  /** Titulares: Bricolage en pesos altos (700–800) y tracking algo cerrado. */
+  titulares: bricolage,
+  /** Texto y números, con cifras tabulares en los valores nutricionales. */
+  texto: bricolage,
+} as const
 
 export interface EstiloTexto {
   familia: keyof typeof fuentes
@@ -120,17 +121,18 @@ export interface EstiloTexto {
 }
 
 export const tipografia = {
-  titulo1: { familia: 'titulares', tamano: 30, interlineado: 36, peso: 650 },
-  titulo2: { familia: 'titulares', tamano: 24, interlineado: 30, peso: 650 },
-  titulo3: { familia: 'titulares', tamano: 19, interlineado: 24, peso: 650 },
-  cifraGrande: { familia: 'texto', tamano: 40, interlineado: 44, peso: 700, tabular: true },
-  cifra: { familia: 'texto', tamano: 26, interlineado: 32, peso: 700, tabular: true },
+  titulo1: { familia: 'titulares', tamano: 34, interlineado: 40, peso: 750 },
+  titulo2: { familia: 'titulares', tamano: 24, interlineado: 30, peso: 700 },
+  titulo3: { familia: 'titulares', tamano: 20, interlineado: 26, peso: 700 },
+  cifraGrande: { familia: 'texto', tamano: 44, interlineado: 48, peso: 800, tabular: true },
+  cifra: { familia: 'texto', tamano: 26, interlineado: 32, peso: 750, tabular: true },
   boton: { familia: 'texto', tamano: 17, interlineado: 24, peso: 700 },
   cuerpo: { familia: 'texto', tamano: 16, interlineado: 24, peso: 400 },
-  cuerpoCompacto: { familia: 'texto', tamano: 15, interlineado: 20, peso: 400 },
-  pequeno: { familia: 'texto', tamano: 13, interlineado: 18, peso: 400 },
-  /** Tamaño mínimo de la app (etiquetas de la barra inferior). */
-  mini: { familia: 'texto', tamano: 12, interlineado: 16, peso: 500 },
+  cuerpoCompacto: { familia: 'texto', tamano: 15, interlineado: 22, peso: 450 },
+  /** Fechas, horas y unidades: peso 500 para que se lean bien a este tamaño. */
+  pequeno: { familia: 'texto', tamano: 14, interlineado: 20, peso: 500 },
+  /** Tamaño mínimo de la app (etiquetas de los macros y del gráfico). */
+  mini: { familia: 'texto', tamano: 13, interlineado: 18, peso: 500 },
 } as const satisfies Record<string, EstiloTexto>
 
 /** Escala de espacios en px (múltiplos de 4). */
@@ -148,15 +150,18 @@ export const espacios = {
   16: 64,
 } as const
 
-/** Radios de esquina en px. */
+/**
+ * Radios de esquina en px: pequeños a propósito. Nada de pastillas ni tarjetas muy
+ * redondeadas; `circulo` solo para lo que es redondo de verdad (disparador, puntos).
+ */
 export const radios = {
-  xs: 8,
-  s: 14,
-  campo: 16,
-  m: 18,
-  boton: 20,
-  l: 24,
-  pastilla: 9999,
+  xs: 2,
+  s: 4,
+  campo: 6,
+  m: 6,
+  boton: 8,
+  l: 8,
+  circulo: 9999,
 } as const
 
 export const tamanos = {

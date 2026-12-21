@@ -44,7 +44,8 @@ import {
 } from './seguimiento/repetidas.ts'
 import { estadoServicios, type Servicios } from './servicios.ts'
 import { AvisoEmergente } from './ui/AvisoEmergente.tsx'
-import type { Seccion } from './ui/BarraNavegacion.tsx'
+import { atenderAtras } from './ui/atras.ts'
+import type { Seccion } from './ui/MenuLateral.tsx'
 import { SeccionCopia } from './ui/SeccionCopia.tsx'
 
 /** Cuántas comidas recientes se miran para sugerir las repetidas. */
@@ -636,6 +637,9 @@ function Miga({ servicios }: { servicios: Servicios }) {
         setVista({ nombre: 'historial' })
         datosCambiados()
         return
+      case 'progreso':
+        abrirProgreso('semana', new Date())
+        return
       case 'favoritos':
         setVista({ nombre: 'favoritos' })
         datosCambiados()
@@ -686,6 +690,8 @@ function Miga({ servicios }: { servicios: Servicios }) {
   const alPulsarAtras = useEffectEvent(volver)
   useEffect(() => {
     const escucha = AppNativa.addListener('backButton', () => {
+      // Si el menú lateral está abierto, «atrás» solo lo cierra
+      if (atenderAtras()) return
       alPulsarAtras()
     })
     return () => {
@@ -943,6 +949,7 @@ function Miga({ servicios }: { servicios: Servicios }) {
           onVerDia={(dia) => {
             setVista({ nombre: 'dia', dia, desde: { nombre: 'progreso', periodo, inicio } })
           }}
+          onIr={irA}
         />
       )
     }
