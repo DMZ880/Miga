@@ -3,10 +3,11 @@ import type { Nutrientes } from '../../worker/src/analisis/contrato.ts'
 import type { Comida } from '../datos/almacen.ts'
 import { formatoFechaLarga } from '../formato/numeros.ts'
 import { textos } from '../i18n/es.ts'
-import type { Perfil } from '../nutricion/objetivos.ts'
-import { BarraNavegacion, type Seccion } from '../ui/BarraNavegacion.tsx'
-import { Boton, BotonIcono } from '../ui/Boton.tsx'
+import { metasDe, sugerir, type Perfil } from '../nutricion/objetivos.ts'
+import { saludo } from '../seguimiento/presentacion.ts'
+import { Boton } from '../ui/Boton.tsx'
 import { FilaComida } from '../ui/FilaComida.tsx'
+import { MenuLateral, type Seccion } from '../ui/MenuLateral.tsx'
 import { Pantalla } from '../ui/Pantalla.tsx'
 import { ResumenDia } from '../ui/ResumenDia.tsx'
 
@@ -40,35 +41,49 @@ export function Hoy({
   onAbrir,
   onIr,
 }: PropsHoy) {
+  // Sin objetivo por falta de datos se invita a completarlos; por otros motivos, no se insiste
+  const sugerencia = sugerir(perfil.objetivo, perfil.datos, perfil.situaciones)
+  const faltanDatos =
+    !metasDe(perfil) && (sugerencia.tipo === 'calculada' || sugerencia.motivo === 'faltanDatos')
   return (
     <Pantalla
       className="hoy"
       aviso={aviso}
-      navegacion={<BarraNavegacion activa="hoy" onIr={onIr} />}
       pie={
         <div className="hoy__acciones">
           <Boton icono="camara" className="hoy__anadir" onClick={onAnadir}>
             {t.anadir}
           </Boton>
-          <BotonIcono
+          <Boton
             icono="escribir"
-            variante="tarjeta"
+            variante="secundario"
             className="hoy__escribir"
-            aria-label={t.escribir}
+            aria-label={t.escribirEtiqueta}
             onClick={onEscribir}
-          />
+          >
+            {t.escribir}
+          </Boton>
         </div>
       }
     >
-      <header className="hoy__cabecera">
-        <div>
-          <h1 className="titular texto-titulo-1">{t.titulo}</h1>
-          <p className="texto-secundario hoy__fecha">{formatoFechaLarga(fecha)}</p>
-        </div>
-        <BotonIcono icono="perfil" variante="tarjeta" aria-label={t.perfil} onClick={onPerfil} />
-      </header>
+      {/* Banda a todo lo ancho: cabecera y resumen del día, con un filo de corteza abajo */}
+      <div className="banda hoy__banda">
+        <header className="hoy__cabecera">
+          <div>
+            <p className="hoy__saludo">{saludo(fecha, perfil.apodo)}</p>
+            <h1 className="titular texto-titulo-1">{t.titulo}</h1>
+            <p className="texto-secundario hoy__fecha">{formatoFechaLarga(fecha)}</p>
+          </div>
+          <MenuLateral activa="hoy" onIr={onIr} />
+        </header>
 
-      <ResumenDia perfil={perfil} total={total} etiqueta={t.resumen} />
+        <ResumenDia perfil={perfil} total={total} etiqueta={t.resumen} />
+        {faltanDatos && (
+          <Boton variante="texto" className="hoy__completar" onClick={onPerfil}>
+            {t.completarPerfil}
+          </Boton>
+        )}
+      </div>
 
       <section aria-labelledby="titulo-comidas" className="hoy__comidas">
         <h2 id="titulo-comidas" className="titular texto-titulo-3">

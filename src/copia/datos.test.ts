@@ -77,6 +77,18 @@ describe('leer una copia', () => {
     expect(copia?.favoritos.map((f) => f.id)).toEqual(['f'])
     expect(copia?.recientes).toEqual(['pan'])
   })
+
+  it('acepta un perfil sin objetivo (sin datos no hay metas)', () => {
+    const copia = leerCopia({
+      version: 1,
+      creada: '',
+      perfil: { objetivo: 'mantener', apodo: 'Ana' },
+      comidas: [],
+      favoritos: [],
+      recientes: [],
+    })
+    expect(copia?.perfil).toEqual({ objetivo: 'mantener', apodo: 'Ana' })
+  })
 })
 
 describe('fusionar con lo del móvil', () => {

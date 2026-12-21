@@ -1,7 +1,6 @@
 import type { Nutrientes } from '../../worker/src/analisis/contrato.ts'
 import { formatoGramos, formatoKcal } from '../formato/numeros.ts'
 import { textos } from '../i18n/es.ts'
-import { Tarjeta } from './Tarjeta.tsx'
 
 const MACROS = [
   'proteinas',
@@ -11,10 +10,10 @@ const MACROS = [
   'azucares',
 ] as const satisfies readonly (keyof Nutrientes)[]
 
-/** Kcal grandes y casillas de macros de una comida. */
+/** Kcal grandes y casillas de macros de una comida, en una banda a todo lo ancho. */
 export function TotalesComida({ total }: { total: Nutrientes }) {
   return (
-    <Tarjeta como="section" aria-label={textos.resultado.totales}>
+    <section className="banda totales-comida" aria-label={textos.resultado.totales}>
       <p className="resultado__kcal">
         <span className="texto-cifra-grande">{formatoKcal(total.kcal)}</span>
         <span className="resultado__unidad">{textos.comun.kcal}</span>
@@ -32,6 +31,6 @@ export function TotalesComida({ total }: { total: Nutrientes }) {
           </div>
         ))}
       </dl>
-    </Tarjeta>
+    </section>
   )
 }

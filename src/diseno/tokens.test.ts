@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { contraste, MINIMO_GRAFICO, MINIMO_TEXTO } from './contraste.ts'
 import css from './tokens.css?raw'
 import {
-  ajustesTitulares,
   colorCamara,
   colores,
   coloresCamara,
@@ -72,7 +71,7 @@ describe('tokens.css coincide con tokens.ts', () => {
   it('tipografía en rem, espacios, radios, tamaños y movimiento', () => {
     expect(raiz.get('--miga-fuente-titulares')).toBe(fuentes.titulares)
     expect(raiz.get('--miga-fuente-texto')).toBe(fuentes.texto)
-    expect(raiz.get('--miga-ajustes-titulares')).toBe(ajustesTitulares)
+    expect(raiz.get('--miga-ajustes-titulares')).toBeUndefined()
     for (const [n, e] of Object.entries(tipografia)) {
       expect(raiz.get(`--miga-texto-${kebab(n)}-tamano`), n).toBe(rem(e.tamano))
       expect(raiz.get(`--miga-texto-${kebab(n)}-interlineado`), n).toBe(rem(e.interlineado))
@@ -126,9 +125,10 @@ describe.each(temas)('contraste WCAG AA en modo %s', (tema) => {
 })
 
 describe('escalas', () => {
-  it('ningún texto baja de 12 px y el cuerpo es de 16 px', () => {
+  it('ningún texto baja de 13 px, el cuerpo es de 16 px y lo pequeño no va en peso fino', () => {
     for (const e of Object.values(tipografia)) {
-      expect(e.tamano).toBeGreaterThanOrEqual(12)
+      expect(e.tamano).toBeGreaterThanOrEqual(13)
+      if (e.tamano < 16) expect(e.peso).toBeGreaterThanOrEqual(450)
     }
     expect(tipografia.cuerpo.tamano).toBe(16)
   })

@@ -1,10 +1,19 @@
-# Sistema de diseño de Miga · dirección «Hogaza»
+# Sistema de diseño de Miga · dirección «Miga y corteza»
 
-Aprobado por el propietario en la Fase 1 (19 de diciembre de 2026). Es la referencia para programar las pantallas a partir de la Fase 2.
+Evolución de «Hogaza» (Fase 1, 19 de diciembre de 2026), aprobada por el propietario el 21 de diciembre de 2026 antes de la Fase 5. Se eligió entre tres propuestas (A «Obrador», B «Papel de horno» y C «Miga y corteza») en el lienzo privado «Miga · comparación de tipografías», página «Rediseño de «Hoy»».
+
+## Dirección
+
+«Hogaza» funcionaba, pero tanto radio grande, tanta pastilla y tanta tarjeta flotante la hacían parecer una plantilla. «Miga y corteza» conserva la paleta de pan y la calidez, y cambia la forma:
+
+- **Bandas, no tarjetas.** Lo que resume (el día en «Hoy», el gráfico del historial y del progreso, los totales de un plato) ocupa todo el ancho sobre `superficie2` (harina) y termina en un **filo de corteza** de 3 px en `primario`. Es el gesto propio de la app.
+- **Listas sobre el fondo.** Las comidas, los días del historial y los alimentos de la corrección son filas del propio fondo separadas por líneas de 1 px, sin cajas.
+- **Esquinas pequeñas.** Como mucho 8 px; nada de pastillas. Solo es redondo lo que lo es de verdad (el anillo, el disparador de la cámara).
+- **Una sola letra con carácter:** Bricolage Grotesque, gruesa en titulares y cifras, abierta y algo más pesada en lo pequeño para que se lea bien.
 
 ## Principios
 
-- **Casera y cálida.** Colores de corteza y miga, titulares con alma (Fraunces) y una lectura de números muy clara (Inter).
+- **Casera y cálida.** Colores de corteza y miga, titulares con carácter y números muy claros, todo en Bricolage Grotesque.
 - **Lo importante, grande.** En «Hoy» mandan las kcal restantes y el botón «Añadir comida». Las cifras usan cifras tabulares para que no bailen.
 - **De la foto a la comida guardada en 3 toques:** «Añadir comida» (abre la cámara), disparar (el análisis empieza solo) y «Guardar». Corregir es opcional.
 - **Honestidad.** El resultado siempre muestra «Valores aproximados» y el nivel de confianza.
@@ -32,12 +41,12 @@ Modo claro por defecto. El oscuro se activa según el sistema y se puede forzar 
 | Token | Claro | Oscuro | Uso |
 |---|---|---|---|
 | `fondo` | `#FBF6EE` | `#1A130E` | Fondo de pantalla |
-| `superficie` | `#FFFFFF` | `#251B14` | Tarjetas, listas, barra inferior |
-| `superficie2` | `#F3E8D8` | `#33271E` | Pistas de barras, chips, avisos |
+| `superficie` | `#FFFFFF` | `#251B14` | Campos de formulario y las tarjetas que quedan (Perfil) |
+| `superficie2` | `#F3E8D8` | `#33271E` | Bandas a todo lo ancho, botón secundario, chips, avisos |
 | `borde` | `#E6D8C4` | `#3D3026` | Bordes de 1 px |
 | `texto` | `#2B1D14` | `#F6EDE2` | Texto principal (15,1:1 y 15,9:1) |
-| `texto2` | `#6B5443` | `#C9B4A0` | Texto secundario (6,6:1 y 9,2:1) |
-| `primario` | `#A8401B` | `#F2905F` | Botón principal, enlaces, anillo (5,7:1 y 7,8:1) |
+| `texto2` | `#5E4838` | `#C9B4A0` | Texto secundario (7,9:1 y 9,2:1) |
+| `primario` | `#8C3414` | `#E8834F` | Botón principal, enlaces, anillo, filo de las bandas (7,5:1 y 6,8:1) |
 | `sobrePrimario` | `#FFFFFF` | `#1A130E` | Texto sobre el primario |
 | `primarioSuave` | `#F7E4D9` | `#3F2519` | Fondo de opción seleccionada |
 | `miel` | `#E9B44C` | `#E9B44C` | Detalles decorativos, nunca texto |
@@ -48,11 +57,13 @@ Modo claro por defecto. El oscuro se activa según el sistema y se puede forzar 
 
 **Cámara** (`coloresCamara`, variables `--miga-camara-*`, iguales en claro y en oscuro): `superficie` `#2A1F17` (visor y botones), `borde` `#4A3A2E`, `texto` `#F6EDE2`, `texto2` `#C9B4A0` y `disparador` `#F2905F` (centro del botón de disparar).
 
+El primario se oscureció en este rediseño (antes `#A8401B` y `#F2905F`): los botones pesan más y el texto blanco sobre el principal pasa de 6,2:1 a 8:1. `texto2` también se oscureció un poco para que fechas y unidades se lean mejor.
+
 **Macros** (gráficos, al menos 3:1 sobre fondo y superficie):
 
 | Macro | Claro | Oscuro |
 |---|---|---|
-| Proteínas | `#A8401B` | `#F2905F` |
+| Proteínas | `#8C3414` | `#E8834F` |
 | Carbohidratos | `#B37800` | `#E9B44C` |
 | Grasas | `#6E7F33` | `#A9BC63` |
 | Fibra | `#3F7A6A` | `#6FC2A8` |
@@ -60,29 +71,30 @@ Modo claro por defecto. El oscuro se activa según el sistema y se puede forzar 
 
 ## Tipografía
 
-- **Titulares:** Fraunces, peso 650, eje `SOFT` al 100 (`font-variation-settings: var(--miga-ajustes-titulares)`).
-- **Texto y números:** Inter. Los valores nutricionales llevan `font-variant-numeric: tabular-nums`.
-- Las dos son libres (licencia OFL). **En la Fase 2 se empaquetan con la app** (`@fontsource-variable/fraunces` y `@fontsource-variable/inter`) para no depender de internet. Los nombres de familia de los tokens ya cuentan con ello.
+- **Bricolage Grotesque** para todo, empaquetada con la app (`@fontsource-variable/bricolage-grotesque`, archivo `opsz.css`: ejes de peso y de tamaño óptico). Es libre (licencia OFL). Con `font-optical-sizing: auto`, a tamaños pequeños la letra se abre y gana contraste.
+- **Titulares** en 700–750 con tracking −0,015 em; **cifras** en 750–800 con `font-variant-numeric: tabular-nums`.
+- **Legibilidad de lo pequeño:** nada baja de 13 px y todo lo que mide menos de 16 px va como mínimo en peso 450 (fechas, horas y unidades en 500). El test de tokens lo comprueba.
+- Se quitó el eje `SOFT` de Fraunces (`--miga-ajustes-titulares` ya no existe).
 
 | Estilo | Tamaño / interlineado | Peso | Uso |
 |---|---|---|---|
-| `titulo1` | 30 / 36 | 650 | Título de pantalla |
-| `titulo2` | 24 / 30 | 650 | Nombre del plato en el resultado |
-| `titulo3` | 19 / 24 | 650 | Secciones («Comidas de hoy») |
-| `cifraGrande` | 40 / 44 | 700 | Kcal restantes, total del plato |
-| `cifra` | 26 / 32 | 700 | Totales en la corrección |
+| `titulo1` | 34 / 40 | 750 | Título de pantalla |
+| `titulo2` | 24 / 30 | 700 | Nombre del plato en el resultado |
+| `titulo3` | 20 / 26 | 700 | Secciones («Comidas de hoy») |
+| `cifraGrande` | 44 / 48 | 800 | Kcal restantes, total del plato |
+| `cifra` | 26 / 32 | 750 | Totales en la corrección |
 | `boton` | 17 / 24 | 700 | Botones |
-| `cuerpo` | 16 / 24 | 400 | Párrafos |
-| `cuerpoCompacto` | 15 / 20 | 400 | Filas de listas |
-| `pequeno` | 13 / 18 | 400 | Fechas, unidades, ayudas |
-| `mini` | 12 / 16 | 500 | Etiquetas de la barra inferior (mínimo de la app) |
+| `cuerpo` | 16 / 24 | 400 | Párrafos, nombre del plato en las filas |
+| `cuerpoCompacto` | 15 / 22 | 450 | Textos de apoyo |
+| `pequeno` | 14 / 20 | 500 | Fechas, horas, unidades, ayudas |
+| `mini` | 13 / 18 | 500 | Etiquetas de las casillas de macros y del gráfico (mínimo de la app) |
 
 Los tamaños están en px de referencia y en CSS van en `rem`.
 
 ## Espacios, radios y tamaños
 
 - **Espacios** (múltiplos de 4): 4, 8, 12, 16, 20, 24, 28, 32, 40, 48, 64 → `--miga-espacio-1` a `--miga-espacio-16`. Margen lateral de pantalla: 20.
-- **Radios:** `xs` 8 · `s` 14 (casillas de macros) · `campo` 16 · `m` 18 (filas) · `boton` 20 · `l` 24 (tarjetas) · `pastilla`.
+- **Radios** (pequeños a propósito): `xs` 2 (barras, chips) · `s` 4 (casillas de macros, miniaturas) · `campo` 6 · `m` 6 (selector) · `boton` 8 · `l` 8 (tarjetas) · `circulo` (solo el disparador de la cámara). Antes había `pastilla`; ya no se usa.
 - **Tamaños:** zona táctil mínima 48 · botón principal 56 de alto · iconos 24.
 - **Movimiento:** 150 y 250 ms con `cubic-bezier(0.2, 0, 0, 1)`. Con «reducir movimiento» pasan a 0.
 
@@ -90,37 +102,47 @@ Los tamaños están en px de referencia y en CSS van en `rem`.
 
 Trazo de 1,75 px, extremos y uniones redondeados, sin relleno, en `currentColor`, sobre una cuadrícula de 24. Los trazados están en `src/diseno/iconos.ts`. En la Fase 2 se pintan con un componente `<Icono nombre="camara" />` que crea un `<path>` por trazado.
 
-Iconos disponibles: `hoy`, `historial`, `favoritos`, `perfil`, `camara`, `escribir`, `galeria`, `flash`, `analisis`, `comida`, `repetir`, `quitar`, `perder`, `mantener`, `ganar`, `volver`, `avanzar`, `desplegar`, `cerrar`, `hecho` e `info`.
+Iconos disponibles: `hoy`, `historial`, `progreso`, `favoritos`, `perfil`, `menu`, `camara`, `escribir`, `galeria`, `flash`, `analisis`, `comida`, `repetir`, `quitar`, `perder`, `mantener`, `ganar`, `volver`, `avanzar`, `desplegar`, `cerrar`, `hecho` e `info`.
 
 Un botón que solo tiene icono lleva siempre `aria-label`.
 
 ## Logo e icono de la app
 
-- **Logotipo:** «miga» en minúsculas, en Fraunces 650 con `SOFT` 100 y tracking de −1 px, seguido del símbolo de la miga (`marca/miga.svg`) en color primario.
+- **Logotipo:** «miga» en minúsculas, en Bricolage Grotesque gruesa con tracking de −1 px, junto al símbolo de la miga (`marca/miga.svg`) en color primario. El propietario aportará un logo propio más adelante; el icono de la app no se ha tocado en este rediseño.
 - **Icono de la app:** una rebanada de pan color harina con migas, sobre fondo terracota (`marca/icono-app.svg`). En Android es un icono adaptativo vectorial escalado al 82 % para quedar dentro de la zona segura, con versión monocroma para los iconos temáticos de Android 13+.
 - **Pendiente:** el PNG de 512 px para la ficha de Play Store (Fase 5) y la pantalla de arranque (splash), que sigue siendo la de Capacitor.
 
-## Patrones de interfaz (del prototipo)
+## Patrones de interfaz
 
-- **Botón principal:** 56 de alto, radio 20, fondo `primario`, texto `sobrePrimario`. Uno por pantalla.
-- **Botón secundario:** mismo tamaño, fondo `superficie` y borde.
-- **Tarjeta:** `superficie`, borde de 1 px, radio 24, relleno de 16–20.
-- **Fila de comida:** icono en un cuadrado `superficie2`, momento y hora en `pequeno`, plato en `cuerpoCompacto` 600 y las kcal a la derecha con cifras tabulares.
-- **Anillo del día:** 128 px con trazo de 12; muestra el porcentaje del objetivo y, al lado, las kcal restantes.
-- **Barra de macro:** 8 de alto, pista `superficie2`, nombre y «valor / objetivo g».
+- **Banda** (`.banda`): bloque a todo lo ancho (anula el margen lateral de 20) sobre `superficie2`, con relleno de 20 y un filo inferior de 3 px en `primario`. En «Hoy» sube hasta arriba de la pantalla (también bajo la barra de estado) y contiene la cabecera y el resumen. También en el gráfico del historial y del progreso, en los totales del resultado y, fija arriba, en los totales de la corrección.
+- **Resumen del día:** anillo de 112 px con trazo de 14 y extremos rectos (pista `borde`, progreso `primario`), el porcentaje dentro y, al lado, las kcal restantes en `cifraGrande`. Debajo, una **casilla por macro** (proteínas, hidratos, grasas y fibra) sobre `fondo`, radio 4, con un filo de 4 px arriba que se llena con el color del macro según la meta (entero si no hay meta). Pasan a dos filas si no caben.
+- **Botón principal:** 56 de alto, radio 8, fondo `primario`, texto `sobrePrimario`. Uno por pantalla. Al pulsarlo baja 1 px y se oscurece.
+- **Botón secundario:** mismo tamaño y radio, fondo `superficie2`, sin borde. En «Hoy», «Escribir» es un secundario con icono y texto al lado de «Añadir comida».
+- **Botón de icono:** 48 × 48, radio 8. La variante `tarjeta` (el botón del menú) va sobre `superficie2`, o sobre `fondo` dentro de una banda.
+- **Fila de comida:** sobre el fondo, sin caja, con una línea `borde` debajo. Miniatura o icono en un cuadrado de 44 con radio 4, momento y hora en `pequeno`, plato en `cuerpo` 600 y las kcal a la derecha con cifras tabulares. La recién guardada se tiñe de `primarioSuave` de lado a lado.
+- **Tarjeta:** solo para agrupar formularios (Perfil): `superficie`, borde de 1 px, radio 8.
+- **Barra de macro** (Progreso): 6 de alto, radio 2, pista `superficie2`, nombre y «valor / objetivo g».
 - **Aviso «Valores aproximados»:** bloque `superficie2` con el icono `info` en primario. Va siempre en el resultado del análisis.
-- **Confianza:** chip con un punto `exito`, `aviso` o `error` y el texto «Confianza alta», «media» o «baja».
-- **Selector (objetivo, modo Foto/Escribir):** opción seleccionada con fondo `primarioSuave` y borde `primario` de 2 px.
-- **Paso a paso (−/+):** botones redondos de 44–52 px. Las cantidades cambian de 10 en 10 g (5 g en aceites).
-- **Barra inferior:** Hoy, Historial, Favoritos y Perfil. La activa va en negrita, con una pastilla `superficie2` detrás del icono.
-- **Aviso emergente:** fondo `texto`, texto `fondo` y la acción «Deshacer» en `miel` (en claro) o `primario` (en oscuro).
+- **Confianza:** chip de radio 2 con un punto cuadrado `exito`, `aviso` o `error` y el texto «Confianza alta», «media» o «baja».
+- **Selector (objetivo, modo Foto/Escribir):** opción seleccionada con fondo `primarioSuave` y borde `primario` de 2 px, radio 6.
+- **Paso a paso (−/+):** botones de 44–52 px con radio 8. Las cantidades cambian de 10 en 10 g (5 g en aceites).
+- **Aviso emergente:** fondo `texto`, texto `fondo`, radio 6 y la acción «Deshacer» en `miel` (en claro) o `primario` (en oscuro).
 - **Gráfico de kcal por día** (Fase 4): barras `primario` de 9 rem de alto, con la línea del objetivo discontinua en `texto2` y su cifra encima. Los días sin comidas son una raya de 3 px en `borde` y los que aún no han llegado no se dibujan. El eje llega a 1,25 veces el objetivo o al día más alto, redondeado a centenas. En la semana, cada barra es un botón que abre el resumen de ese día y debajo van la inicial y el número del día; en el mes las barras no se tocan (son demasiado estrechas) y solo se rotulan el 1, el 8, el 15, el 22 y el 29. Hoy va en negrita.
+
+## Navegación: menú lateral
+
+Ya no hay barra inferior. Las secciones (Hoy, Historial, Progreso, Favoritos y Perfil) están en un **menú lateral** que se abre con el botón de menú (icono `menu`, arriba a la derecha de Hoy, Historial, Favoritos y Progreso). Al Perfil se llega solo desde aquí (y desde «Añade tus datos» en «Hoy» si faltan datos).
+
+- Se despliega **desde la derecha y por encima** de la pantalla: no la desplaza ni la mueve. Ancho `min(20rem, 86vw)`, fondo `fondo`, filo izquierdo de 3 px en `primario`, cabecera `superficie2` con «Miga» y el botón de cerrar. Detrás, un velo oscuro al 55 %.
+- Cada sección es una fila de 56 de alto con icono y nombre; la actual va con fondo `primarioSuave`, texto `primario` y `aria-current="page"`. Perfil va separado por una línea.
+- Es un `<dialog>` modal (`src/ui/MenuLateral.tsx`): el foco queda atrapado dentro y el resto de la pantalla inerte; empieza en la sección actual y vuelve al botón al cerrar. Se cierra con Escape, tocando el velo, con el botón de cerrar o con el «atrás» de Android (`src/ui/atras.ts`: lo que esté abierto encima atiende el «atrás» antes de que la app cambie de pantalla). El botón de abrir lleva `aria-label`, `aria-haspopup="dialog"` y `aria-expanded`.
+- Entra deslizándose en 250 ms; con «reducir movimiento», sin animación.
 
 ## Pantallas y flujo
 
 1. **Bienvenida:** qué hace la app, «Empezar», «Ya usaba Miga: recuperar mi copia» (solo si la copia está configurada; si la copia trae perfil, va directo a «Hoy») y el aviso de valores aproximados.
 2. **Perfil y objetivos:** perder, mantener o ganar peso (ajusta la sugerencia de kcal), calorías y proteína diarias. Fuera de la primera vez, también cuántos análisis con IA quedan hoy y la tarjeta «Copia en la nube»: «Activar con Google» o, ya conectada, la cuenta, la última copia, «Hacer copia ahora», «Desconectar» y «Borrar la copia de la nube» (en `error`, con confirmación en la propia tarjeta).
-3. **Hoy:** anillo de kcal, macros, comidas del día, «Añadir comida» (cámara) y un acceso a «Escribir».
+3. **Hoy:** saludo, fecha y botón del menú; la banda con el anillo de kcal y las casillas de macros; las comidas del día sobre el fondo; «Añadir comida» (cámara) y «Escribir».
 4. **Cámara:** siempre oscura, guía de encuadre, cambio a «Escribir», galería y repetir favorito. Al disparar empieza el análisis.
 5. **Analizando:** estado automático, sin toques.
 6. **Describir con texto:** campo de texto, recientes y favoritos. Un favorito no gasta análisis.
@@ -131,11 +153,11 @@ Un botón que solo tiene icono lleva siempre `aria-label`.
 11. **Día:** el mismo resumen que «Hoy» (anillo y macros) para cualquier día, con ← → para cambiar de día. Se abre con «Ver el resumen del día».
 12. **Detalle de una comida:** se abre al tocarla en «Hoy», el historial o un día. Cambiar el momento, «Corregir» (la misma corrección manual), estrella de favorita, «Repetir hoy» y borrar con «Deshacer».
 13. **Favoritos:** tus favoritos y sugerencias (las más repetidas y luego las más recientes). Un toque la añade a hoy sin gastar análisis; la estrella la guarda o la quita. Los favoritos también salen en «Describir con texto».
-14. **Progreso** (Fase 4): se abre desde el historial. «Semana» o «Mes» con ← →, el gráfico de kcal, tres cifras (media diaria de kcal, proteína media y días en el objetivo) y las barras de macros de media al día. Las medias cuentan los días ya terminados con comidas; si aún no hay ninguno, el de hoy.
+14. **Progreso** (Fase 4): se abre desde el menú lateral o desde el historial. «Semana» o «Mes» con ← →, el gráfico de kcal, tres cifras (media diaria de kcal, proteína media y días en el objetivo) y las barras de macros de media al día. Las medias cuentan los días ya terminados con comidas; si aún no hay ninguno, el de hoy.
 
-Las pantallas principales (Hoy, Historial y Favoritos) llevan la barra inferior; el aviso emergente se coloca siempre justo encima del pie y de la barra.
+Las secciones principales llevan el botón del menú lateral arriba a la derecha; el aviso emergente se coloca siempre justo encima del pie.
 
-El prototipo navegable (lienzo «Miga · Identidad visual», privado del propietario) tiene estas pantallas en claro y en oscuro.
+El prototipo de la Fase 1 está en el lienzo «Miga · Identidad visual» y la propuesta elegida de este rediseño en «Miga · comparación de tipografías» (ambos privados del propietario).
 
 ## Textos y números
 

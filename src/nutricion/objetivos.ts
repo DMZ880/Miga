@@ -1,16 +1,8 @@
-// Perfil y objetivos: perder, mantener o ganar peso, kcal y proteína diarias.
+// Perfil y objetivos: perder, mantener o ganar peso, kcal y macros diarios.
+// Base científica, fuentes y decisiones: docs/calculos.md (sección «Decisiones adoptadas»).
 
 export const OBJETIVOS = ['perder', 'mantener', 'ganar'] as const
 export type Objetivo = (typeof OBJETIVOS)[number]
-
-/** Sugerencia de kcal cuando no se conocen el peso, la altura ni la actividad. */
-export const KCAL_BASE = { perder: 1800, mantener: 2100, ganar: 2400 } as const satisfies Record<
-  Objetivo,
-  number
->
-
-/** Proteína por defecto si no se conoce el peso. */
-export const PROTEINA_BASE = 140
 
 export interface Limite {
   min: number
@@ -19,43 +11,68 @@ export interface Limite {
   paso: number
 }
 
+/** Límites del ajuste manual. La sugerencia tiene además su propio suelo por sexo. */
 export const LIMITE_KCAL: Limite = { min: 1200, max: 4500, paso: 50 }
 export const LIMITE_PROTEINA: Limite = { min: 40, max: 300, paso: 5 }
 
 export const SEXOS = ['mujer', 'hombre'] as const
 export type Sexo = (typeof SEXOS)[number]
 
+/**
+ * Suelo de la sugerencia (AHA/ACC/TOS 2013): por debajo no se sugiere nada y se recomienda
+ * consultar a un profesional, en vez de recortar al mínimo.
+ */
+export const KCAL_MINIMA = { mujer: 1200, hombre: 1500 } as const satisfies Record<Sexo, number>
+export const KCAL_MAXIMA = 4500
+
 export const ACTIVIDADES = ['sedentaria', 'ligera', 'moderada', 'alta', 'muyAlta'] as const
 export type Actividad = (typeof ACTIVIDADES)[number]
 
-/** Multiplicador del metabolismo basal según la actividad física diaria. */
+/**
+ * Nivel de actividad física (PAL) de FAO/OMS/UNU 2004: bandas sedentaria o ligera (1,40–1,69),
+ * activa (1,70–1,99) y vigorosa (2,00–2,40). Se toma el extremo bajo de cada tramo porque
+ * Mifflin estima el gasto en reposo, algo por encima del basal con el que se definió el PAL.
+ */
 export const FACTOR_ACTIVIDAD = {
-  sedentaria: 1.2,
-  ligera: 1.375,
-  moderada: 1.55,
-  alta: 1.725,
-  muyAlta: 1.9,
+  sedentaria: 1.4,
+  ligera: 1.55,
+  moderada: 1.7,
+  alta: 1.85,
+  muyAlta: 2,
 } as const satisfies Record<Actividad, number>
 
-/** Ajuste del gasto diario según el objetivo (déficit o superávit moderados). */
-export const AJUSTE_OBJETIVO = { perder: 0.85, mantener: 1, ganar: 1.1 } as const satisfies Record<
-  Objetivo,
-  number
->
+/** Déficit para perder: un 15 % del gasto, nunca más de 500 kcal al día. */
+export const DEFICIT = { proporcion: 0.15, maximo: 500 } as const
+/** Superávit para ganar (Helms 2023), solo si se entrena fuerza. */
+export const SUPERAVIT = 0.05
 
-/** Gramos de proteína por kilo de peso según el objetivo (entre 1,6 y 2). */
-export const PROTEINA_POR_KILO = { perder: 2, mantener: 1.6, ganar: 1.8 } as const satisfies Record<
-  Objetivo,
-  number
->
+/** Gramos de proteína por kilo y día (EFSA, ISSN, Kokura 2024). */
+export const PROTEINA_POR_KILO = {
+  perder: 1.4,
+  mantener: 1,
+  mantenerConFuerza: 1.6,
+  ganar: 1.6,
+} as const
 
-/** Datos opcionales para afinar la sugerencia de kcal. Se quedan en el móvil. */
+/** Desde este IMC la proteína se calcula con el peso ajustado. */
+export const IMC_OBESIDAD = 30
+export const IMC_BAJO_PESO = 18.5
+export const EDAD_MINIMA = 18
+export const EDAD_AVISO = 65
+
+/** Situaciones en las que no se calcula ningún objetivo: lo debe pautar un profesional. */
+export const SITUACIONES = ['embarazo', 'tca', 'renal'] as const
+export type Situacion = (typeof SITUACIONES)[number]
+
+/** Datos corporales para calcular el objetivo. Se quedan en el móvil. */
 export interface DatosCorporales {
   sexo: Sexo
   edad: number
   pesoKg: number
   alturaCm: number
   actividad: Actividad
+  /** Entrena fuerza al menos dos días por semana. */
+  fuerza: boolean
 }
 
 export const RANGO_DATOS = {
@@ -64,11 +81,17 @@ export const RANGO_DATOS = {
   alturaCm: { min: 120, max: 230 },
 } as const
 
+export const LONGITUD_APODO = 20
+
 export interface Perfil {
   objetivo: Objetivo
-  kcalObjetivo: number
-  proteinaObjetivo: number
+  /** Cómo saluda la app. */
+  apodo?: string
   datos?: DatosCorporales
+  situaciones?: readonly Situacion[]
+  /** Metas diarias. Solo existen cuando se ha podido calcular una sugerencia. */
+  kcalObjetivo?: number
+  proteinaObjetivo?: number
 }
 
 /** Limita un valor al rango y lo redondea al múltiplo del paso más cercano. */
@@ -87,29 +110,112 @@ export function datosValidos(datos: DatosCorporales | undefined): datos is Datos
   })
 }
 
-/** Metabolismo basal (kcal/día) con la ecuación de Mifflin-St Jeor. */
+export function imc({ pesoKg, alturaCm }: Pick<DatosCorporales, 'pesoKg' | 'alturaCm'>): number {
+  const metros = alturaCm / 100
+  return pesoKg / (metros * metros)
+}
+
+/**
+ * Peso con el que se calcula la proteína. Con obesidad se usa el peso ajustado: el de
+ * referencia (IMC 25) más un 33 % del exceso (ESPEN/UEG 2022).
+ */
+export function pesoParaProteina(datos: Pick<DatosCorporales, 'pesoKg' | 'alturaCm'>): number {
+  if (imc(datos) < IMC_OBESIDAD) return datos.pesoKg
+  const metros = datos.alturaCm / 100
+  const referencia = 25 * metros * metros
+  return referencia + 0.33 * (datos.pesoKg - referencia)
+}
+
+/** Gasto en reposo (kcal/día) con la ecuación de Mifflin-St Jeor. */
 export function metabolismoBasal({ sexo, edad, pesoKg, alturaCm }: DatosCorporales): number {
   return 10 * pesoKg + 6.25 * alturaCm - 5 * edad + (sexo === 'hombre' ? 5 : -161)
 }
 
-/** Kcal diarias sugeridas: con datos corporales, el gasto estimado ajustado al objetivo. */
-export function sugerirKcal(objetivo: Objetivo, datos?: DatosCorporales): number {
-  if (!datosValidos(datos)) return KCAL_BASE[objetivo]
-  const gasto = metabolismoBasal(datos) * FACTOR_ACTIVIDAD[datos.actividad]
-  return ajustarAlLimite(gasto * AJUSTE_OBJETIVO[objetivo], LIMITE_KCAL)
+export function gastoDiario(datos: DatosCorporales): number {
+  return metabolismoBasal(datos) * FACTOR_ACTIVIDAD[datos.actividad]
 }
 
-/** Proteína diaria sugerida en gramos. */
-export function sugerirProteina(objetivo: Objetivo, datos?: DatosCorporales): number {
-  if (!datosValidos(datos)) return PROTEINA_BASE
-  return ajustarAlLimite(datos.pesoKg * PROTEINA_POR_KILO[objetivo], LIMITE_PROTEINA)
+/** Por qué no se sugiere ningún objetivo. */
+export type MotivoSinObjetivo = 'faltanDatos' | 'situacion' | 'menor' | 'bajoPeso' | 'fueraDeRango'
+
+/** Avisos que acompañan a una sugerencia. */
+export type AvisoObjetivo = 'mayor' | 'pesoAjustado' | 'ganarSinFuerza'
+
+export type Sugerencia =
+  | { tipo: 'calculada'; kcal: number; proteina: number; avisos: readonly AvisoObjetivo[] }
+  | { tipo: 'ninguna'; motivo: MotivoSinObjetivo }
+
+/** Kcal y proteína diarias sugeridas, o el motivo por el que no se sugiere nada. */
+export function sugerir(
+  objetivo: Objetivo,
+  datos: DatosCorporales | undefined,
+  situaciones: readonly Situacion[] = [],
+): Sugerencia {
+  if (!datosValidos(datos)) return { tipo: 'ninguna', motivo: 'faltanDatos' }
+  if (situaciones.length > 0) return { tipo: 'ninguna', motivo: 'situacion' }
+  if (datos.edad < EDAD_MINIMA) return { tipo: 'ninguna', motivo: 'menor' }
+  if (imc(datos) < IMC_BAJO_PESO) return { tipo: 'ninguna', motivo: 'bajoPeso' }
+
+  const avisos: AvisoObjetivo[] = []
+  const gasto = gastoDiario(datos)
+  let kcal = gasto
+  if (objetivo === 'perder') kcal = gasto - Math.min(gasto * DEFICIT.proporcion, DEFICIT.maximo)
+  if (objetivo === 'ganar') {
+    if (datos.fuerza) kcal = gasto * (1 + SUPERAVIT)
+    else avisos.push('ganarSinFuerza')
+  }
+  if (kcal < KCAL_MINIMA[datos.sexo] || kcal > KCAL_MAXIMA) {
+    return { tipo: 'ninguna', motivo: 'fueraDeRango' }
+  }
+
+  const coeficiente =
+    objetivo === 'mantener'
+      ? datos.fuerza
+        ? PROTEINA_POR_KILO.mantenerConFuerza
+        : PROTEINA_POR_KILO.mantener
+      : PROTEINA_POR_KILO[objetivo]
+  if (imc(datos) >= IMC_OBESIDAD) avisos.push('pesoAjustado')
+  if (datos.edad >= EDAD_AVISO) avisos.push('mayor')
+
+  return {
+    tipo: 'calculada',
+    kcal: ajustarAlLimite(kcal, { ...LIMITE_KCAL, min: KCAL_MINIMA[datos.sexo] }),
+    proteina: ajustarAlLimite(coeficiente * pesoParaProteina(datos), LIMITE_PROTEINA),
+    avisos,
+  }
 }
 
 export function perfilInicial(): Perfil {
+  return { objetivo: 'mantener' }
+}
+
+/**
+ * Pone al día un perfil guardado o recuperado de la copia: los de versiones anteriores no
+ * tienen `fuerza`, lo que no tenga la forma esperada se descarta, y un perfil sin datos
+ * suficientes (o con alguna situación especial) se queda sin objetivo.
+ */
+export function normalizarPerfil(perfil: Perfil): Perfil {
+  const { kcalObjetivo, proteinaObjetivo, objetivo } = perfil
+  const apodo = typeof perfil.apodo === 'string' ? perfil.apodo.trim().slice(0, LONGITUD_APODO) : ''
+  const datos =
+    typeof perfil.datos === 'object' && datosValidos(perfil.datos)
+      ? { ...perfil.datos, fuerza: (perfil.datos as Partial<DatosCorporales>).fuerza === true }
+      : undefined
+  const situaciones = Array.isArray(perfil.situaciones)
+    ? SITUACIONES.filter((s) => perfil.situaciones?.includes(s))
+    : []
+  const base: Perfil = {
+    objetivo,
+    ...(apodo ? { apodo } : {}),
+    ...(datos ? { datos } : {}),
+    ...(situaciones.length > 0 ? { situaciones } : {}),
+  }
+  const sugerencia = sugerir(objetivo, datos, situaciones)
+  if (sugerencia.tipo === 'ninguna' || kcalObjetivo === undefined) return base
   return {
-    objetivo: 'mantener',
-    kcalObjetivo: KCAL_BASE.mantener,
-    proteinaObjetivo: PROTEINA_BASE,
+    ...base,
+    kcalObjetivo,
+    proteinaObjetivo: proteinaObjetivo ?? sugerencia.proteina,
   }
 }
 
@@ -119,19 +225,30 @@ export interface ObjetivosMacros {
   grasas: number
 }
 
-/** Parte de las kcal que se reserva a las grasas para sus barras en «Hoy». */
+export interface Metas extends ObjetivosMacros {
+  kcal: number
+  fibra: number
+}
+
+/** Parte de las kcal que se reserva a las grasas (EFSA: 20–35 %). */
 export const PROPORCION_GRASAS = 0.3
+/** Fibra diaria de referencia (EFSA). */
+export const FIBRA_DIARIA = 25
 
 /**
- * Gramos objetivo de cada macro: la proteína la elige la persona, las grasas son el 30 %
- * de las kcal y los carbohidratos, lo que queda.
+ * Metas del día, o `undefined` si el perfil no tiene objetivo. La proteína la fija el perfil,
+ * las grasas son el 30 % de las kcal y los carbohidratos, lo que queda.
  */
-export function objetivosMacros({ kcalObjetivo, proteinaObjetivo }: Perfil): ObjetivosMacros {
-  const grasas = Math.round((kcalObjetivo * PROPORCION_GRASAS) / 9)
-  const restantes = kcalObjetivo - proteinaObjetivo * 4 - grasas * 9
+export function metasDe(perfil: Perfil): Metas | undefined {
+  const { kcalObjetivo: kcal, proteinaObjetivo: proteinas } = perfil
+  if (kcal === undefined || proteinas === undefined) return undefined
+  const grasas = Math.round((kcal * PROPORCION_GRASAS) / 9)
+  const restantes = kcal - proteinas * 4 - grasas * 9
   return {
-    proteinas: proteinaObjetivo,
+    kcal,
+    proteinas,
     carbohidratos: Math.max(0, Math.round(restantes / 4)),
     grasas,
+    fibra: FIBRA_DIARIA,
   }
 }

@@ -86,8 +86,8 @@ function esPerfil(v: unknown): v is Perfil {
   return (
     esObjeto(v) &&
     (OBJETIVOS as readonly unknown[]).includes(v.objetivo) &&
-    esNumero(v.kcalObjetivo) &&
-    esNumero(v.proteinaObjetivo)
+    (v.kcalObjetivo === undefined || esNumero(v.kcalObjetivo)) &&
+    (v.proteinaObjetivo === undefined || esNumero(v.proteinaObjetivo))
   )
 }
 

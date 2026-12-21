@@ -3,7 +3,14 @@
 import type { Confianza, Nutrientes } from '../../worker/src/analisis/contrato.ts'
 import type { CodigoErrorCliente } from '../analisis/cliente.ts'
 import type { Momento } from '../nutricion/momentos.ts'
-import type { Actividad, Objetivo, Sexo } from '../nutricion/objetivos.ts'
+import type {
+  Actividad,
+  AvisoObjetivo,
+  MotivoSinObjetivo,
+  Objetivo,
+  Sexo,
+  Situacion,
+} from '../nutricion/objetivos.ts'
 import type { Periodo } from '../seguimiento/progreso.ts'
 
 export const es = {
@@ -30,6 +37,13 @@ export const es = {
     fibra: 'Fibra',
     azucares: 'Azúcares',
   } satisfies Record<keyof Nutrientes, string>,
+  /** Nombres cortos para las casillas estrechas del resumen de «Hoy». */
+  nutrientesCortos: {
+    proteinas: 'Proteínas',
+    carbohidratos: 'Hidratos',
+    grasas: 'Grasas',
+    fibra: 'Fibra',
+  },
   /** Iniciales para el resumen compacto de la corrección: «P 40 · C 80 · G 12 g». */
   iniciales: {
     proteinas: 'P',
@@ -62,9 +76,11 @@ export const es = {
     aviso: 'Los valores son aproximados y no sustituyen el consejo de un profesional sanitario.',
   },
   perfil: {
-    titulo: 'Tu objetivo',
-    subtituloPrimeraVez: 'Puedes cambiarlo cuando quieras desde Perfil.',
-    subtitulo: 'Ajusta tu objetivo y tus cantidades diarias.',
+    titulo: 'Tu perfil',
+    subtituloPrimeraVez: 'Todo es opcional y puedes cambiarlo cuando quieras desde Perfil.',
+    subtitulo: 'Tus datos, tu objetivo y tus cantidades diarias.',
+    apodo: '¿Cómo quieres que te llamemos?',
+    apodoAyuda: 'Opcional. Lo usamos para saludarte.',
     pregunta: '¿Qué quieres conseguir?',
     objetivos: {
       perder: 'Perder peso',
@@ -76,35 +92,77 @@ export const es = {
       mantener: 'mantener tu peso',
       ganar: 'ganar peso',
     } satisfies Record<Objetivo, string>,
-    kcal: 'Calorías diarias',
-    proteina: 'Proteína diaria',
-    sugerencia: (para: string, kcal: string) => `Sugerencia para ${para}: ${kcal} kcal`,
-    sugerenciaCalculada: (para: string, kcal: string) =>
-      `Sugerencia para ${para} con tus datos: ${kcal} kcal`,
-    recomendacionProteina: 'Recomendado: entre 1,6 y 2 g por kilo de peso.',
-    restarKcal: 'Restar 50 kcal',
-    sumarKcal: 'Sumar 50 kcal',
-    restarProteina: 'Restar 5 gramos',
-    sumarProteina: 'Sumar 5 gramos',
-    calcular: 'Calcular con mi peso, altura y actividad',
-    ocultarCalculo: 'Ocultar el cálculo',
+    tusDatos: 'Tus datos',
     datos: {
       sexo: 'Sexo',
       sexos: { mujer: 'Mujer', hombre: 'Hombre' } satisfies Record<Sexo, string>,
       edad: 'Edad (años)',
       peso: 'Peso (kg)',
       altura: 'Altura (cm)',
-      actividad: 'Actividad física',
+      actividad: 'Actividad en un día normal',
       actividades: {
-        sedentaria: 'Poca o ninguna',
-        ligera: 'Ligera: 1 a 3 días por semana',
-        moderada: 'Moderada: 3 a 5 días por semana',
-        alta: 'Alta: 6 o 7 días por semana',
-        muyAlta: 'Muy alta: trabajo físico o dos sesiones al día',
+        sedentaria: 'Sedentaria',
+        ligera: 'Ligera',
+        moderada: 'Moderada',
+        alta: 'Alta',
+        muyAlta: 'Muy alta',
       } satisfies Record<Actividad, string>,
-      privacidad: 'Estos datos solo se guardan en tu móvil y sirven para afinar la sugerencia.',
-      incompletos: 'Rellena edad, peso y altura para calcular la sugerencia.',
+      descripciones: {
+        sedentaria: 'Pasas casi todo el día sentado, te desplazas en vehículo y caminas muy poco.',
+        ligera:
+          'Trabajas sobre todo sentado, pero sueles caminar, hacer recados a pie o moverte en casa.',
+        moderada:
+          'Caminas bastante a diario o combinas un trabajo de oficina con desplazamientos activos y ejercicio habitual.',
+        alta: 'Pasas gran parte del día en movimiento, cargas peso a menudo o entrenas intensamente de forma habitual.',
+        muyAlta: 'Haces trabajo físico duro durante horas o entrenas mucho casi a diario.',
+      } satisfies Record<Actividad, string>,
+      actividadAyuda: 'Piensa en una semana normal, fin de semana incluido.',
+      fuerza: 'Entreno fuerza al menos dos días por semana',
+      privacidad: 'Estos datos solo se guardan en tu móvil.',
     },
+    situaciones: {
+      titulo: '¿Te encuentras en alguna de estas situaciones?',
+      opciones: {
+        embarazo: 'Embarazo o lactancia',
+        tca: 'Trastorno de la conducta alimentaria, actual o pasado',
+        renal: 'Enfermedad renal',
+      } satisfies Record<Situacion, string>,
+      ayuda:
+        'Si marcas alguna, no calculamos objetivos: debe pautarlos un profesional sanitario. Puedes seguir registrando tus comidas.',
+    },
+    objetivoDiario: 'Tu objetivo diario',
+    kcal: 'Calorías diarias',
+    proteina: 'Proteína diaria',
+    sugerencia: (para: string, kcal: string) =>
+      `Sugerencia para ${para} con tus datos: ${kcal} kcal`,
+    sugerenciaProteina: (gramos: string) => `Sugerencia con tus datos: ${gramos} g`,
+    restarKcal: 'Restar 50 kcal',
+    sumarKcal: 'Sumar 50 kcal',
+    restarProteina: 'Restar 5 gramos',
+    sumarProteina: 'Sumar 5 gramos',
+    sinObjetivo: {
+      faltanDatos:
+        'Rellena tus datos para calcular tu objetivo. Mientras tanto, puedes registrar tus comidas sin metas.',
+      situacion:
+        'Sin objetivo diario: con esta situación debe pautarlo un profesional sanitario. Puedes seguir registrando tus comidas.',
+      menor:
+        'Por debajo de los 18 años no calculamos objetivos. Consulta con tu pediatra o con un dietista-nutricionista.',
+      bajoPeso:
+        'Tu IMC está por debajo de 18,5, así que no calculamos objetivos. Te recomendamos consultarlo con un profesional sanitario.',
+      fueraDeRango:
+        'Con tus datos, la cifra se sale de los márgenes prudentes. Consulta con un profesional para que te dé una pauta.',
+    } satisfies Record<MotivoSinObjetivo, string>,
+    avisos: {
+      mayor:
+        'A partir de los 65 años, antes de perder peso conviene consultarlo con un profesional: es fácil perder músculo.',
+      pesoAjustado:
+        'Con tu IMC calculamos la proteína con un peso ajustado, más realista que el peso total.',
+      ganarSinFuerza:
+        'Sin entrenar fuerza no sumamos calorías: lo que ganarías sería sobre todo grasa. Marca la casilla si entrenas.',
+    } satisfies Record<AvisoObjetivo, string>,
+    comoSeCalcula: '¿Cómo se calcula?',
+    explicacion:
+      'Estimamos la energía que gastas en reposo con la ecuación de Mifflin-St Jeor y la multiplicamos según cómo te mueves en el día (FAO/OMS). Para perder restamos un 15 %, sin pasar de 500 kcal; para ganar sumamos un 5 % si entrenas fuerza. La proteína va de 1 a 1,6 g por kilo según tu objetivo, y las grasas son el 30 % de las calorías (EFSA). Es una cifra orientativa, no una pauta médica.',
     analisis: 'Análisis con IA',
     analisisAyuda:
       'Cada foto o descripción analizada gasta uno. Repetir una comida o un favorito no gasta ninguno. El contador vuelve a empezar cada día.',
@@ -113,8 +171,12 @@ export const es = {
   },
   navegacion: {
     etiqueta: 'Principal',
+    menu: 'Menú',
+    abrir: 'Abrir el menú',
+    cerrar: 'Cerrar el menú',
     hoy: 'Hoy',
     historial: 'Historial',
+    progreso: 'Progreso',
     favoritos: 'Favoritos',
     perfil: 'Perfil',
   },
@@ -159,6 +221,7 @@ export const es = {
     barraVacia: (dia: string) => `${dia}: sin comidas`,
     resumenGrafico: (media: string, objetivo: string) =>
       `Media de ${media} kcal al día frente a un objetivo de ${objetivo} kcal`,
+    resumenGraficoSinObjetivo: (media: string) => `Media de ${media} kcal al día`,
     mediaKcal: 'Media diaria',
     mediaProteina: 'Proteína media',
     diasObjetivo: 'Días en el objetivo',
@@ -167,6 +230,7 @@ export const es = {
     deDias: (total: string) => `de ${total}`,
     ayuda:
       'Las medias cuentan los días ya terminados con comidas apuntadas. Un día está en el objetivo si queda a menos de un 5 % de tus kcal.',
+    ayudaSinObjetivo: 'Las medias cuentan los días ya terminados con comidas apuntadas.',
     macros: 'Macros de media al día',
     vacio: {
       semana: 'Esta semana no hay comidas guardadas.',
@@ -260,10 +324,18 @@ export const es = {
     restantes: 'kcal restantes',
     porEncima: 'kcal por encima',
     consumidas: (consumidas: string, objetivo: string) => `${consumidas} de ${objetivo} consumidas`,
+    consumidasHoy: 'consumidas hoy',
+    deMeta: (meta: string) => `de ${meta}`,
+    macroLector: (nombre: string, valor: string, meta: string | undefined) =>
+      meta === undefined ? `${nombre}: ${valor} g` : `${nombre}: ${valor} de ${meta} g`,
+    saludos: { manana: 'Buenos días', tarde: 'Buenas tardes', noche: 'Buenas noches' },
+    saludoConNombre: (saludo: string, apodo: string) => `${saludo}, ${apodo}`,
+    completarPerfil: 'Añade tus datos en el perfil para ver tu objetivo diario',
     comidas: 'Comidas de hoy',
     vacio: 'Aún no has añadido nada hoy. Haz una foto a tu plato para empezar.',
     anadir: 'Añadir comida',
-    escribir: 'Describir la comida con texto',
+    escribir: 'Escribir',
+    escribirEtiqueta: 'Escribir la comida con texto',
     guardadoEn: (momento: string) => `Guardado en ${momento}`,
     deshacer: 'Deshacer',
   },

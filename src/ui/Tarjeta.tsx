@@ -6,7 +6,7 @@ export interface PropsTarjeta extends HTMLAttributes<HTMLElement> {
   children: ReactNode
 }
 
-/** Superficie con borde de 1 px y radio 24. */
+/** Superficie con borde de 1 px y radio 8. Solo para agrupar formularios (Perfil, Resultado). */
 export function Tarjeta({ como: Etiqueta = 'div', className, children, ...resto }: PropsTarjeta) {
   return (
     <Etiqueta className={['tarjeta', className ?? ''].join(' ').trim()} {...resto}>

@@ -57,6 +57,8 @@ export function totalDelDia(comidas: readonly Comida[]): Nutrientes {
 
 export type EstadoDia =
   | { tipo: 'vacio' }
+  /** Con comidas, pero sin objetivo con el que compararlas. */
+  | { tipo: 'sinObjetivo' }
   /** Hoy, aún por debajo del objetivo. */
   | { tipo: 'quedan'; kcal: number }
   | { tipo: 'cumplido' }
@@ -75,14 +77,17 @@ export interface ResumenDia {
  */
 export function resumenDia(
   comidas: readonly Comida[],
-  kcalObjetivo: number,
+  kcalObjetivo: number | undefined,
   esHoy: boolean,
 ): ResumenDia {
   const total = totalDelDia(comidas)
+  if (comidas.length === 0) return { total, comidas: 0, estado: { tipo: 'vacio' } }
+  if (kcalObjetivo === undefined) {
+    return { total, comidas: comidas.length, estado: { tipo: 'sinObjetivo' } }
+  }
   const diferencia = kcalObjetivo - total.kcal
   let estado: EstadoDia
-  if (comidas.length === 0) estado = { tipo: 'vacio' }
-  else if (esHoy && diferencia >= 0) estado = { tipo: 'quedan', kcal: diferencia }
+  if (esHoy && diferencia >= 0) estado = { tipo: 'quedan', kcal: diferencia }
   else if (!esHoy && Math.abs(diferencia) <= kcalObjetivo * MARGEN_CUMPLIDO)
     estado = { tipo: 'cumplido' }
   else if (diferencia > 0) estado = { tipo: 'debajo', kcal: diferencia }

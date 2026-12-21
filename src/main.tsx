@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import '@fontsource-variable/fraunces/soft.css'
-import '@fontsource-variable/inter/wght.css'
+// Bricolage con los ejes de peso y de tamaño óptico (más abierta y legible en letra pequeña)
+import '@fontsource-variable/bricolage-grotesque/opsz.css'
 import { App } from './App.tsx'
 import './diseno/tokens.css'
 import './index.css'

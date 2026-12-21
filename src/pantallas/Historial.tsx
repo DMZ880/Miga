@@ -3,17 +3,16 @@ import type { Comida } from '../datos/almacen.ts'
 import { claveDia } from '../datos/fechas.ts'
 import { formatoKcal } from '../formato/numeros.ts'
 import { textos } from '../i18n/es.ts'
-import type { Perfil } from '../nutricion/objetivos.ts'
+import { metasDe, type Perfil } from '../nutricion/objetivos.ts'
 import { agruparPorDia, diasDeSemana, resumenDia, sumarDias } from '../seguimiento/dias.ts'
 import { nombreDia, nombreSemana, textoEstado } from '../seguimiento/presentacion.ts'
 import { progresoDe, rangoDe } from '../seguimiento/progreso.ts'
-import { BarraNavegacion, type Seccion } from '../ui/BarraNavegacion.tsx'
 import { Boton, BotonIcono } from '../ui/Boton.tsx'
 import { FilaComida } from '../ui/FilaComida.tsx'
 import { GraficoKcal } from '../ui/GraficoKcal.tsx'
 import { Icono } from '../ui/Icono.tsx'
+import { MenuLateral, type Seccion } from '../ui/MenuLateral.tsx'
 import { Pantalla } from '../ui/Pantalla.tsx'
-import { Tarjeta } from '../ui/Tarjeta.tsx'
 
 const t = textos.historial
 
@@ -54,15 +53,15 @@ export function Historial({
   const abiertoPorDefecto = dias.find((dia) => grupos.has(dia))
   const diaAbierto = abierto === undefined ? abiertoPorDefecto : abierto
   const progreso = progresoDe(comidas ?? [], rangoDe('semana', lunes), perfil, hoy)
+  const objetivo = metasDe(perfil)?.kcal
 
   return (
-    <Pantalla
-      className="historial"
-      aviso={aviso}
-      navegacion={<BarraNavegacion activa="historial" onIr={onIr} />}
-    >
+    <Pantalla className="historial" aviso={aviso}>
       <header className="historial__cabecera">
-        <h1 className="titular texto-titulo-1">{t.titulo}</h1>
+        <div className="titulo-con-menu">
+          <h1 className="titular texto-titulo-1">{t.titulo}</h1>
+          <MenuLateral activa="historial" onIr={onIr} />
+        </div>
         <div className="historial__semana">
           <BotonIcono
             icono="volver"
@@ -87,15 +86,14 @@ export function Historial({
         </div>
       </header>
 
-      <Tarjeta
-        como="section"
+      <section
         aria-label={t.grafico}
-        className="historial__grafico"
+        className="banda historial__grafico"
         aria-busy={comidas === undefined}
       >
         <GraficoKcal
           dias={progreso.dias}
-          objetivo={perfil.kcalObjetivo}
+          objetivo={objetivo}
           hoy={hoy}
           media={progreso.media.kcal}
           onDia={onVerDia}
@@ -103,16 +101,17 @@ export function Historial({
         <Boton variante="texto" className="historial__progreso" onClick={onProgreso}>
           {t.verProgreso}
         </Boton>
-      </Tarjeta>
+      </section>
 
       {comidas && grupos.size === 0 && <p className="hoy__vacio texto-secundario">{t.vacio}</p>}
 
       <ul className="historial__dias" aria-busy={comidas === undefined}>
         {dias.map((dia) => {
           const delDia = grupos.get(dia) ?? []
-          const resumen = resumenDia(delDia, perfil.kcalObjetivo, dia === claveDia(hoy))
-          const objetivo = perfil.kcalObjetivo
-          const proporcion = objetivo > 0 ? Math.min(1, resumen.total.kcal / objetivo) : 0
+          const resumen = resumenDia(delDia, objetivo, dia === claveDia(hoy))
+          const proporcion =
+            objetivo !== undefined && objetivo > 0 ? Math.min(1, resumen.total.kcal / objetivo) : 0
+          const estado = textoEstado(resumen.estado)
           const estaAbierto = diaAbierto === dia && delDia.length > 0
           const idLista = `comidas-${dia}`
           const contenido = (
@@ -120,19 +119,23 @@ export function Historial({
               <span className="dia-historial__fila">
                 <strong>{nombreDia(dia, hoy)}</strong>
                 <span className="cifras">
-                  {t.kcalDe(formatoKcal(resumen.total.kcal), formatoKcal(objetivo))}
+                  {objetivo === undefined
+                    ? `${formatoKcal(resumen.total.kcal)} ${textos.comun.kcal}`
+                    : t.kcalDe(formatoKcal(resumen.total.kcal), formatoKcal(objetivo))}
                 </span>
               </span>
-              <span className="dia-historial__pista" aria-hidden="true">
-                <span
-                  className="dia-historial__relleno"
-                  style={{ width: `${String(proporcion * 100)}%` }}
-                />
-              </span>
+              {objetivo !== undefined && (
+                <span className="dia-historial__pista" aria-hidden="true">
+                  <span
+                    className="dia-historial__relleno"
+                    style={{ width: `${String(proporcion * 100)}%` }}
+                  />
+                </span>
+              )}
               <span className="texto-pequeno texto-secundario">
                 {delDia.length > 0
-                  ? `${textos.estadoDia.comidas(delDia.length)} · ${textoEstado(resumen.estado)}`
-                  : textoEstado(resumen.estado)}
+                  ? [textos.estadoDia.comidas(delDia.length), estado].filter(Boolean).join(' · ')
+                  : estado}
               </span>
             </span>
           )

@@ -96,4 +96,9 @@ describe('resumen del día', () => {
     expect(resumenDia(dia, 700, false).estado).toEqual({ tipo: 'encima', kcal: 133 })
     expect(resumenDia(dia, 2000, false).comidas).toBe(2)
   })
+
+  it('sin objetivo solo cuenta las comidas', () => {
+    expect(resumenDia(dia, undefined, true).estado).toEqual({ tipo: 'sinObjetivo' })
+    expect(resumenDia([], undefined, false).estado).toEqual({ tipo: 'vacio' })
+  })
 })
