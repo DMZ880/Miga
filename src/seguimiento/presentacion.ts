@@ -32,6 +32,8 @@ export function textoEstado(estado: EstadoDia): string {
   switch (estado.tipo) {
     case 'vacio':
       return e.vacio
+    case 'sinObjetivo':
+      return ''
     case 'quedan':
       return e.quedan(formatoKcal(estado.kcal))
     case 'cumplido':
@@ -46,4 +48,13 @@ export function textoEstado(estado: EstadoDia): string {
 /** «Diciembre de 2026». */
 export function nombreMes(fecha: Date): string {
   return mayuscula(formatoMes(fecha))
+}
+
+/** «Buenos días» de 6 a 13:59, «Buenas tardes» de 14 a 20:59 y «Buenas noches» el resto. */
+export function saludo(fecha: Date, apodo?: string): string {
+  const hora = fecha.getHours()
+  const s = textos.hoy.saludos
+  const base = hora >= 6 && hora < 14 ? s.manana : hora >= 14 && hora < 21 ? s.tarde : s.noche
+  const nombre = apodo?.trim()
+  return nombre ? textos.hoy.saludoConNombre(base, nombre) : base
 }

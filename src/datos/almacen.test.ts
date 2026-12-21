@@ -62,7 +62,21 @@ describe('almacén local (IndexedDB)', () => {
 
   it('guarda el perfil y lo lee tras cerrar y volver a abrir', async () => {
     const { almacen, nombre } = nuevoAlmacen()
-    const perfil = { ...perfilInicial(), objetivo: 'perder' as const, kcalObjetivo: 1750 }
+    const perfil = {
+      ...perfilInicial(),
+      objetivo: 'perder' as const,
+      apodo: 'Ana',
+      datos: {
+        sexo: 'mujer' as const,
+        edad: 30,
+        pesoKg: 60,
+        alturaCm: 165,
+        actividad: 'moderada' as const,
+        fuerza: false,
+      },
+      kcalObjetivo: 1750,
+      proteinaObjetivo: 85,
+    }
 
     await almacen.guardarPerfil(perfil)
     almacen.cerrar()
@@ -252,7 +266,8 @@ describe('migración desde la base de datos de la Fase 2 (versión 1)', () => {
     v1.close()
 
     const { almacen } = nuevoAlmacen(nombre)
-    await expect(almacen.leerPerfil()).resolves.toEqual(perfil)
+    // Un perfil sin datos corporales ya no tiene objetivo: se conserva lo demás
+    await expect(almacen.leerPerfil()).resolves.toEqual({ objetivo: perfil.objetivo })
     await expect(almacen.leerUso()).resolves.toEqual(uso)
     await expect(almacen.leerRecientes()).resolves.toEqual(['Yogur con nueces'])
     await expect(almacen.comidasDelDia('2026-12-19')).resolves.toEqual([desayuno])

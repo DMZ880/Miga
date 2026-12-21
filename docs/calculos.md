@@ -19,6 +19,29 @@
 
 La columna actual procede de `src/nutricion/objetivos.ts` en la revisión `cb7e349` de Miga. Las referencias enlazan con las fuentes originales. Los valores elegidos dentro de un intervalo, los redondeos y los bloqueos son propuestas de diseño. La certeza valora la aplicabilidad de la evidencia a la población de Miga, sin una evaluación GRADE formal. Los ejemplos son operaciones con datos ficticios.
 
+## Decisiones adoptadas en Miga
+
+Aprobadas por el propietario el 2026-12-21 a partir de esta investigación. El código está en `src/nutricion/objetivos.ts` y sus tests en `src/nutricion/objetivos.test.ts`. Donde la app se aparta de la recomendación de abajo, se indica el motivo.
+
+| Parámetro | Valor en la app | Diferencia con la propuesta y motivo |
+|---|---|---|
+| Gasto en reposo | Mifflin-St Jeor con el peso real | Igual |
+| Actividad | 1,40 / 1,55 / 1,70 / 1,85 / 2,00 | Se toma el **extremo bajo** de cada tramo de FAO [6] en vez de los ejemplos centrales (1,53 / 1,76 / 2,25): Mifflin estima el gasto en reposo, algo superior al basal con el que se definió el PAL, y es preferible no sobrestimar a quien quiere perder peso |
+| Perder | −15 % del gasto, como mucho 500 kcal/día | Igual. Se permite con cualquier IMC de 18,5 o más (no solo desde 25): el tope de 500 kcal y el suelo por sexo ya lo limitan |
+| Mantener | Gasto diario | Igual |
+| Ganar | +5 % solo si se entrena fuerza; sin fuerza, mantenimiento y un aviso | Igual |
+| Suelo y techo | 1200 kcal (mujer) / 1500 (hombre) y 4500 | Fuera de esos márgenes no se sugiere nada y se recomienda consultar a un profesional; no se recorta al límite |
+| Proteína | Perder 1,4 · mantener 1,0 (1,6 con fuerza) · ganar 1,6 g/kg | Con IMC de 30 o más se calcula con el **peso ajustado** (fórmula 2 de abajo) y se muestra un aviso, en vez de dejar la proteína pendiente de revisión: dejaría sin objetivo a demasiada gente |
+| Grasas | 30 % de las kcal | Igual |
+| Hidratos | El resto | Igual. La comprobación del 45–60 % queda pendiente |
+| Fibra | 25 g/día | Igual; se muestra en «Hoy» |
+| Sin datos | Sin objetivo: se registran comidas y se ven totales | Igual. Los perfiles guardados sin datos pierden el objetivo al actualizar |
+| Menores de 18 | Sin objetivo | Igual. Se pueden introducir desde los 14 años para poder explicar por qué |
+| IMC < 18,5 | Sin objetivo | Igual |
+| 65 años o más | Objetivo con aviso | Solo aviso, sin limitar el objetivo |
+| Embarazo o lactancia, TCA, enfermedad renal | Una pregunta con casillas; si se marca alguna, sin objetivo | Igual |
+| Sexo | Mujer u hombre | «Prefiero no indicarlo» queda para la versión 1.1 |
+
 ## 1. Gasto energético en reposo
 
 **Evidencia.** Mifflin-St Jeor se desarrolló con calorimetría indirecta en 498 personas sanas de 19 a 78 años, con normopeso u obesidad [1]. Estima el gasto en reposo. El metabolismo basal exige condiciones de medida más estrictas. La revisión de Frankenfield encontró más estimaciones dentro del ±10 % del valor medido que con Harris-Benedict, Owen o las ecuaciones OMS/FAO/UNU [2].
@@ -164,11 +187,11 @@ Se conservan los títulos originales para facilitar la búsqueda. Cada enlace nu
 6. FAO, OMS y UNU (2004). Human energy requirements. Capítulo 5, Energy requirements of adults. FAO. [Consultar fuente 6](https://www.fao.org/4/y5686e/y5686e07.htm). Consulta del 2026-12-21.
 7. Prince SA y cols. (2008). A comparison of direct versus self-report measures for assessing physical activity in adults: a systematic review. International Journal of Behavioral Nutrition and Physical Activity. DOI 10.1186/1479-5868-5-56. [Consultar fuente 7](https://pubmed.ncbi.nlm.nih.gov/18990237/). Consulta del 2026-12-21.
 8. Jensen MD y cols. (2013, publicación electrónica). 2013 AHA/ACC/TOS Guideline for the Management of Overweight and Obesity in Adults. Circulation. DOI 10.1161/01.cir.0000437739.71477.ee. [Consultar fuente 8](https://pmc.ncbi.nlm.nih.gov/articles/PMC5819889/). Consulta del 2026-12-21.
-9. Garthe I y cols. (2011). Effect of Two Different Weight-Loss Rates on Body Composition and Strength and Power-Related Performance in Elite Athletes. International Journal of Sport Nutrition and Exercise Metabolism. DOI 10.1123/ijsnem.21.2.97. [Consultar fuente 9](https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:21558571%20AND%20SRC:MED&resultType=core&format=json). Consulta del 2026-12-21.
+9. Garthe I y cols. (2011). Effect of Two Different Weight-Loss Rates on Body Composition and Strength and Power-Related Performance in Elite Athletes. International Journal of Sport Nutrition and Exercise Metabolism. DOI 10.1123/ijsnem.21.2.97. [Consultar fuente 9](https://pubmed.ncbi.nlm.nih.gov/21558571/). Consulta del 2026-12-21.
 10. Helms ER y cols. (2023). Effect of Small and Large Energy Surpluses on Strength, Muscle, and Skinfold Thickness in Resistance-Trained Individuals: A Parallel Groups Design. Sports Medicine - Open. DOI 10.1186/s40798-023-00651-y. [Consultar fuente 10](https://pmc.ncbi.nlm.nih.gov/articles/PMC10620361/). Consulta del 2026-12-21.
 11. EFSA (2012). EFSA sets population reference intakes for protein. Autoridad Europea de Seguridad Alimentaria. [Consultar fuente 11](https://www.efsa.europa.eu/en/press/news/120209). Consulta del 2026-12-21.
 12. Jäger R y cols. (2017). International Society of Sports Nutrition Position Stand: protein and exercise. Journal of the International Society of Sports Nutrition. DOI 10.1186/s12970-017-0177-8. [Consultar fuente 12](https://link.springer.com/article/10.1186/S12970-017-0177-8). Consulta del 2026-12-21.
-13. Kokura Y, Ueshima J, Saino Y y Maeda K (2024). Enhanced protein intake on maintaining muscle mass, strength, and physical function in adults with overweight/obesity: A systematic review and meta-analysis. Clinical Nutrition ESPEN. DOI 10.1016/j.clnesp.2024.06.030. [Consultar fuente 13](https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:39002131%20AND%20SRC:MED&resultType=core&format=json). Consulta del 2026-12-21.
+13. Kokura Y, Ueshima J, Saino Y y Maeda K (2024). Enhanced protein intake on maintaining muscle mass, strength, and physical function in adults with overweight/obesity: A systematic review and meta-analysis. Clinical Nutrition ESPEN. DOI 10.1016/j.clnesp.2024.06.030. [Consultar fuente 13](https://pubmed.ncbi.nlm.nih.gov/39002131/). Consulta del 2026-12-21.
 14. Bischoff SC y cols. (2022). European guideline on obesity care in patients with gastrointestinal and liver diseases – Joint European Society for Clinical Nutrition and Metabolism / United European Gastroenterology guideline. United European Gastroenterology Journal. DOI 10.1002/ueg2.12280. [Consultar fuente 14](https://pmc.ncbi.nlm.nih.gov/articles/PMC9486502/). Consulta del 2026-12-21.
 15. EFSA (2010). EFSA sets European dietary reference values for nutrient intakes. Autoridad Europea de Seguridad Alimentaria. [Consultar fuente 15](https://www.efsa.europa.eu/en/press/news/nda100326). Consulta del 2026-12-21.
 16. Health Canada (2026, actualización). Dietary reference intakes tables: Reference values for macronutrients. Gobierno de Canadá. [Consultar fuente 16](https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-macronutrients.html). Consulta del 2026-12-21.
@@ -188,11 +211,11 @@ Se conservan los títulos originales para facilitar la búsqueda. Cada enlace nu
 [6]: https://www.fao.org/4/y5686e/y5686e07.htm
 [7]: https://pubmed.ncbi.nlm.nih.gov/18990237/
 [8]: https://pmc.ncbi.nlm.nih.gov/articles/PMC5819889/
-[9]: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:21558571%20AND%20SRC:MED&resultType=core&format=json
+[9]: https://pubmed.ncbi.nlm.nih.gov/21558571/
 [10]: https://pmc.ncbi.nlm.nih.gov/articles/PMC10620361/
 [11]: https://www.efsa.europa.eu/en/press/news/120209
 [12]: https://link.springer.com/article/10.1186/S12970-017-0177-8
-[13]: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:39002131%20AND%20SRC:MED&resultType=core&format=json
+[13]: https://pubmed.ncbi.nlm.nih.gov/39002131/
 [14]: https://pmc.ncbi.nlm.nih.gov/articles/PMC9486502/
 [15]: https://www.efsa.europa.eu/en/press/news/nda100326
 [16]: https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-macronutrients.html

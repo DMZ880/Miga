@@ -2,7 +2,7 @@
 import type { Comida } from '../datos/almacen.ts'
 import { claveDia } from '../datos/fechas.ts'
 import { totales } from '../nutricion/correccion.ts'
-import { objetivosMacros, type ObjetivosMacros, type Perfil } from '../nutricion/objetivos.ts'
+import { metasDe, type Metas, type Perfil } from '../nutricion/objetivos.ts'
 import { agruparPorDia, fechaDeClave, lunesDe, MARGEN_CUMPLIDO, sumarDias } from './dias.ts'
 
 export const PERIODOS = ['semana', 'mes'] as const
@@ -53,7 +53,8 @@ export interface Progreso {
   diasCerrados: number
   cumplidos: number
   media: { kcal: number; proteinas: number; carbohidratos: number; grasas: number }
-  objetivos: ObjetivosMacros & { kcal: number }
+  /** Metas del perfil; `undefined` si no tiene objetivo. */
+  objetivos: Metas | undefined
 }
 
 /**
@@ -69,7 +70,8 @@ export function progresoDe(
 ): Progreso {
   const claveHoy = claveDia(hoy)
   const grupos = agruparPorDia(comidas)
-  const objetivo = perfil.kcalObjetivo
+  const metas = metasDe(perfil)
+  const objetivo = metas?.kcal
   const conComidas: Comida[][] = []
   const cerrados: Comida[][] = []
   let diasCerrados = 0
@@ -79,7 +81,10 @@ export function progresoDe(
     const delDia = grupos.get(dia) ?? []
     const total = totales(delDia.map((c) => c.total))
     const cerrado = dia < claveHoy && delDia.length > 0
-    const cumplido = cerrado && Math.abs(objetivo - total.kcal) <= objetivo * MARGEN_CUMPLIDO
+    const cumplido =
+      cerrado &&
+      objetivo !== undefined &&
+      Math.abs(objetivo - total.kcal) <= objetivo * MARGEN_CUMPLIDO
     if (delDia.length > 0 && dia <= claveHoy) conComidas.push(delDia)
     if (cerrado) {
       diasCerrados += 1
@@ -111,7 +116,7 @@ export function progresoDe(
       carbohidratos: media(suma.carbohidratos),
       grasas: media(suma.grasas),
     },
-    objetivos: { ...objetivosMacros(perfil), kcal: objetivo },
+    objetivos: metas,
   }
 }
 
@@ -119,7 +124,7 @@ export function progresoDe(
  * Techo del eje del gráfico: deja ver el objetivo con aire por encima y llega al día
  * más alto, redondeado a centenas de kcal para que la escala sea estable.
  */
-export function techoGrafico(valores: readonly number[], objetivo: number): number {
+export function techoGrafico(valores: readonly number[], objetivo = 0): number {
   const maximo = Math.max(objetivo * 1.25, ...valores, 100)
   return Math.ceil(maximo / 100) * 100
 }

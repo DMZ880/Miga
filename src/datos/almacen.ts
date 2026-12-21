@@ -8,7 +8,7 @@ import type {
   UsoDiario,
 } from '../../worker/src/analisis/contrato.ts'
 import type { Momento } from '../nutricion/momentos.ts'
-import type { Perfil } from '../nutricion/objetivos.ts'
+import { normalizarPerfil, type Perfil } from '../nutricion/objetivos.ts'
 
 export const NOMBRE_BD = 'miga'
 /**
@@ -140,7 +140,8 @@ export function crearAlmacen(nombre = NOMBRE_BD): Almacen {
   const bd = abrir(nombre)
   return {
     async leerPerfil() {
-      return (await (await bd).get('ajustes', 'perfil')) as Perfil | undefined
+      const perfil = (await (await bd).get('ajustes', 'perfil')) as Perfil | undefined
+      return perfil && normalizarPerfil(perfil)
     },
     async guardarPerfil(perfil) {
       await (await bd).put('ajustes', perfil, 'perfil')

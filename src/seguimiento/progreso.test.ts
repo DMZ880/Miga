@@ -105,8 +105,20 @@ describe('progreso de un periodo', () => {
     const p = progresoDe([], rango, perfil, hoy)
     expect(p.diasConComidas).toBe(0)
     expect(p.media).toEqual({ kcal: 0, proteinas: 0, carbohidratos: 0, grasas: 0 })
-    expect(p.objetivos.kcal).toBe(2000)
-    expect(p.objetivos.proteinas).toBe(150)
+    expect(p.objetivos?.kcal).toBe(2000)
+    expect(p.objetivos?.proteinas).toBe(150)
+  })
+
+  it('sin objetivo no hay metas ni días cumplidos', () => {
+    const p = progresoDe(
+      [comida('a', '2026-12-14', 2000), comida('b', '2026-12-15', 1950)],
+      rango,
+      { objetivo: 'mantener' },
+      hoy,
+    )
+    expect(p.objetivos).toBeUndefined()
+    expect(p.cumplidos).toBe(0)
+    expect(p.diasConComidas).toBe(2)
   })
 
   it('ignora las comidas de fuera del rango', () => {
@@ -120,5 +132,6 @@ describe('escala del gráfico', () => {
     expect(techoGrafico([1200, 1800], 2000)).toBe(2500)
     expect(techoGrafico([3120], 2000)).toBe(3200)
     expect(techoGrafico([], 0)).toBe(100)
+    expect(techoGrafico([1830])).toBe(1900)
   })
 })
