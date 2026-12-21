@@ -9,16 +9,18 @@ import {
   datosValidos,
   LIMITE_KCAL,
   LIMITE_PROTEINA,
+  LONGITUD_APODO,
   OBJETIVOS,
   RANGO_DATOS,
   SEXOS,
-  sugerirKcal,
-  sugerirProteina,
+  SITUACIONES,
+  sugerir,
   type Actividad,
   type DatosCorporales,
   type Objetivo,
   type Perfil,
   type Sexo,
+  type Situacion,
 } from '../nutricion/objetivos.ts'
 import { Boton } from '../ui/Boton.tsx'
 import { Cabecera } from '../ui/Cabecera.tsx'
@@ -42,6 +44,7 @@ interface Borrador {
   pesoKg: string
   alturaCm: string
   actividad: Actividad
+  fuerza: boolean
 }
 
 function aBorrador(datos: DatosCorporales | undefined): Borrador {
@@ -51,6 +54,7 @@ function aBorrador(datos: DatosCorporales | undefined): Borrador {
     pesoKg: datos ? String(datos.pesoKg) : '',
     alturaCm: datos ? String(datos.alturaCm) : '',
     actividad: datos?.actividad ?? 'ligera',
+    fuerza: datos?.fuerza ?? false,
   }
 }
 
@@ -62,6 +66,7 @@ function aDatos(borrador: Borrador): DatosCorporales | undefined {
     pesoKg: numero(borrador.pesoKg),
     alturaCm: numero(borrador.alturaCm),
     actividad: borrador.actividad,
+    fuerza: borrador.fuerza,
   }
   return datosValidos(datos) ? datos : undefined
 }
@@ -91,42 +96,62 @@ export function PantallaPerfil({
   copia,
   aviso,
 }: PropsPerfil) {
+  const [apodo, setApodo] = useState(perfil.apodo ?? '')
   const [objetivo, setObjetivo] = useState(perfil.objetivo)
-  const [kcal, setKcal] = useState(perfil.kcalObjetivo)
-  const [proteina, setProteina] = useState(perfil.proteinaObjetivo)
-  const [verCalculo, setVerCalculo] = useState(perfil.datos !== undefined)
   const [borrador, setBorrador] = useState<Borrador>(() => aBorrador(perfil.datos))
-  const ids = { kcal: useId(), proteina: useId(), calculo: useId(), uso: useId() }
-
-  const datos = verCalculo ? aDatos(borrador) : undefined
-  const sugerencia = sugerirKcal(objetivo, datos)
-  const textoSugerencia = (datos ? t.sugerenciaCalculada : t.sugerencia)(
-    t.paraObjetivo[objetivo],
-    formatoKcal(sugerencia),
+  const [situaciones, setSituaciones] = useState<readonly Situacion[]>(perfil.situaciones ?? [])
+  const inicial = sugerir(perfil.objetivo, perfil.datos, perfil.situaciones)
+  const [kcal, setKcal] = useState(
+    perfil.kcalObjetivo ?? (inicial.tipo === 'calculada' ? inicial.kcal : LIMITE_KCAL.min),
   )
+  const [proteina, setProteina] = useState(
+    perfil.proteinaObjetivo ??
+      (inicial.tipo === 'calculada' ? inicial.proteina : LIMITE_PROTEINA.min),
+  )
+  const ids = { apodo: useId(), kcal: useId(), proteina: useId(), uso: useId(), actividad: useId() }
 
-  // Elegir objetivo o cambiar los datos aplica la sugerencia; luego se puede ajustar a mano
-  const aplicarSugerencias = (
+  const datos = aDatos(borrador)
+  const sugerencia = sugerir(objetivo, datos, situaciones)
+
+  // Cualquier cambio que afecte al cálculo aplica la sugerencia; luego se puede ajustar a mano
+  const recalcular = (
     nuevoObjetivo: Objetivo,
-    nuevosDatos: DatosCorporales | undefined,
+    nuevoBorrador: Borrador,
+    nuevasSituaciones: readonly Situacion[],
   ) => {
-    setKcal(sugerirKcal(nuevoObjetivo, nuevosDatos))
-    setProteina(sugerirProteina(nuevoObjetivo, nuevosDatos))
+    const nueva = sugerir(nuevoObjetivo, aDatos(nuevoBorrador), nuevasSituaciones)
+    if (nueva.tipo !== 'calculada') return
+    setKcal(nueva.kcal)
+    setProteina(nueva.proteina)
   }
 
   const cambiarDato = <K extends keyof Borrador>(campo: K, valor: Borrador[K]) => {
     const siguiente = { ...borrador, [campo]: valor }
     setBorrador(siguiente)
-    const nuevos = aDatos(siguiente)
-    if (nuevos) aplicarSugerencias(objetivo, nuevos)
+    recalcular(objetivo, siguiente, situaciones)
+  }
+
+  const alternarSituacion = (situacion: Situacion, marcada: boolean) => {
+    const siguientes = SITUACIONES.filter((s) =>
+      s === situacion ? marcada : situaciones.includes(s),
+    )
+    setSituaciones(siguientes)
+    recalcular(objetivo, borrador, siguientes)
   }
 
   const guardar = () => {
+    const nombre = apodo.trim()
     onGuardar({
       objetivo,
-      kcalObjetivo: ajustarAlLimite(kcal, LIMITE_KCAL),
-      proteinaObjetivo: ajustarAlLimite(proteina, LIMITE_PROTEINA),
+      ...(nombre ? { apodo: nombre } : {}),
       ...(datos ? { datos } : {}),
+      ...(situaciones.length > 0 ? { situaciones } : {}),
+      ...(sugerencia.tipo === 'calculada'
+        ? {
+            kcalObjetivo: ajustarAlLimite(kcal, LIMITE_KCAL),
+            proteinaObjetivo: ajustarAlLimite(proteina, LIMITE_PROTEINA),
+          }
+        : {}),
     })
   }
 
@@ -154,6 +179,26 @@ export function PantallaPerfil({
         </p>
       </div>
 
+      <div className="campo">
+        <label className="perfil__leyenda" htmlFor={ids.apodo}>
+          {t.apodo}
+        </label>
+        <input
+          id={ids.apodo}
+          className="campo__control"
+          value={apodo}
+          maxLength={LONGITUD_APODO}
+          autoComplete="nickname"
+          aria-describedby={`${ids.apodo}-ayuda`}
+          onChange={(evento) => {
+            setApodo(evento.target.value.slice(0, LONGITUD_APODO))
+          }}
+        />
+        <span id={`${ids.apodo}-ayuda`} className="texto-pequeno texto-secundario">
+          {t.apodoAyuda}
+        </span>
+      </div>
+
       <fieldset className="perfil__grupo">
         <legend className="perfil__leyenda">{t.pregunta}</legend>
         <Selector
@@ -162,7 +207,7 @@ export function PantallaPerfil({
           seleccionado={objetivo}
           onCambiar={(nuevo) => {
             setObjetivo(nuevo)
-            aplicarSugerencias(nuevo, datos)
+            recalcular(nuevo, borrador, situaciones)
           }}
           opciones={OBJETIVOS.map((valor) => ({
             valor,
@@ -176,130 +221,168 @@ export function PantallaPerfil({
         />
       </fieldset>
 
-      <Tarjeta>
-        <span id={ids.kcal} className="tarjeta__titulo">
-          {t.kcal}
-        </span>
-        <PasoAPaso
-          tamano="grande"
-          valor={kcal}
-          unidad={textos.comun.kcal}
-          etiqueta={t.kcal}
-          etiquetaMenos={t.restarKcal}
-          etiquetaMas={t.sumarKcal}
-          min={LIMITE_KCAL.min}
-          max={LIMITE_KCAL.max}
-          onMenos={() => {
-            setKcal(ajustarAlLimite(kcal - LIMITE_KCAL.paso, LIMITE_KCAL))
+      <Tarjeta como="section" aria-label={t.tusDatos} className="perfil__datos">
+        <h2 className="perfil__leyenda">{t.tusDatos}</h2>
+        <Selector
+          etiqueta={t.datos.sexo}
+          seleccionado={borrador.sexo}
+          onCambiar={(sexo) => {
+            cambiarDato('sexo', sexo)
           }}
-          onMas={() => {
-            setKcal(ajustarAlLimite(kcal + LIMITE_KCAL.paso, LIMITE_KCAL))
-          }}
-          onCambiar={(valor) => {
-            setKcal(ajustarAlLimite(valor, { ...LIMITE_KCAL, paso: 1 }))
-          }}
+          opciones={SEXOS.map((valor) => ({ valor, contenido: t.datos.sexos[valor] }))}
         />
-        <span className="texto-pequeno texto-secundario">{textoSugerencia}</span>
-        <button
-          type="button"
-          className="enlace"
-          aria-expanded={verCalculo}
-          aria-controls={ids.calculo}
-          onClick={() => {
-            const ver = !verCalculo
-            setVerCalculo(ver)
-            const nuevos = ver ? aDatos(borrador) : undefined
-            aplicarSugerencias(objetivo, nuevos)
-          }}
-        >
-          {verCalculo ? t.ocultarCalculo : t.calcular}
-        </button>
-        {verCalculo && (
-          <div id={ids.calculo} className="perfil__calculo">
-            <Selector
-              etiqueta={t.datos.sexo}
-              seleccionado={borrador.sexo}
-              onCambiar={(sexo) => {
-                cambiarDato('sexo', sexo)
-              }}
-              opciones={SEXOS.map((valor) => ({ valor, contenido: t.datos.sexos[valor] }))}
-            />
-            <div className="perfil__numeros">
-              <CampoNumero
-                etiqueta={t.datos.edad}
-                valor={borrador.edad}
-                rango={RANGO_DATOS.edad}
-                onCambiar={(v) => {
-                  cambiarDato('edad', v)
-                }}
-              />
-              <CampoNumero
-                etiqueta={t.datos.peso}
-                valor={borrador.pesoKg}
-                rango={RANGO_DATOS.pesoKg}
-                decimal
-                onCambiar={(v) => {
-                  cambiarDato('pesoKg', v)
-                }}
-              />
-              <CampoNumero
-                etiqueta={t.datos.altura}
-                valor={borrador.alturaCm}
-                rango={RANGO_DATOS.alturaCm}
-                onCambiar={(v) => {
-                  cambiarDato('alturaCm', v)
-                }}
-              />
-            </div>
-            <label className="campo">
-              <span className="campo__etiqueta">{t.datos.actividad}</span>
-              <select
-                className="campo__control"
-                value={borrador.actividad}
-                onChange={(evento) => {
-                  const actividad = ACTIVIDADES.find((a) => a === evento.target.value)
-                  if (actividad) cambiarDato('actividad', actividad)
-                }}
-              >
-                {ACTIVIDADES.map((actividad) => (
-                  <option key={actividad} value={actividad}>
-                    {t.datos.actividades[actividad]}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <p className="texto-pequeno texto-secundario">
-              {datos ? t.datos.privacidad : t.datos.incompletos}
-            </p>
-          </div>
-        )}
+        <div className="perfil__numeros">
+          <CampoNumero
+            etiqueta={t.datos.edad}
+            valor={borrador.edad}
+            rango={RANGO_DATOS.edad}
+            onCambiar={(v) => {
+              cambiarDato('edad', v)
+            }}
+          />
+          <CampoNumero
+            etiqueta={t.datos.peso}
+            valor={borrador.pesoKg}
+            rango={RANGO_DATOS.pesoKg}
+            decimal
+            onCambiar={(v) => {
+              cambiarDato('pesoKg', v)
+            }}
+          />
+          <CampoNumero
+            etiqueta={t.datos.altura}
+            valor={borrador.alturaCm}
+            rango={RANGO_DATOS.alturaCm}
+            onCambiar={(v) => {
+              cambiarDato('alturaCm', v)
+            }}
+          />
+        </div>
+        <label className="campo">
+          <span className="campo__etiqueta">{t.datos.actividad}</span>
+          <select
+            className="campo__control"
+            value={borrador.actividad}
+            aria-describedby={ids.actividad}
+            onChange={(evento) => {
+              const actividad = ACTIVIDADES.find((a) => a === evento.target.value)
+              if (actividad) cambiarDato('actividad', actividad)
+            }}
+          >
+            {ACTIVIDADES.map((actividad) => (
+              <option key={actividad} value={actividad}>
+                {t.datos.actividades[actividad]}
+              </option>
+            ))}
+          </select>
+          <span id={ids.actividad} className="texto-pequeno texto-secundario">
+            {t.datos.descripciones[borrador.actividad]} {t.datos.actividadAyuda}
+          </span>
+        </label>
+        <label className="casilla">
+          <input
+            type="checkbox"
+            checked={borrador.fuerza}
+            onChange={(evento) => {
+              cambiarDato('fuerza', evento.target.checked)
+            }}
+          />
+          <span>{t.datos.fuerza}</span>
+        </label>
+        <p className="texto-pequeno texto-secundario">{t.datos.privacidad}</p>
       </Tarjeta>
 
       <Tarjeta>
-        <span id={ids.proteina} className="tarjeta__titulo">
-          {t.proteina}
-        </span>
-        <PasoAPaso
-          tamano="grande"
-          valor={proteina}
-          unidad={textos.comun.g}
-          etiqueta={t.proteina}
-          etiquetaMenos={t.restarProteina}
-          etiquetaMas={t.sumarProteina}
-          min={LIMITE_PROTEINA.min}
-          max={LIMITE_PROTEINA.max}
-          onMenos={() => {
-            setProteina(ajustarAlLimite(proteina - LIMITE_PROTEINA.paso, LIMITE_PROTEINA))
-          }}
-          onMas={() => {
-            setProteina(ajustarAlLimite(proteina + LIMITE_PROTEINA.paso, LIMITE_PROTEINA))
-          }}
-          onCambiar={(valor) => {
-            setProteina(ajustarAlLimite(valor, { ...LIMITE_PROTEINA, paso: 1 }))
-          }}
-        />
-        <span className="texto-pequeno texto-secundario">{t.recomendacionProteina}</span>
+        <fieldset className="perfil__grupo">
+          <legend className="perfil__leyenda">{t.situaciones.titulo}</legend>
+          {SITUACIONES.map((situacion) => (
+            <label key={situacion} className="casilla">
+              <input
+                type="checkbox"
+                checked={situaciones.includes(situacion)}
+                onChange={(evento) => {
+                  alternarSituacion(situacion, evento.target.checked)
+                }}
+              />
+              <span>{t.situaciones.opciones[situacion]}</span>
+            </label>
+          ))}
+          <p className="texto-pequeno texto-secundario">{t.situaciones.ayuda}</p>
+        </fieldset>
       </Tarjeta>
+
+      <section className="perfil__grupo" aria-labelledby={ids.kcal}>
+        <h2 id={ids.kcal} className="perfil__leyenda">
+          {t.objetivoDiario}
+        </h2>
+        {sugerencia.tipo === 'calculada' ? (
+          <>
+            <Tarjeta>
+              <span className="tarjeta__titulo">{t.kcal}</span>
+              <PasoAPaso
+                tamano="grande"
+                valor={kcal}
+                unidad={textos.comun.kcal}
+                etiqueta={t.kcal}
+                etiquetaMenos={t.restarKcal}
+                etiquetaMas={t.sumarKcal}
+                min={LIMITE_KCAL.min}
+                max={LIMITE_KCAL.max}
+                onMenos={() => {
+                  setKcal(ajustarAlLimite(kcal - LIMITE_KCAL.paso, LIMITE_KCAL))
+                }}
+                onMas={() => {
+                  setKcal(ajustarAlLimite(kcal + LIMITE_KCAL.paso, LIMITE_KCAL))
+                }}
+                onCambiar={(valor) => {
+                  setKcal(ajustarAlLimite(valor, { ...LIMITE_KCAL, paso: 1 }))
+                }}
+              />
+              <span className="texto-pequeno texto-secundario">
+                {t.sugerencia(t.paraObjetivo[objetivo], formatoKcal(sugerencia.kcal))}
+              </span>
+            </Tarjeta>
+            <Tarjeta>
+              <span id={ids.proteina} className="tarjeta__titulo">
+                {t.proteina}
+              </span>
+              <PasoAPaso
+                tamano="grande"
+                valor={proteina}
+                unidad={textos.comun.g}
+                etiqueta={t.proteina}
+                etiquetaMenos={t.restarProteina}
+                etiquetaMas={t.sumarProteina}
+                min={LIMITE_PROTEINA.min}
+                max={LIMITE_PROTEINA.max}
+                onMenos={() => {
+                  setProteina(ajustarAlLimite(proteina - LIMITE_PROTEINA.paso, LIMITE_PROTEINA))
+                }}
+                onMas={() => {
+                  setProteina(ajustarAlLimite(proteina + LIMITE_PROTEINA.paso, LIMITE_PROTEINA))
+                }}
+                onCambiar={(valor) => {
+                  setProteina(ajustarAlLimite(valor, { ...LIMITE_PROTEINA, paso: 1 }))
+                }}
+              />
+              <span className="texto-pequeno texto-secundario">
+                {t.sugerenciaProteina(formatoEntero(sugerencia.proteina))}
+              </span>
+            </Tarjeta>
+            {sugerencia.avisos.map((a) => (
+              <p key={a} className="perfil__aviso texto-compacto">
+                {t.avisos[a]}
+              </p>
+            ))}
+          </>
+        ) : (
+          <p className="perfil__aviso texto-compacto">{t.sinObjetivo[sugerencia.motivo]}</p>
+        )}
+        <details className="perfil__explicacion">
+          <summary>{t.comoSeCalcula}</summary>
+          <p className="texto-pequeno texto-secundario">{t.explicacion}</p>
+        </details>
+      </section>
 
       {!primeraVez && uso && (
         <Tarjeta como="section" aria-labelledby={ids.uso}>

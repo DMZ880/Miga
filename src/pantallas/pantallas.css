@@ -169,6 +169,52 @@
   gap: var(--miga-espacio-2);
 }
 
+.perfil__datos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--miga-espacio-3);
+}
+
+.perfil__datos > .perfil__leyenda {
+  margin: 0;
+}
+
+.perfil__aviso {
+  margin: 0;
+  padding: var(--miga-espacio-3) var(--miga-espacio-4);
+  border-radius: var(--miga-radio-campo);
+  background: var(--miga-color-superficie-2);
+}
+
+.perfil__explicacion summary {
+  min-height: var(--miga-tactil-minimo);
+  display: flex;
+  align-items: center;
+  color: var(--miga-color-primario);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Casilla de verificación con zona táctil de 48 px */
+
+.casilla {
+  display: flex;
+  align-items: center;
+  gap: var(--miga-espacio-3);
+  min-height: var(--miga-tactil-minimo);
+  font-size: var(--miga-texto-cuerpo-compacto-tamano);
+  line-height: var(--miga-texto-cuerpo-compacto-interlineado);
+  cursor: pointer;
+}
+
+.casilla input {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--miga-color-primario);
+}
+
 /* Hoy */
 
 .hoy .pantalla__contenido {
@@ -186,6 +232,19 @@
 .hoy__fecha {
   font-size: 0.875rem;
   line-height: 1.25rem;
+}
+
+.hoy__saludo {
+  margin: 0;
+  font-size: var(--miga-texto-cuerpo-compacto-tamano);
+  line-height: var(--miga-texto-cuerpo-compacto-interlineado);
+  font-weight: 600;
+  color: var(--miga-color-primario);
+}
+
+.hoy__completar {
+  align-self: flex-start;
+  text-align: left;
 }
 
 .hoy__resumen {

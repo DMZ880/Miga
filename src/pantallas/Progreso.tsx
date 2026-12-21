@@ -31,12 +31,12 @@ export interface PropsProgreso {
   onVerDia: (dia: string) => void
 }
 
-function Cifra({ titulo, valor, detalle }: { titulo: string; valor: string; detalle: string }) {
+function Cifra({ titulo, valor, detalle }: { titulo: string; valor: string; detalle?: string }) {
   return (
     <div className="progreso__cifra">
       <span className="texto-pequeno texto-secundario">{titulo}</span>
       <strong className="texto-cifra cifras">{valor}</strong>
-      <span className="texto-pequeno texto-secundario cifras">{detalle}</span>
+      {detalle && <span className="texto-pequeno texto-secundario cifras">{detalle}</span>}
     </div>
   )
 }
@@ -99,7 +99,7 @@ export function Progreso({
       <Tarjeta className="progreso__grafico" aria-busy={comidas === undefined}>
         <GraficoKcal
           dias={progreso.dias}
-          objetivo={objetivos.kcal}
+          objetivo={objetivos?.kcal}
           hoy={hoy}
           media={media.kcal}
           onDia={periodo === 'semana' ? onVerDia : undefined}
@@ -115,18 +115,20 @@ export function Progreso({
             <Cifra
               titulo={t.mediaKcal}
               valor={formatoKcal(media.kcal)}
-              detalle={t.deKcal(formatoKcal(objetivos.kcal))}
+              {...(objetivos ? { detalle: t.deKcal(formatoKcal(objetivos.kcal)) } : {})}
             />
             <Cifra
               titulo={t.mediaProteina}
               valor={`${formatoGramos(media.proteinas)} ${textos.comun.g}`}
-              detalle={t.deGramos(formatoGramos(objetivos.proteinas))}
+              {...(objetivos ? { detalle: t.deGramos(formatoGramos(objetivos.proteinas)) } : {})}
             />
-            <Cifra
-              titulo={t.diasObjetivo}
-              valor={formatoEntero(progreso.cumplidos)}
-              detalle={t.deDias(formatoEntero(progreso.diasCerrados))}
-            />
+            {objetivos && (
+              <Cifra
+                titulo={t.diasObjetivo}
+                valor={formatoEntero(progreso.cumplidos)}
+                detalle={t.deDias(formatoEntero(progreso.diasCerrados))}
+              />
+            )}
           </div>
 
           <Tarjeta
@@ -137,16 +139,18 @@ export function Progreso({
             <h2 id="titulo-macros-media" className="titular texto-titulo-3">
               {t.macros}
             </h2>
-            <BarraMacro macro="proteinas" valor={media.proteinas} meta={objetivos.proteinas} />
+            <BarraMacro macro="proteinas" valor={media.proteinas} meta={objetivos?.proteinas} />
             <BarraMacro
               macro="carbohidratos"
               valor={media.carbohidratos}
-              meta={objetivos.carbohidratos}
+              meta={objetivos?.carbohidratos}
             />
-            <BarraMacro macro="grasas" valor={media.grasas} meta={objetivos.grasas} />
+            <BarraMacro macro="grasas" valor={media.grasas} meta={objetivos?.grasas} />
           </Tarjeta>
 
-          <p className="texto-pequeno texto-secundario">{t.ayuda}</p>
+          <p className="texto-pequeno texto-secundario">
+            {objetivos ? t.ayuda : t.ayudaSinObjetivo}
+          </p>
         </>
       )}
     </Pantalla>

@@ -3,7 +3,8 @@ import type { Nutrientes } from '../../worker/src/analisis/contrato.ts'
 import type { Comida } from '../datos/almacen.ts'
 import { formatoFechaLarga } from '../formato/numeros.ts'
 import { textos } from '../i18n/es.ts'
-import type { Perfil } from '../nutricion/objetivos.ts'
+import { metasDe, sugerir, type Perfil } from '../nutricion/objetivos.ts'
+import { saludo } from '../seguimiento/presentacion.ts'
 import { BarraNavegacion, type Seccion } from '../ui/BarraNavegacion.tsx'
 import { Boton, BotonIcono } from '../ui/Boton.tsx'
 import { FilaComida } from '../ui/FilaComida.tsx'
@@ -40,6 +41,10 @@ export function Hoy({
   onAbrir,
   onIr,
 }: PropsHoy) {
+  // Sin objetivo por falta de datos se invita a completarlos; por otros motivos, no se insiste
+  const sugerencia = sugerir(perfil.objetivo, perfil.datos, perfil.situaciones)
+  const faltanDatos =
+    !metasDe(perfil) && (sugerencia.tipo === 'calculada' || sugerencia.motivo === 'faltanDatos')
   return (
     <Pantalla
       className="hoy"
@@ -62,6 +67,7 @@ export function Hoy({
     >
       <header className="hoy__cabecera">
         <div>
+          <p className="hoy__saludo">{saludo(fecha, perfil.apodo)}</p>
           <h1 className="titular texto-titulo-1">{t.titulo}</h1>
           <p className="texto-secundario hoy__fecha">{formatoFechaLarga(fecha)}</p>
         </div>
@@ -69,6 +75,11 @@ export function Hoy({
       </header>
 
       <ResumenDia perfil={perfil} total={total} etiqueta={t.resumen} />
+      {faltanDatos && (
+        <Boton variante="texto" className="hoy__completar" onClick={onPerfil}>
+          {t.completarPerfil}
+        </Boton>
+      )}
 
       <section aria-labelledby="titulo-comidas" className="hoy__comidas">
         <h2 id="titulo-comidas" className="titular texto-titulo-3">

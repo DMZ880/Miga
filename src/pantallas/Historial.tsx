@@ -3,7 +3,7 @@ import type { Comida } from '../datos/almacen.ts'
 import { claveDia } from '../datos/fechas.ts'
 import { formatoKcal } from '../formato/numeros.ts'
 import { textos } from '../i18n/es.ts'
-import type { Perfil } from '../nutricion/objetivos.ts'
+import { metasDe, type Perfil } from '../nutricion/objetivos.ts'
 import { agruparPorDia, diasDeSemana, resumenDia, sumarDias } from '../seguimiento/dias.ts'
 import { nombreDia, nombreSemana, textoEstado } from '../seguimiento/presentacion.ts'
 import { progresoDe, rangoDe } from '../seguimiento/progreso.ts'
@@ -54,6 +54,7 @@ export function Historial({
   const abiertoPorDefecto = dias.find((dia) => grupos.has(dia))
   const diaAbierto = abierto === undefined ? abiertoPorDefecto : abierto
   const progreso = progresoDe(comidas ?? [], rangoDe('semana', lunes), perfil, hoy)
+  const objetivo = metasDe(perfil)?.kcal
 
   return (
     <Pantalla
@@ -95,7 +96,7 @@ export function Historial({
       >
         <GraficoKcal
           dias={progreso.dias}
-          objetivo={perfil.kcalObjetivo}
+          objetivo={objetivo}
           hoy={hoy}
           media={progreso.media.kcal}
           onDia={onVerDia}
@@ -110,9 +111,10 @@ export function Historial({
       <ul className="historial__dias" aria-busy={comidas === undefined}>
         {dias.map((dia) => {
           const delDia = grupos.get(dia) ?? []
-          const resumen = resumenDia(delDia, perfil.kcalObjetivo, dia === claveDia(hoy))
-          const objetivo = perfil.kcalObjetivo
-          const proporcion = objetivo > 0 ? Math.min(1, resumen.total.kcal / objetivo) : 0
+          const resumen = resumenDia(delDia, objetivo, dia === claveDia(hoy))
+          const proporcion =
+            objetivo !== undefined && objetivo > 0 ? Math.min(1, resumen.total.kcal / objetivo) : 0
+          const estado = textoEstado(resumen.estado)
           const estaAbierto = diaAbierto === dia && delDia.length > 0
           const idLista = `comidas-${dia}`
           const contenido = (
@@ -120,19 +122,23 @@ export function Historial({
               <span className="dia-historial__fila">
                 <strong>{nombreDia(dia, hoy)}</strong>
                 <span className="cifras">
-                  {t.kcalDe(formatoKcal(resumen.total.kcal), formatoKcal(objetivo))}
+                  {objetivo === undefined
+                    ? `${formatoKcal(resumen.total.kcal)} ${textos.comun.kcal}`
+                    : t.kcalDe(formatoKcal(resumen.total.kcal), formatoKcal(objetivo))}
                 </span>
               </span>
-              <span className="dia-historial__pista" aria-hidden="true">
-                <span
-                  className="dia-historial__relleno"
-                  style={{ width: `${String(proporcion * 100)}%` }}
-                />
-              </span>
+              {objetivo !== undefined && (
+                <span className="dia-historial__pista" aria-hidden="true">
+                  <span
+                    className="dia-historial__relleno"
+                    style={{ width: `${String(proporcion * 100)}%` }}
+                  />
+                </span>
+              )}
               <span className="texto-pequeno texto-secundario">
                 {delDia.length > 0
-                  ? `${textos.estadoDia.comidas(delDia.length)} · ${textoEstado(resumen.estado)}`
-                  : textoEstado(resumen.estado)}
+                  ? [textos.estadoDia.comidas(delDia.length), estado].filter(Boolean).join(' · ')
+                  : estado}
               </span>
             </span>
           )

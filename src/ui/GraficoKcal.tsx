@@ -9,7 +9,8 @@ const t = textos.progreso
 
 export interface PropsGraficoKcal {
   dias: readonly DiaProgreso[]
-  objetivo: number
+  /** Sin objetivo no se dibuja la línea. */
+  objetivo: number | undefined
   hoy: Date
   /** Media del periodo, para el resumen que leen los lectores de pantalla. */
   media: number
@@ -50,14 +51,18 @@ export function GraficoKcal({ dias, objetivo, hoy, media, onDia }: PropsGraficoK
       aria-label={t.grafico}
     >
       <figcaption className="solo-lectores">
-        {t.resumenGrafico(formatoKcal(media), formatoKcal(objetivo))}
+        {objetivo === undefined
+          ? t.resumenGraficoSinObjetivo(formatoKcal(media))
+          : t.resumenGrafico(formatoKcal(media), formatoKcal(objetivo))}
       </figcaption>
       <div className="grafico__area">
-        <div className="grafico__objetivo" style={{ bottom: alto(objetivo) }} aria-hidden="true">
-          <span className="grafico__objetivo-texto cifras">
-            {t.objetivo(formatoKcal(objetivo))}
-          </span>
-        </div>
+        {objetivo !== undefined && (
+          <div className="grafico__objetivo" style={{ bottom: alto(objetivo) }} aria-hidden="true">
+            <span className="grafico__objetivo-texto cifras">
+              {t.objetivo(formatoKcal(objetivo))}
+            </span>
+          </div>
+        )}
         <ol className="grafico__barras" aria-hidden={onDia ? undefined : true}>
           {dias.map((d) => {
             const clase = [
