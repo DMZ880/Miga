@@ -643,3 +643,138 @@ select.campo__control {
   font-size: var(--miga-texto-pequeno-tamano);
   line-height: var(--miga-texto-pequeno-interlineado);
 }
+
+/* Gráfico de kcal por día */
+
+.grafico {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--miga-espacio-2);
+}
+
+.grafico__area {
+  position: relative;
+  height: 9rem;
+  margin-top: var(--miga-espacio-5);
+}
+
+.grafico__objetivo {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 2px dashed var(--miga-color-texto-2);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.grafico__objetivo-texto {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  padding-inline: 6px;
+  border-radius: var(--miga-radio-pastilla);
+  background: var(--miga-color-superficie);
+  color: var(--miga-color-texto-2);
+  font-size: var(--miga-texto-mini-tamano);
+  line-height: var(--miga-texto-mini-interlineado);
+  font-weight: var(--miga-texto-mini-peso);
+}
+
+.grafico__barras,
+.grafico__etiquetas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+.grafico__barras {
+  height: 100%;
+  align-items: end;
+  border-bottom: 1px solid var(--miga-color-borde);
+}
+
+.grafico--semana .grafico__barras,
+.grafico--semana .grafico__etiquetas {
+  gap: var(--miga-espacio-2);
+}
+
+.grafico--mes .grafico__barras,
+.grafico--mes .grafico__etiquetas {
+  gap: 2px;
+}
+
+.grafico__columna {
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.grafico__boton {
+  width: 100%;
+  height: 100%;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-radius: var(--miga-radio-xs) var(--miga-radio-xs) 0 0;
+}
+
+.grafico__boton:focus-visible {
+  outline: 2px solid var(--miga-color-primario);
+  outline-offset: 2px;
+}
+
+.grafico__barra {
+  display: block;
+  width: 100%;
+  max-width: 2rem;
+  min-height: 3px;
+  border-radius: 6px 6px 0 0;
+  background: var(--miga-color-primario);
+  transition: height var(--miga-duracion-normal) var(--miga-curva);
+}
+
+.grafico--mes .grafico__barra {
+  border-radius: 3px 3px 0 0;
+}
+
+.grafico__columna--vacia .grafico__barra {
+  height: 3px;
+  background: var(--miga-color-borde);
+}
+
+.grafico__columna--futura .grafico__barra {
+  visibility: hidden;
+}
+
+.grafico__etiquetas li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--miga-color-texto-2);
+  font-size: var(--miga-texto-mini-tamano);
+  line-height: var(--miga-texto-mini-interlineado);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.grafico--mes .grafico__etiquetas li {
+  align-items: flex-start;
+  overflow: visible;
+}
+
+.grafico__numero {
+  font-weight: 400;
+}
+
+.grafico__etiquetas .grafico__etiqueta--hoy {
+  color: var(--miga-color-texto);
+  font-weight: 700;
+}

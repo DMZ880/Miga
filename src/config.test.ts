@@ -25,6 +25,18 @@ describe('leerConfig', () => {
     })
   })
 
+  it('el cliente de Google es opcional y activa la copia en la nube', () => {
+    const conGoogle = leerConfig({
+      ...COMPLETO,
+      VITE_GOOGLE_WEB_CLIENT_ID: ' 123-abc.apps.googleusercontent.com ',
+    })
+    expect(conGoogle.ok && conGoogle.config.clienteWebGoogle).toBe(
+      '123-abc.apps.googleusercontent.com',
+    )
+    const sinGoogle = leerConfig({ ...COMPLETO, VITE_GOOGLE_WEB_CLIENT_ID: '' })
+    expect(sinGoogle.ok && sinGoogle.config).not.toHaveProperty('clienteWebGoogle')
+  })
+
   it('dice qué variables faltan o están vacías', () => {
     expect(
       leerConfig({ ...COMPLETO, VITE_WORKER_URL: ' ', VITE_FIREBASE_APP_ID: undefined }),

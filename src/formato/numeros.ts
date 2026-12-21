@@ -13,6 +13,7 @@ const fechaLarga = new Intl.DateTimeFormat(LOCALE, {
 })
 const diaSemana = new Intl.DateTimeFormat(LOCALE, { weekday: 'long' })
 const diaMes = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'long' })
+const mes = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric' })
 const hora = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit' })
 
 /** Kilocalorías: siempre enteras. */
@@ -53,6 +54,11 @@ export function formatoDiaSemana(fecha: Date): string {
 /** «20 de diciembre». */
 export function formatoDiaMes(fecha: Date): string {
   return diaMes.format(fecha)
+}
+
+/** «diciembre de 2026». */
+export function formatoMes(fecha: Date): string {
+  return mes.format(fecha)
 }
 
 /** Primera letra en mayúscula: «Jueves 17». */

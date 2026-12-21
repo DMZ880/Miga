@@ -186,6 +186,49 @@ describe('historial y favoritos', () => {
   })
 })
 
+describe('copia en la nube', () => {
+  it('vuelca todo y lo sustituye en otra base de datos', async () => {
+    const { almacen: origen } = nuevoAlmacen()
+    await origen.guardarPerfil(perfilInicial())
+    await origen.guardarComida(comida('a', '2026-12-19T13:00:00.000Z'))
+    await origen.guardarReciente('pan con tomate')
+    const volcado = await origen.volcar()
+    expect(volcado.comidas.map((c) => c.id)).toEqual(['a'])
+    expect(volcado.recientes).toEqual(['pan con tomate'])
+
+    const { almacen: destino } = nuevoAlmacen()
+    await destino.guardarComida(comida('vieja', '2026-12-01T13:00:00.000Z'))
+    await destino.guardarUso({ dia: '2026-12-19', usados: 1, limite: 20, restantes: 19 })
+    await destino.reemplazar(volcado)
+
+    expect(await destino.volcar()).toEqual(volcado)
+    expect(await destino.comidasDelDia('2026-12-19')).toHaveLength(1)
+    // El uso del día no forma parte de la copia y se queda como estaba
+    expect((await destino.leerUso())?.usados).toBe(1)
+  })
+
+  it('sin perfil en los datos, quita el que hubiera', async () => {
+    const { almacen } = nuevoAlmacen()
+    await almacen.guardarPerfil(perfilInicial())
+
+    await almacen.reemplazar({ perfil: undefined, comidas: [], favoritos: [], recientes: [] })
+
+    expect(await almacen.leerPerfil()).toBeUndefined()
+  })
+
+  it('recuerda el estado de la copia', async () => {
+    const { almacen } = nuevoAlmacen()
+    expect(await almacen.leerEstadoCopia()).toEqual({ pendiente: false })
+
+    await almacen.guardarEstadoCopia({ ultima: '2026-12-20T10:00:00.000Z', pendiente: true })
+
+    expect(await almacen.leerEstadoCopia()).toEqual({
+      ultima: '2026-12-20T10:00:00.000Z',
+      pendiente: true,
+    })
+  })
+})
+
 describe('migración desde la base de datos de la Fase 2 (versión 1)', () => {
   it('conserva perfil, uso, recientes y comidas, y añade favoritos y el índice de recientes', async () => {
     const nombre = `fase2-${String((nombres += 1))}`

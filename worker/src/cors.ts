@@ -22,7 +22,7 @@ export function estadoOrigen(origen: string | null, permitidos: readonly string[
 export function cabecerasCors(origen: string): Record<string, string> {
   return {
     'access-control-allow-origin': origen,
-    'access-control-allow-methods': 'POST, OPTIONS',
+    'access-control-allow-methods': 'GET, POST, PUT, DELETE, OPTIONS',
     'access-control-allow-headers': 'authorization, content-type',
     'access-control-max-age': '86400',
     vary: 'Origin',

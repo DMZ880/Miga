@@ -1163,6 +1163,70 @@
   margin-left: calc(-1 * var(--miga-espacio-3));
 }
 
+.historial__grafico {
+  display: flex;
+  flex-direction: column;
+  gap: var(--miga-espacio-2);
+}
+
+.historial__progreso {
+  align-self: flex-end;
+  margin: calc(-1 * var(--miga-espacio-2)) calc(-1 * var(--miga-espacio-3));
+}
+
+.tarjeta > h2.perfil__leyenda {
+  margin: 0;
+}
+
+.perfil__uso {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Progreso */
+
+.progreso .pantalla__contenido {
+  gap: var(--miga-espacio-4);
+}
+
+.progreso__grafico {
+  display: flex;
+  flex-direction: column;
+  gap: var(--miga-espacio-3);
+}
+
+.progreso__vacio {
+  margin: 0;
+  text-align: center;
+}
+
+.progreso__cifras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  gap: var(--miga-espacio-2);
+}
+
+.progreso__cifra {
+  background: var(--miga-color-superficie);
+  border: 1px solid var(--miga-color-borde);
+  border-radius: var(--miga-radio-m);
+  padding: var(--miga-espacio-3);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.progreso__macros {
+  display: flex;
+  flex-direction: column;
+  gap: var(--miga-espacio-3);
+}
+
+.progreso__macros h2 {
+  margin: 0;
+}
+
 /* Día y detalle de una comida */
 
 .detalle__favorita--activa {
@@ -1189,4 +1253,42 @@
   margin-right: 6px;
   color: var(--miga-color-primario);
   vertical-align: -3px;
+}
+
+/* Copia en la nube (Perfil) */
+
+.copia {
+  display: flex;
+  flex-direction: column;
+  gap: var(--miga-espacio-2);
+}
+
+.copia__cuenta {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.copia__texto {
+  margin: 0;
+}
+
+.copia__texto--error {
+  color: var(--miga-color-error);
+}
+
+.copia__acciones,
+.copia__confirmar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--miga-espacio-1);
+  margin-top: var(--miga-espacio-2);
+}
+
+.copia .copia__peligro {
+  color: var(--miga-color-error);
+}
+
+.copia__confirmar .copia__peligro {
+  border-color: var(--miga-color-error);
 }

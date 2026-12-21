@@ -4,6 +4,7 @@ import type { Confianza, Nutrientes } from '../../worker/src/analisis/contrato.t
 import type { CodigoErrorCliente } from '../analisis/cliente.ts'
 import type { Momento } from '../nutricion/momentos.ts'
 import type { Actividad, Objetivo, Sexo } from '../nutricion/objetivos.ts'
+import type { Periodo } from '../seguimiento/progreso.ts'
 
 export const es = {
   app: {
@@ -57,6 +58,7 @@ export const es = {
       'Lo corriges si hace falta y lo guardas',
     ],
     empezar: 'Empezar',
+    recuperar: 'Ya usaba Miga: recuperar mi copia',
     aviso: 'Los valores son aproximados y no sustituyen el consejo de un profesional sanitario.',
   },
   perfil: {
@@ -103,6 +105,9 @@ export const es = {
       privacidad: 'Estos datos solo se guardan en tu móvil y sirven para afinar la sugerencia.',
       incompletos: 'Rellena edad, peso y altura para calcular la sugerencia.',
     },
+    analisis: 'Análisis con IA',
+    analisisAyuda:
+      'Cada foto o descripción analizada gasta uno. Repetir una comida o un favorito no gasta ninguno. El contador vuelve a empezar cada día.',
     guardarEmpezar: 'Guardar y empezar',
     guardar: 'Guardar',
   },
@@ -133,11 +138,46 @@ export const es = {
     verDia: 'Ver el resumen del día',
     repetir: (plato: string) => `Repetir ${plato} hoy`,
     vacio: 'Esta semana no hay comidas guardadas.',
+    grafico: 'Calorías de la semana',
+    verProgreso: 'Ver progreso',
+  },
+  progreso: {
+    titulo: 'Progreso',
+    volver: 'Volver al historial',
+    periodo: 'Periodo',
+    periodos: { semana: 'Semana', mes: 'Mes' } satisfies Record<Periodo, string>,
+    anterior: { semana: 'Semana anterior', mes: 'Mes anterior' } satisfies Record<Periodo, string>,
+    siguiente: { semana: 'Semana siguiente', mes: 'Mes siguiente' } satisfies Record<
+      Periodo,
+      string
+    >,
+    grafico: 'Calorías por día',
+    objetivo: (kcal: string) => `Objetivo ${kcal}`,
+    /** Iniciales de lunes a domingo, debajo de las barras de la semana. */
+    inicialesDias: ['L', 'M', 'X', 'J', 'V', 'S', 'D'],
+    barra: (dia: string, kcal: string) => `${dia}: ${kcal} kcal`,
+    barraVacia: (dia: string) => `${dia}: sin comidas`,
+    resumenGrafico: (media: string, objetivo: string) =>
+      `Media de ${media} kcal al día frente a un objetivo de ${objetivo} kcal`,
+    mediaKcal: 'Media diaria',
+    mediaProteina: 'Proteína media',
+    diasObjetivo: 'Días en el objetivo',
+    deKcal: (objetivo: string) => `de ${objetivo} kcal`,
+    deGramos: (objetivo: string) => `de ${objetivo} g`,
+    deDias: (total: string) => `de ${total}`,
+    ayuda:
+      'Las medias cuentan los días ya terminados con comidas apuntadas. Un día está en el objetivo si queda a menos de un 5 % de tus kcal.',
+    macros: 'Macros de media al día',
+    vacio: {
+      semana: 'Esta semana no hay comidas guardadas.',
+      mes: 'Este mes no hay comidas guardadas.',
+    } satisfies Record<Periodo, string>,
   },
   dia: {
     anterior: 'Día anterior',
     siguiente: 'Día siguiente',
     volver: 'Volver al historial',
+    volverProgreso: 'Volver al progreso',
     resumen: 'Calorías y macros del día',
     comidas: 'Comidas del día',
     vacio: 'Ese día no guardaste ninguna comida.',
@@ -165,6 +205,44 @@ export const es = {
     anadirA: (plato: string) => `Añadir ${plato} a hoy`,
     marcar: (plato: string) => `Guardar ${plato} en favoritos`,
     quitar: (plato: string) => `Quitar ${plato} de favoritos`,
+  },
+  copia: {
+    titulo: 'Copia en la nube',
+    explicacion:
+      'Guarda tus comidas, favoritos y objetivos en tu cuenta de Google para recuperarlos si cambias de móvil. Las fotos no se copian.',
+    activar: 'Activar con Google',
+    conectando: 'Conectando…',
+    conectada: (email: string) => `Conectada con ${email}`,
+    conectadaSinEmail: 'Conectada con tu cuenta de Google',
+    ultima: (cuando: string) => `Última copia: ${cuando}`,
+    hoyA: (hora: string) => `hoy a las ${hora}`,
+    ayerA: (hora: string) => `ayer a las ${hora}`,
+    diaA: (dia: string, hora: string) => `${dia} a las ${hora}`,
+    sinCopia: 'Aún no se ha hecho ninguna copia.',
+    pendiente: 'Hay cambios sin copiar.',
+    subiendo: 'Copiando…',
+    error: 'No se ha podido hacer la copia. Se volverá a intentar.',
+    automatica: 'Se copia sola tras cada cambio y al salir de la app.',
+    copiarAhora: 'Hacer copia ahora',
+    desconectar: 'Desconectar',
+    desconectarAyuda: 'La copia se queda en tu cuenta y lo que hay en este móvil, también.',
+    borrar: 'Borrar la copia de la nube',
+    confirmarBorrar:
+      'Se borrará la copia de tu cuenta de Google y se desconectará. Lo que hay en este móvil se queda.',
+    siBorrar: 'Sí, borrar la copia',
+    noBorrar: 'Cancelar',
+    avisos: {
+      recuperada: (n: number) =>
+        n === 1 ? 'Copia recuperada: 1 comida' : `Copia recuperada: ${String(n)} comidas`,
+      recuperadaSinNuevas: 'Copia recuperada',
+      activada: 'Copia en la nube activada',
+      sinCopia: 'Esa cuenta no tenía copia. A partir de ahora se guardará en ella.',
+      borrada: 'Copia de la nube borrada',
+      desconectada: 'Cuenta de Google desconectada',
+      red: 'Sin conexión. Inténtalo de nuevo.',
+      otro: 'No se ha podido conectar con Google. Inténtalo de nuevo.',
+      noBorrada: 'No se ha podido borrar la copia. Inténtalo de nuevo.',
+    },
   },
   avisos: {
     anadidoA: (momento: string) => `Añadido a ${momento}`,

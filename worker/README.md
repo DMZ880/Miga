@@ -23,6 +23,8 @@ La foto solo vive en memoria mientras dura la petición: el Worker no la guarda 
 
 - `200` `{ analisis: { plato, alimentos[], confianza }, total, uso: { usados, limite, restantes } }`
 - Errores: `{ error: { codigo } }` con `no_autorizado` (401), `peticion_no_valida` (400), `limite_diario` (429, incluye `uso`), `origen_no_permitido` (403), `ia_saturada` (503), `ia_no_disponible` (502), `error_interno` (500).
+- `GET /uso` → `{ uso: { usados, limite, restantes } }`: los análisis de hoy sin gastar ninguno (con el mismo `Authorization`). La app lo pregunta una vez al día para mostrar lo que queda antes del primer análisis. Un Worker sin esta ruta responde 404 y la app simplemente no lo muestra hasta analizar.
+- `GET /copia`, `PUT /copia` y `DELETE /copia`: la copia en la nube de la app, solo con una sesión de Google (si no, `cuenta_necesaria`, 403). `PUT` recibe un objeto JSON con `version` (hasta 8 MB; si no, `copia_demasiado_grande`, 413) y devuelve `{ actualizada, bytes }`; `GET` devuelve `{ copia: { actualizada, bytes, datos } }` o `{ copia: null }`. El Worker no interpreta los datos: los guarda en D1 (tablas `copias` y `copias_partes`) partidos en trozos, en una sola transacción. Ver [`docs/copia.md`](../docs/copia.md).
 - `GET /salud` → `{ ok: true }` (sin autenticación, para comprobar el despliegue).
 
 El contrato está en [`src/analisis/contrato.ts`](src/analisis/contrato.ts) y la app importa sus tipos.

@@ -3,6 +3,9 @@
 import type { Alimento, PeticionAnalisis } from '../worker/src/analisis/contrato.ts'
 import { sumarNutrientes } from '../worker/src/analisis/validacion.ts'
 import type { ResultadoAnalisis } from './analisis/cliente.ts'
+import type { Cuenta } from './auth/sesion.ts'
+import type { CopiaBajada } from './copia/cliente.ts'
+import type { ServiciosCopia } from './copia/servicio.ts'
 import type { Servicios } from './servicios.ts'
 
 const ARROZ: Alimento = {
@@ -50,11 +53,58 @@ const PIMIENTO: Alimento = {
   azucares: 2.6,
 }
 
+const esperar = (ms: number) =>
+  new Promise<void>((resolver) => {
+    setTimeout(resolver, ms)
+  })
+
+/**
+ * Copia en la nube en memoria (se pierde al recargar). Para probar «Recuperar» con datos,
+ * guarda antes una copia en sessionStorage con la clave `miga-copia-falsa`.
+ */
+function copiaFalsa(): ServiciosCopia {
+  let cuenta: Cuenta | null = null
+  let guardada: CopiaBajada | null = null
+  const previa = sessionStorage.getItem('miga-copia-falsa')
+  if (previa) guardada = JSON.parse(previa) as CopiaBajada
+  return {
+    cuenta: () => Promise.resolve(cuenta),
+    async entrar() {
+      await esperar(600)
+      cuenta = { email: 'prueba@ejemplo.com', nombre: 'Prueba' }
+      return { ok: true, entrada: { cuenta, cambioDeCuenta: guardada !== null } }
+    },
+    salir() {
+      cuenta = null
+      return Promise.resolve()
+    },
+    async subir(datos) {
+      await esperar(800)
+      const json = JSON.stringify(datos)
+      guardada = { datos, actualizada: new Date().toISOString(), bytes: json.length }
+      sessionStorage.setItem('miga-copia-falsa', JSON.stringify(guardada))
+      return { ok: true, valor: { actualizada: guardada.actualizada, bytes: guardada.bytes } }
+    },
+    async bajar() {
+      await esperar(600)
+      return { ok: true, valor: guardada }
+    },
+    async borrar() {
+      await esperar(400)
+      guardada = null
+      sessionStorage.removeItem('miga-copia-falsa')
+      return { ok: true, valor: null }
+    },
+  }
+}
+
 export function serviciosFalsos(): Servicios {
   let usados = 0
   const limite = 20
   return {
     precalentar: () => undefined,
+    copia: copiaFalsa(),
+    consultarUso: () => Promise.resolve({ usados, limite, restantes: limite - usados }),
     analizar: (peticion: PeticionAnalisis, signal?: AbortSignal) =>
       new Promise<ResultadoAnalisis>((resolver) => {
         const temporizador = setTimeout(() => {

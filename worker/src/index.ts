@@ -1,5 +1,6 @@
 import { crearManejador } from './app.ts'
 import { clavesFirebaseRemotas, verificarTokenFirebase } from './auth/firebase.ts'
+import { CopiaNube } from './copia/copia-nube.ts'
 import { leerOrigenes } from './cors.ts'
 import { ProveedorGemini } from './ia/gemini.ts'
 import { diaEnZona, LimiteDiario } from './limite/limite-diario.ts'
@@ -39,6 +40,7 @@ export default {
           claves: clavesFirebase,
         }),
       limite: limiteDe(env),
+      copia: new CopiaNube(env.DB),
       // Se crea al analizar: si falta la clave, falla ese análisis (502) y no todo el Worker
       ia: {
         analizarTexto: (texto) => gemini(env).analizarTexto(texto),

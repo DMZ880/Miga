@@ -11,7 +11,14 @@ export interface BaseDatos {
 export interface Sentencia {
   bind(...valores: unknown[]): Sentencia
   first<T = Record<string, unknown>>(): Promise<T | null>
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- la misma firma que D1
+  all<T = Record<string, unknown>>(): Promise<{ results: T[] }>
   run(): Promise<unknown>
+}
+
+/** Con `batch`: varias sentencias en una sola transacción (todas o ninguna). */
+export interface BaseDatosTransaccional extends BaseDatos {
+  batch(sentencias: Sentencia[]): Promise<unknown[]>
 }
 
 /** Fecha AAAA-MM-DD de un instante en una zona horaria IANA (p. ej. "Europe/Madrid"). */

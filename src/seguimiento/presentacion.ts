@@ -1,6 +1,12 @@
 // Textos del historial que dependen de la fecha o del resumen del día.
 import { claveDia } from '../datos/fechas.ts'
-import { formatoDiaMes, formatoDiaSemana, formatoKcal, mayuscula } from '../formato/numeros.ts'
+import {
+  formatoDiaMes,
+  formatoDiaSemana,
+  formatoKcal,
+  formatoMes,
+  mayuscula,
+} from '../formato/numeros.ts'
 import { textos } from '../i18n/es.ts'
 import { fechaDeClave, sumarDias, type EstadoDia } from './dias.ts'
 
@@ -35,4 +41,9 @@ export function textoEstado(estado: EstadoDia): string {
     case 'encima':
       return e.encima(formatoKcal(estado.kcal))
   }
+}
+
+/** «Diciembre de 2026». */
+export function nombreMes(fecha: Date): string {
+  return mayuscula(formatoMes(fecha))
 }

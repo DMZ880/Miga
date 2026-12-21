@@ -11,6 +11,7 @@ import {
   type Favorito,
   type Plantilla,
 } from './datos/almacen.ts'
+import { GestorCopia, observarCambios, type EstadoNube } from './copia/gestor.ts'
 import { claveDia } from './datos/fechas.ts'
 import { borradorDeAnalisis, comidaDeBorrador, restablecer } from './flujo/borrador.ts'
 import type { Borrador, Entrada } from './flujo/tipos.ts'
@@ -29,9 +30,11 @@ import { Favoritos } from './pantallas/Favoritos.tsx'
 import { Historial } from './pantallas/Historial.tsx'
 import { Hoy } from './pantallas/Hoy.tsx'
 import { PantallaPerfil } from './pantallas/Perfil.tsx'
+import { Progreso } from './pantallas/Progreso.tsx'
 import { Resultado } from './pantallas/Resultado.tsx'
 import { Texto } from './pantallas/Texto.tsx'
 import { fechaDeClave, lunesDe, sumarDias } from './seguimiento/dias.ts'
+import { desplazarPeriodo, rangoDe, type Periodo } from './seguimiento/progreso.ts'
 import {
   comidaRepetida,
   favoritoDe,
@@ -42,6 +45,7 @@ import {
 import { estadoServicios, type Servicios } from './servicios.ts'
 import { AvisoEmergente } from './ui/AvisoEmergente.tsx'
 import type { Seccion } from './ui/BarraNavegacion.tsx'
+import { SeccionCopia } from './ui/SeccionCopia.tsx'
 
 /** Cuántas comidas recientes se miran para sugerir las repetidas. */
 const COMIDAS_PARA_SUGERIR = 300
@@ -60,12 +64,17 @@ type Vista =
   | { nombre: 'correccion'; borrador: Borrador }
   | { nombre: 'historial' }
   | { nombre: 'favoritos' }
-  | { nombre: 'dia'; dia: string }
+  | { nombre: 'dia'; dia: string; desde: VueltaDia }
+  | { nombre: 'progreso'; periodo: Periodo; inicio: string }
   | { nombre: 'detalle'; comida: Comida; desde: Vuelta }
   | { nombre: 'editar'; comida: Comida; alimentos: AlimentoEditable[]; desde: Vuelta }
 
+/** Adónde vuelve el resumen de un día: al historial o al progreso desde el que se abrió. */
+type VueltaDia = { nombre: 'historial' } | { nombre: 'progreso'; periodo: Periodo; inicio: string }
+
 /** Adónde vuelve el detalle de una comida. */
-type Vuelta = { nombre: 'hoy' } | { nombre: 'historial' } | { nombre: 'dia'; dia: string }
+type Vuelta =
+  { nombre: 'hoy' } | { nombre: 'historial' } | { nombre: 'dia'; dia: string; desde: VueltaDia }
 
 /** Lo que hace «Deshacer» en un aviso. */
 type Reversion =
@@ -123,7 +132,20 @@ export function App() {
 }
 
 function Miga({ servicios }: { servicios: Servicios }) {
-  const [almacen] = useState<Almacen>(() => crearAlmacen())
+  const [estadoNube, setEstadoNube] = useState<EstadoNube>({ tipo: 'cargando' })
+  const [ocupadoCopia, setOcupadoCopia] = useState(false)
+  // La copia en la nube se entera de cada cambio porque el almacén avisa al escribir
+  const [{ almacen, gestor }] = useState<{ almacen: Almacen; gestor: GestorCopia | null }>(() => {
+    const base = crearAlmacen()
+    if (!servicios.copia) return { almacen: base, gestor: null }
+    const nuevo = new GestorCopia(servicios.copia, base, { alCambiarEstado: setEstadoNube })
+    return {
+      almacen: observarCambios(base, () => {
+        nuevo.marcarCambio()
+      }),
+      gestor: nuevo,
+    }
+  })
   const [vista, setVista] = useState<Vista>({ nombre: 'cargando' })
   const [perfil, setPerfil] = useState<Perfil | null>(null)
   const [fecha, setFecha] = useState(() => new Date())
@@ -170,6 +192,13 @@ function Miga({ servicios }: { servicios: Servicios }) {
   const comidasDia = useCarga(diaVisto && `dia:${diaVisto}`, version, () =>
     almacen.comidasDelDia(diaVisto ?? ''),
   )
+  const rangoProgreso =
+    vista.nombre === 'progreso' ? rangoDe(vista.periodo, fechaDeClave(vista.inicio)) : null
+  const comidasProgreso = useCarga(
+    rangoProgreso && `progreso:${rangoProgreso.desde}:${rangoProgreso.hasta}`,
+    version,
+    () => almacen.comidasEntre(rangoProgreso?.desde ?? '', rangoProgreso?.hasta ?? ''),
+  )
   const comidasParaSugerir = useCarga(
     vista.nombre === 'favoritos' ? 'recientes' : null,
     version,
@@ -207,6 +236,34 @@ function Miga({ servicios }: { servicios: Servicios }) {
     }
   }, [almacen, servicios])
 
+  // Copia en la nube: estado al abrir y subida de lo pendiente al pasar a segundo plano
+  useEffect(() => {
+    if (!gestor) return
+    void gestor.iniciar().catch(console.error)
+    const escucha = AppNativa.addListener('pause', () => {
+      void gestor.subirAhora()
+    })
+    return () => {
+      gestor.detener()
+      void escucha.then((e) => e.remove())
+    }
+  }, [gestor])
+
+  /** Tras recuperar una copia: vuelve a leer todo lo que se muestra. */
+  const recargarTodo = useCallback(async () => {
+    const [guardado, textosRecientes, guardados] = await Promise.all([
+      almacen.leerPerfil(),
+      almacen.leerRecientes(),
+      almacen.leerFavoritos(),
+    ])
+    setPerfil(guardado ?? null)
+    setRecientes(textosRecientes)
+    setFavoritos(guardados)
+    setVersion((v) => v + 1)
+    await recargarHoy()
+    return guardado
+  }, [almacen, recargarHoy])
+
   const irAHoy = useCallback(() => {
     analisisEnCurso.current?.abort()
     analisisEnCurso.current = null
@@ -223,6 +280,18 @@ function Miga({ servicios }: { servicios: Servicios }) {
     },
     [almacen],
   )
+
+  // Lo que queda del límite diario se pregunta al Worker una vez al día (al abrir la app o al
+  // pasar la medianoche), para mostrarlo antes del primer análisis. Cada análisis lo actualiza.
+  const usoConsultado = useRef<string | null>(null)
+  useEffect(() => {
+    const dia = claveDia(fecha)
+    if (vista.nombre === 'cargando' || usoConsultado.current === dia) return
+    usoConsultado.current = dia
+    void servicios.consultarUso().then((actual) => {
+      if (actual && claveDia(new Date()) === dia) registrarUso(actual)
+    })
+  }, [fecha, vista.nombre, servicios, registrarUso])
 
   const pedirAnalisis = useCallback(
     async (peticion: PeticionAnalisis, signal?: AbortSignal) => {
@@ -302,6 +371,69 @@ function Miga({ servicios }: { servicios: Servicios }) {
       setErrorGuardado(textos.datos.noGuardado)
     } finally {
       setGuardando(false)
+    }
+  }
+
+  /**
+   * Entra con Google y recupera la copia de esa cuenta (juntándola con lo del móvil).
+   * Desde la bienvenida, si la copia trae perfil se va directo a «Hoy».
+   */
+  const activarCopia = async (desdeBienvenida: boolean) => {
+    if (!gestor || ocupadoCopia) return
+    setOcupadoCopia(true)
+    try {
+      const resultado = await gestor.activar()
+      if (!resultado.ok) {
+        if (resultado.error !== 'cancelado') {
+          mostrarAviso({ mensaje: textos.copia.avisos[resultado.error], error: true })
+        }
+        return
+      }
+      const guardado = await recargarTodo()
+      const a = textos.copia.avisos
+      let mensaje: string
+      if (resultado.comidasRecuperadas > 0) mensaje = a.recuperada(resultado.comidasRecuperadas)
+      else if (resultado.habiaCopia) mensaje = a.recuperadaSinNuevas
+      else mensaje = desdeBienvenida ? a.sinCopia : a.activada
+      mostrarAviso({ mensaje })
+      if (desdeBienvenida) {
+        if (guardado) irAHoy()
+        else setVista({ nombre: 'perfil', primeraVez: true })
+      }
+    } catch (error) {
+      fallo(error, textos.copia.avisos.otro)
+    } finally {
+      setOcupadoCopia(false)
+    }
+  }
+
+  const desconectarCopia = async () => {
+    if (!gestor) return
+    setOcupadoCopia(true)
+    try {
+      await gestor.desconectar()
+      mostrarAviso({ mensaje: textos.copia.avisos.desconectada })
+    } catch (error) {
+      fallo(error, textos.copia.avisos.otro)
+    } finally {
+      setOcupadoCopia(false)
+    }
+  }
+
+  const borrarCopiaNube = async () => {
+    if (!gestor) return
+    setOcupadoCopia(true)
+    try {
+      const borrada = await gestor.borrarNube()
+      mostrarAviso(
+        borrada
+          ? { mensaje: textos.copia.avisos.borrada }
+          : { mensaje: textos.copia.avisos.noBorrada, error: true },
+      )
+    } catch (error) {
+      fallo(error, textos.copia.avisos.noBorrada)
+    } finally {
+      setOcupadoCopia(false)
     }
   }
 
@@ -398,6 +530,18 @@ function Miga({ servicios }: { servicios: Servicios }) {
     setErrorGuardado(undefined)
     if (desde.nombre === 'hoy') irAHoy()
     else setVista(desde)
+  }
+
+  const volverDeDia = (dia: string, desde: VueltaDia) => {
+    if (desde.nombre === 'historial') {
+      // El historial se queda en la semana del día que se estaba viendo
+      setLunesHistorial(claveDia(lunesDe(fechaDeClave(dia))))
+    }
+    setVista(desde)
+  }
+
+  const abrirProgreso = (periodo: Periodo, fechaDelPeriodo: Date) => {
+    setVista({ nombre: 'progreso', periodo, inicio: rangoDe(periodo, fechaDelPeriodo).desde })
   }
 
   const abrirComida = (comida: Comida, desde: Vuelta) => {
@@ -524,6 +668,9 @@ function Miga({ servicios }: { servicios: Servicios }) {
         irAHoy()
         return
       case 'dia':
+        volverDeDia(vista.dia, vista.desde)
+        return
+      case 'progreso':
         setVista({ nombre: 'historial' })
         return
       case 'detalle':
@@ -581,6 +728,9 @@ function Miga({ servicios }: { servicios: Servicios }) {
     case 'bienvenida':
       return (
         <Bienvenida
+          ocupado={ocupadoCopia}
+          aviso={nodoAviso}
+          onRecuperar={gestor ? () => void activarCopia(true) : undefined}
           onEmpezar={() => {
             setVista({ nombre: 'perfil', primeraVez: true })
           }}
@@ -593,6 +743,21 @@ function Miga({ servicios }: { servicios: Servicios }) {
           primeraVez={vista.primeraVez}
           guardando={guardando}
           error={errorGuardado}
+          uso={usoDeHoy}
+          aviso={nodoAviso}
+          copia={
+            gestor && (
+              <SeccionCopia
+                estado={estadoNube}
+                ocupado={ocupadoCopia}
+                ahora={new Date()}
+                onActivar={() => void activarCopia(false)}
+                onCopiarAhora={() => void gestor.subirAhora()}
+                onDesconectar={() => void desconectarCopia()}
+                onBorrar={() => void borrarCopiaNube()}
+              />
+            )
+          }
           onGuardar={(nuevo) => void guardarPerfil(nuevo)}
           onVolver={volver}
         />
@@ -711,7 +876,10 @@ function Miga({ servicios }: { servicios: Servicios }) {
             setLunesHistorial(claveDia(sumarDias(fechaDeClave(lunesHistorial), desplazamiento * 7)))
           }}
           onVerDia={(dia) => {
-            setVista({ nombre: 'dia', dia })
+            setVista({ nombre: 'dia', dia, desde: { nombre: 'historial' } })
+          }}
+          onProgreso={() => {
+            abrirProgreso('semana', fechaDeClave(lunesHistorial))
           }}
           onAbrir={(comida) => {
             abrirComida(comida, { nombre: 'historial' })
@@ -721,7 +889,7 @@ function Miga({ servicios }: { servicios: Servicios }) {
         />
       )
     case 'dia': {
-      const { dia } = vista
+      const { dia, desde } = vista
       return (
         <Dia
           dia={dia}
@@ -729,17 +897,52 @@ function Miga({ servicios }: { servicios: Servicios }) {
           comidas={comidasDia}
           perfil={perfil ?? perfilInicial()}
           aviso={nodoAviso}
+          etiquetaVolver={
+            desde.nombre === 'progreso' ? textos.dia.volverProgreso : textos.dia.volver
+          }
           onVolver={() => {
-            setLunesHistorial(claveDia(lunesDe(fechaDeClave(dia))))
-            setVista({ nombre: 'historial' })
+            volverDeDia(dia, desde)
           }}
           onCambiarDia={(desplazamiento) => {
-            setVista({ nombre: 'dia', dia: claveDia(sumarDias(fechaDeClave(dia), desplazamiento)) })
+            setVista({
+              nombre: 'dia',
+              dia: claveDia(sumarDias(fechaDeClave(dia), desplazamiento)),
+              desde,
+            })
           }}
           onAbrir={(comida) => {
-            abrirComida(comida, { nombre: 'dia', dia })
+            abrirComida(comida, { nombre: 'dia', dia, desde })
           }}
           onRepetir={(comida) => void repetir(comida)}
+        />
+      )
+    }
+    case 'progreso': {
+      const { periodo, inicio } = vista
+      const rango = rangoProgreso ?? rangoDe(periodo, fechaDeClave(inicio))
+      return (
+        <Progreso
+          periodo={periodo}
+          rango={rango}
+          hoy={fecha}
+          comidas={comidasProgreso}
+          perfil={perfil ?? perfilInicial()}
+          aviso={nodoAviso}
+          onVolver={() => {
+            setVista({ nombre: 'historial' })
+          }}
+          onPeriodo={(nuevo) => {
+            // Al cambiar de semana a mes (o al revés) se queda en el periodo que contiene
+            // el día de hoy si se estaba viendo el actual, o el inicio del que se veía
+            const referencia = rango.hasta >= claveDia(fecha) ? fecha : fechaDeClave(inicio)
+            abrirProgreso(nuevo, referencia)
+          }}
+          onDesplazar={(desplazamiento) => {
+            abrirProgreso(periodo, desplazarPeriodo(periodo, rango.desde, desplazamiento))
+          }}
+          onVerDia={(dia) => {
+            setVista({ nombre: 'dia', dia, desde: { nombre: 'progreso', periodo, inicio } })
+          }}
         />
       )
     }
