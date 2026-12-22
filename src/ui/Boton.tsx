@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import type { NombreIcono } from '../diseno/iconos.ts'
 import { Icono } from './Icono.tsx'
 
-export type VarianteBoton = 'principal' | 'secundario' | 'contorno' | 'texto'
+export type VarianteBoton = 'principal' | 'secundario' | 'contorno' | 'texto' | 'fila'
 
 export interface PropsBoton extends ButtonHTMLAttributes<HTMLButtonElement> {
   variante?: VarianteBoton
@@ -12,7 +12,7 @@ export interface PropsBoton extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ReactNode
 }
 
-/** Botón de la app: principal (uno por pantalla), secundario, contorno o solo texto. */
+/** Botón de la app: principal (uno por pantalla), secundario, contorno, solo texto o fila de lado a lado. */
 export function Boton({
   variante = 'principal',
   icono,

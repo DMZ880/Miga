@@ -63,6 +63,67 @@
   gap: var(--miga-espacio-5);
 }
 
+/* Secciones: la pantalla partida en trozos de lado a lado, sin cajas. Una barra de harina
+   separa cada uno del anterior; dentro, las líneas finas separan filas */
+
+.pantalla--secciones .pantalla__contenido {
+  gap: 0;
+  padding-bottom: 0;
+}
+
+.pantalla--secciones .pantalla__pie {
+  border-top: 1px solid var(--miga-color-borde);
+}
+
+.seccion {
+  --miga-linea: var(--miga-color-borde);
+  margin-inline: calc(-1 * var(--miga-espacio-5));
+  padding: var(--miga-espacio-6) var(--miga-espacio-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--miga-espacio-4);
+}
+
+.seccion + .seccion:not(.seccion--banda) {
+  border-top: 8px solid var(--miga-color-superficie-2);
+}
+
+/* La banda ya se separa sola: por el color arriba y por el filo de corteza abajo */
+.seccion--banda + .seccion:not(.seccion--banda) {
+  border-top: 0;
+}
+
+/* Sobre harina la línea fina normal casi no se ve */
+.seccion--banda {
+  --miga-linea: color-mix(in srgb, var(--miga-color-texto-2) 35%, transparent);
+  gap: var(--miga-espacio-5);
+}
+
+/* Aviso sin caja */
+
+.nota {
+  display: flex;
+  gap: var(--miga-espacio-3);
+}
+
+.nota svg {
+  flex: none;
+  color: var(--miga-color-primario);
+}
+
+/* Acciones en filas de lado a lado, separadas por líneas */
+
+.acciones {
+  margin: var(--miga-espacio-2) calc(-1 * var(--miga-espacio-5)) calc(-1 * var(--miga-espacio-6));
+  display: flex;
+  flex-direction: column;
+}
+
+.acciones__pregunta {
+  padding: var(--miga-espacio-4) var(--miga-espacio-5);
+  border-top: 1px solid var(--miga-color-borde);
+}
+
 /* Pestaña del menú lateral: pegada al borde derecho, arriba, y se va con la pantalla al
    desplazarla. Lo que se ve mide lo mismo que el margen lateral (20), así que nunca tapa el
    contenido; la zona que se toca es más ancha */
@@ -437,6 +498,28 @@
   font-size: var(--miga-texto-cuerpo-compacto-tamano);
 }
 
+/* Fila de `.acciones` */
+.boton--fila {
+  justify-content: flex-start;
+  gap: var(--miga-espacio-3);
+  border: 0;
+  border-top: 1px solid var(--miga-color-borde);
+  border-radius: 0;
+  background: transparent;
+  color: var(--miga-color-primario);
+  font-size: var(--miga-texto-cuerpo-tamano);
+  text-align: left;
+}
+
+.boton--fila:active:not(:disabled) {
+  background: var(--miga-color-primario-suave);
+  transform: none;
+}
+
+.boton--fila:focus-visible {
+  outline-offset: -3px;
+}
+
 .boton--peligro {
   color: var(--miga-color-error);
 }
@@ -641,6 +724,57 @@
   width: 5ch;
 }
 
+/* Sin cajas: la cifra a la izquierda, sobre su línea, y − y + a la derecha */
+.paso-a-paso--linea {
+  justify-content: flex-end;
+  gap: 0;
+}
+
+.paso-a-paso--linea .paso-a-paso__valor {
+  justify-content: flex-start;
+  gap: 6px;
+}
+
+.paso-a-paso--linea.paso-a-paso--grande .paso-a-paso__valor {
+  font-size: var(--miga-texto-cifra-grande-tamano);
+  line-height: var(--miga-texto-cifra-grande-interlineado);
+}
+
+.paso-a-paso--linea .paso-a-paso__boton {
+  border: 0;
+  background: transparent;
+  color: var(--miga-color-primario);
+  font-size: 2.25rem;
+  font-weight: 500;
+}
+
+/* El signo, no el hueco del botón, llega hasta el margen */
+.paso-a-paso--linea .paso-a-paso__boton:last-child {
+  margin-right: calc(-1 * var(--miga-espacio-3));
+}
+
+/* Un filo entre los dos, para que se vean como dos botones */
+.paso-a-paso--linea .paso-a-paso__boton + .paso-a-paso__boton {
+  position: relative;
+}
+
+.paso-a-paso--linea .paso-a-paso__boton + .paso-a-paso__boton::before {
+  content: '';
+  position: absolute;
+  inset: 14px auto 14px 0;
+  width: 1px;
+  background: color-mix(in srgb, var(--miga-color-texto-2) 35%, transparent);
+}
+
+.paso-a-paso--linea.paso-a-paso--grande .paso-a-paso__campo {
+  /* Tan ancho como lo escrito, para que la unidad vaya pegada */
+  width: calc(max(var(--cifras, 4), 2) * 1ch + 4px);
+  max-width: 6ch;
+  font-weight: var(--miga-texto-cifra-grande-peso);
+  letter-spacing: -0.02em;
+  text-align: left;
+}
+
 /* Selector */
 
 /* Todas igual de anchas; si con letra grande no caben, pasan a otra línea */
@@ -666,6 +800,44 @@
   box-shadow: inset 0 0 0 1px var(--miga-color-primario);
   background: var(--miga-color-primario-suave);
   font-weight: 700;
+}
+
+/* Sin cajas: todas sobre una línea fina y, bajo la elegida, un filo de corteza que crece */
+.selector--linea {
+  gap: 0;
+}
+
+.selector--linea .selector__opcion {
+  position: relative;
+  border: 0;
+  border-bottom: 1px solid var(--miga-color-borde);
+  border-radius: 0;
+  background: transparent;
+  color: var(--miga-color-texto-2);
+  transition: color var(--miga-duracion-rapida) var(--miga-curva);
+}
+
+.selector--linea .selector__opcion::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 4px;
+  background: var(--miga-color-primario);
+  transform: scaleX(0);
+  transition: transform var(--miga-duracion-normal) var(--miga-curva);
+}
+
+.selector--linea .selector__opcion[aria-pressed='true'] {
+  box-shadow: none;
+  color: var(--miga-color-primario);
+}
+
+.selector--linea .selector__opcion[aria-pressed='true']::after {
+  transform: scaleX(1);
+}
+
+.selector--linea .selector__opcion:focus-visible {
+  outline-offset: -3px;
 }
 
 /* Muchas opciones cortas: tantas por fila como quepan */
@@ -1010,6 +1182,92 @@
 .campo__control[aria-invalid='true'] {
   border-color: var(--miga-color-error);
   outline: 1px solid var(--miga-color-error);
+}
+
+/* Sin caja: se escribe sobre una línea oscura, que engorda al entrar o si hay un error */
+.campo__control--linea,
+.paso-a-paso--linea.paso-a-paso--grande .paso-a-paso__campo {
+  --linea-campo: var(--miga-color-texto-2);
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: linear-gradient(var(--linea-campo), var(--linea-campo)) bottom / 100% 1px no-repeat;
+  transition: background-size var(--miga-duracion-rapida) var(--miga-curva);
+}
+
+.campo__control--linea {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.campo__control--linea:focus,
+.paso-a-paso--linea.paso-a-paso--grande .paso-a-paso__campo:focus {
+  --linea-campo: var(--miga-color-primario);
+  background-size: 100% 3px;
+  outline: none;
+}
+
+.campo__control--linea[aria-invalid='true'] {
+  --linea-campo: var(--miga-color-error);
+  background-size: 100% 3px;
+  outline: none;
+}
+
+/* No se escribe en él: con el teclado lleva el contorno de los botones */
+.campo__control--linea.desplegable:focus-visible {
+  outline: 3px solid var(--miga-color-primario);
+}
+
+/* Etiqueta a la izquierda y valor a la derecha; el mensaje, debajo del valor */
+.campo-fila {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--miga-espacio-4);
+}
+
+.campo-fila__etiqueta {
+  min-height: var(--miga-tactil-minimo);
+  display: flex;
+  align-items: center;
+  font-weight: 500;
+}
+
+/* Opciones en vez de un valor; con letra grande pasan debajo de la etiqueta */
+.campo-fila--opciones {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.campo-fila--opciones .campo-fila__etiqueta {
+  flex: 1 0 auto;
+}
+
+.campo-fila--opciones .selector {
+  flex: 1 1 max(11rem, 18ch);
+  min-width: 0;
+}
+
+.campo-fila__valor {
+  width: max(5rem, 5.5ch);
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-align: right;
+}
+
+.campo-fila__mensaje {
+  grid-column: 1 / -1;
+  text-align: right;
+}
+
+.campo-fila__mensaje:not(:empty) {
+  padding-top: var(--miga-espacio-1);
+}
+
+.campo-fila__mensaje svg {
+  display: inline-block;
+  margin-right: 6px;
+  vertical-align: -4px;
 }
 
 /* Campo que abre un menú de opciones en una hoja */

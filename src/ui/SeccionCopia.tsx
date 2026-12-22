@@ -1,9 +1,9 @@
-import { useId, useState } from 'react'
+import { useState } from 'react'
 import type { EstadoNube } from '../copia/gestor.ts'
 import { cuandoFue } from '../copia/presentacion.ts'
 import { textos } from '../i18n/es.ts'
 import { Boton } from './Boton.tsx'
-import { Tarjeta } from './Tarjeta.tsx'
+import { Seccion } from './Seccion.tsx'
 
 const t = textos.copia
 
@@ -17,7 +17,7 @@ export interface PropsSeccionCopia {
   onBorrar: () => void
 }
 
-/** Tarjeta de Perfil: activar la copia con Google o ver cómo va, copiar ya, desconectar o borrar. */
+/** Sección de Perfil: activar la copia con Google o ver cómo va, copiar ya, desconectar o borrar. */
 export function SeccionCopia({
   estado,
   ocupado,
@@ -27,7 +27,6 @@ export function SeccionCopia({
   onDesconectar,
   onBorrar,
 }: PropsSeccionCopia) {
-  const id = useId()
   const [confirmando, setConfirmando] = useState(false)
   if (estado.tipo === 'cargando') return null
 
@@ -51,16 +50,15 @@ export function SeccionCopia({
   }
 
   return (
-    <Tarjeta como="section" aria-labelledby={id} className="copia">
-      <h2 id={id} className="perfil__leyenda">
-        {t.titulo}
-      </h2>
+    <Seccion titulo={t.titulo} className="copia">
       {estado.tipo === 'inactiva' ? (
         <>
           <p className="texto-pequeno texto-secundario copia__texto">{t.explicacion}</p>
-          <Boton variante="secundario" ancho icono="perfil" onClick={onActivar} disabled={ocupado}>
-            {ocupado ? t.conectando : t.activar}
-          </Boton>
+          <div className="acciones">
+            <Boton variante="fila" icono="perfil" onClick={onActivar} disabled={ocupado}>
+              {ocupado ? t.conectando : t.activar}
+            </Boton>
+          </div>
         </>
       ) : (
         <>
@@ -78,12 +76,12 @@ export function SeccionCopia({
             {detalle} {estado.fase !== 'error' && t.automatica}
           </p>
           {confirmando ? (
-            <div className="copia__confirmar" role="group" aria-label={t.borrar}>
-              <p className="texto-pequeno copia__texto">{t.confirmarBorrar}</p>
+            <div className="acciones" role="group" aria-label={t.borrar}>
+              <p className="acciones__pregunta texto-compacto">{t.confirmarBorrar}</p>
               <Boton
-                variante="contorno"
-                ancho
-                className="copia__peligro"
+                variante="fila"
+                icono="quitar"
+                className="boton--peligro"
                 disabled={ocupado}
                 onClick={() => {
                   setConfirmando(false)
@@ -93,8 +91,8 @@ export function SeccionCopia({
                 {t.siBorrar}
               </Boton>
               <Boton
-                variante="texto"
-                ancho
+                variante="fila"
+                icono="volver"
                 onClick={() => {
                   setConfirmando(false)
                 }}
@@ -103,22 +101,22 @@ export function SeccionCopia({
               </Boton>
             </div>
           ) : (
-            <div className="copia__acciones">
+            <div className="acciones">
               <Boton
-                variante="secundario"
-                ancho
+                variante="fila"
+                icono="repetir"
                 onClick={onCopiarAhora}
                 disabled={ocupado || estado.fase === 'subiendo'}
               >
                 {t.copiarAhora}
               </Boton>
-              <Boton variante="texto" ancho onClick={onDesconectar} disabled={ocupado}>
+              <Boton variante="fila" icono="cerrar" onClick={onDesconectar} disabled={ocupado}>
                 {t.desconectar}
               </Boton>
               <Boton
-                variante="texto"
-                ancho
-                className="copia__peligro"
+                variante="fila"
+                icono="quitar"
+                className="boton--peligro"
                 disabled={ocupado}
                 onClick={() => {
                   setConfirmando(true)
@@ -130,6 +128,6 @@ export function SeccionCopia({
           )}
         </>
       )}
-    </Tarjeta>
+    </Seccion>
   )
 }

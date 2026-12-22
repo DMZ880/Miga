@@ -41,7 +41,7 @@ Modo claro por defecto. El oscuro se activa según el sistema y se puede forzar 
 | Token | Claro | Oscuro | Uso |
 |---|---|---|---|
 | `fondo` | `#FBF6EE` | `#1A130E` | Fondo de pantalla |
-| `superficie` | `#FFFFFF` | `#251B14` | Campos de formulario y las tarjetas que quedan (Perfil) |
+| `superficie` | `#FFFFFF` | `#251B14` | Campos de formulario y las tarjetas que quedan |
 | `superficie2` | `#F3E8D8` | `#33271E` | Bandas a todo lo ancho, botón secundario, chips, avisos |
 | `borde` | `#E6D8C4` | `#3D3026` | Bordes de 1 px |
 | `texto` | `#2B1D14` | `#F6EDE2` | Texto principal (15,1:1 y 15,9:1) |
@@ -122,11 +122,11 @@ Un botón que solo tiene icono lleva siempre `aria-label`.
 - **Botón de icono:** 48 × 48, radio 8. La variante `tarjeta` (cerrar el menú) va sobre `superficie2`, o sobre `fondo` dentro de una banda.
 - **Fila de comida:** sobre el fondo, sin caja, con una línea `borde` debajo. Miniatura o icono en un cuadrado de 44 con radio 4, momento y hora en `pequeno`, plato en `cuerpo` 600 y las kcal a la derecha con cifras tabulares. Si no lleva el botón de repetir, una flecha indica que se abre. La recién guardada se tiñe de `primarioSuave` de lado a lado.
 - **Fila de receta:** como la de comida, sin miniatura. Título completo en `cuerpo` 600 (no se corta), tipo y kcal por ración, y la web de origen, con la etiqueta «En inglés» si hace falta. Toda la fila es un enlace y el icono `externo` en `primario` indica que sale de la app; el lector de pantalla añade «Se abre en el navegador».
-- **Tarjeta:** solo para agrupar formularios (Perfil): `superficie`, borde de 1 px, radio 8.
+- **Tarjeta:** se está retirando (ver «Pantalla sin cajas»). Solo queda en la corrección y el resultado: `superficie`, borde de 1 px, radio 8.
 - **Barra de macro** (Progreso): 6 de alto, radio 2, pista `superficie2`, nombre y «valor / objetivo g».
 - **Aviso «Valores aproximados»:** bloque `superficie2` con el icono `info` en primario. Va siempre en el resultado del análisis.
 - **Confianza:** chip de radio 2 con un punto cuadrado `exito`, `aviso` o `error` y el texto «Confianza alta», «media» o «baja».
-- **Selector (objetivo, modo Foto/Escribir):** opción seleccionada con fondo `primarioSuave` y borde `primario` de 2 px, radio 6.
+- **Selector (con cajas: Progreso, Recetas y cuándo se comió):** opción seleccionada con fondo `primarioSuave` y borde `primario` de 2 px, radio 6.
 - **Hoja** (`src/ui/Hoja.tsx`): panel que sube desde abajo, como mucho de 36 rem, sobre `fondo`, con filo de corteza de 3 px arriba, título, botón de cerrar y botones fijos abajo. Sirve para menús y confirmaciones en lugar de los del sistema. Es un `<dialog>` modal como el menú lateral: se cierra con Escape, tocando el velo, con el botón de cerrar o con el «atrás» de Android, y devuelve el foco a quien la abrió.
 - **Menú de opciones** (`src/ui/Desplegable.tsx`): campo con flecha que abre una hoja con filas de 56 de alto (nombre y explicación); la elegida va en `primarioSuave` con una marca. Nunca se usa `<select>`.
 - **Cuándo se comió** (`SelectorCuando` y `EditorCuando`): fila «Comida · Hoy · 14:05 · Cambiar» que abre una hoja con el día («Hoy», «Ayer» u «Otro día», que despliega un calendario propio), la hora (− y + de hora en hora y de 5 en 5 minutos, o escrita) y el tipo. Una hora de hoy que aún no ha llegado no se puede guardar: se avisa y se ofrece «Fue ayer».
@@ -134,6 +134,30 @@ Un botón que solo tiene icono lleva siempre `aria-label`.
 - **Paso a paso (−/+):** botones de 44–52 px con radio 8. Las cantidades cambian de 10 en 10 g (5 g en aceites).
 - **Aviso emergente:** fondo `texto`, texto `fondo`, radio 6 y la acción «Deshacer» en `miel` (en claro) o `primario` (en oscuro). Si la comida queda en otro día, lo dice («Guardado en Comida de ayer»).
 - **Gráfico de kcal por día** (Fase 4): barras `primario` de 9 rem de alto, con la línea del objetivo discontinua en `texto2` y su cifra encima. Los días sin comidas son una raya de 3 px en `borde` y los que aún no han llegado no se dibujan. El eje llega a 1,25 veces el objetivo o al día más alto, redondeado a centenas. En la semana, cada barra es un botón que abre el resumen de ese día y debajo van la inicial y el número del día; en el mes las barras no se tocan (son demasiado estrechas) y solo se rotulan el 1, el 8, el 15, el 22 y el 29. Hoy va en negrita.
+
+## Pantalla sin cajas
+
+El contenido va plasmado en la pantalla, sin recuadros. Perfil es la primera pantalla hecha así; las demás conservan la versión con cajas de los mismos componentes hasta la fase 5 de la segunda ronda de correcciones. Todo son variantes (`variante="linea"`), y lo que no la pide no cambia.
+
+**Cada línea dice algo distinto:**
+
+| Línea | Significa |
+|---|---|
+| Barra de 8 px en `superficie2`, de lado a lado | Empieza otro trozo de pantalla |
+| Línea de 1 px en `borde` | Separa filas o sostiene un grupo de opciones |
+| Línea de 1 px en `texto2` | Aquí se escribe o se cambia un valor |
+| Filo de 3–4 px en `primario` | Lo elegido, el campo activo o el final de la banda |
+| Línea de 3 px en `error`, con icono y mensaje | Valor que hay que corregir |
+
+- **Secciones** (`src/ui/Seccion.tsx`, dentro de una `Pantalla` con `pantalla--secciones`): trozos de lado a lado con relleno de 24 × 20 y el título en `titulo3`. `tono="banda"` la pinta como **banda**, una por pantalla, para lo que más importa (en Perfil, el objetivo diario). El pie lleva una línea fina encima.
+- **Campo** (`.campo__control--linea`): sin fondo ni borde, sobre su línea, que engorda a 3 px al entrar. El desplegable (`Desplegable`) es igual, con su flecha.
+- **Fila de campo** (`.campo-fila`): etiqueta a la izquierda y valor a la derecha, en 20 px y peso 700, con el mensaje debajo. Con opciones en vez de valor (`.campo-fila--opciones`), estas pasan debajo de la etiqueta si no caben.
+- **Selector:** las opciones comparten una línea fina. La elegida lleva un filo de corteza que crece desde el centro (250 ms), más peso y color `primario`.
+- **Paso a paso:** la cifra en `cifraGrande` a la izquierda, sobre su línea y con la unidad pegada; a la derecha, − y + de 52 px en `primario`, separados por un filo. Con letra grande, − y + bajan a otra línea. El orden al tabular es el que se ve.
+- **Acciones** (`.acciones` con `Boton variante="fila"`): filas de lado a lado de 56 de alto con icono y texto en `primario` (`error` si borra), separadas por líneas. El botón relleno queda solo para la acción principal del pie.
+- **Nota** (`src/ui/Nota.tsx`): icono `info` y texto sobre el propio fondo.
+- **Casilla** (`.casilla`): cuadrado de 24 con radio 2 y borde de 2 px en `texto2`; marcada, relleno `primario` con la marca en `sobrePrimario`.
+- **Lo que se despliega** («¿Cómo se calcula?», las situaciones especiales) abre y cierra en 250 ms. En un WebView antiguo aparece sin animación.
 
 ## Navegación: menú lateral
 
@@ -164,7 +188,7 @@ En Historial y Progreso, al cambiar de periodo el contenido **se desliza hacia e
 ## Pantallas y flujo
 
 1. **Bienvenida:** qué hace la app, «Empezar», «Ya usaba Miga: recuperar mi copia» (solo si la copia está configurada; si la copia trae perfil, va directo a «Hoy») y el aviso de valores aproximados.
-2. **Perfil y objetivos:** perder, mantener o ganar peso (ajusta la sugerencia de kcal), calorías y proteína diarias. Después de «¿Cómo se calcula?», el modo claro u oscuro. Fuera de la primera vez, también la tarjeta «Copia en la nube»: «Activar con Google» o, ya conectada, la cuenta, la última copia, «Hacer copia ahora», «Desconectar» y «Borrar la copia de la nube» (en `error`, con confirmación en la propia tarjeta).
+2. **Perfil y objetivos:** perder, mantener o ganar peso (ajusta la sugerencia de kcal), calorías y proteína diarias. Después de «¿Cómo se calcula?», el modo claro u oscuro. Fuera de la primera vez, también la sección «Copia en la nube»: «Activar con Google» o, ya conectada, la cuenta, la última copia, «Hacer copia ahora», «Desconectar» y «Borrar la copia de la nube» (en `error`, con confirmación en la propia sección). Todo sin cajas (ver «Pantalla sin cajas»).
 3. **Hoy:** saludo, fecha y pestaña del menú; la banda con el anillo de kcal, las casillas de macros, el aviso si faltan datos en el perfil y los análisis con IA que quedan hoy; las comidas del día sobre el fondo; «Añadir comida» (cámara) y «Escribir».
 4. **Cámara:** siempre oscura, guía de encuadre, cambio a «Escribir», galería y repetir favorito. Al disparar empieza el análisis.
 5. **Analizando:** estado automático, sin toques.

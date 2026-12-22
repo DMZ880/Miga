@@ -30,11 +30,12 @@ import { Boton } from '../ui/Boton.tsx'
 import { Cabecera } from '../ui/Cabecera.tsx'
 import { Desplegable } from '../ui/Desplegable.tsx'
 import { Icono } from '../ui/Icono.tsx'
+import { Nota } from '../ui/Nota.tsx'
 import { PasoAPaso } from '../ui/PasoAPaso.tsx'
 import { Pantalla } from '../ui/Pantalla.tsx'
+import { Seccion } from '../ui/Seccion.tsx'
 import { Selector } from '../ui/Selector.tsx'
 import { SelectorTema } from '../ui/SelectorTema.tsx'
-import { Tarjeta } from '../ui/Tarjeta.tsx'
 
 const t = textos.perfil
 const ICONO_OBJETIVO: Record<Objetivo, NombreIcono> = {
@@ -93,7 +94,6 @@ export function PantallaPerfil({
     edad: useId(),
     pesoKg: useId(),
     alturaCm: useId(),
-    kcal: useId(),
     proteina: useId(),
     actividad: useId(),
     situaciones: useId(),
@@ -194,6 +194,7 @@ export function PantallaPerfil({
 
   return (
     <Pantalla
+      className="pantalla--secciones"
       aviso={aviso}
       cabecera={<Cabecera onVolver={onVolver} etiquetaVolver={textos.comun.volver} />}
       pie={
@@ -221,59 +222,70 @@ export function PantallaPerfil({
         </p>
       </div>
 
-      <div className="campo">
-        <label className="perfil__leyenda" htmlFor={ids.apodo}>
-          {t.apodo}
-        </label>
-        <input
-          id={ids.apodo}
-          className="campo__control"
-          value={apodo}
-          maxLength={LONGITUD_APODO}
-          autoComplete="nickname"
-          aria-describedby={`${ids.apodo}-ayuda`}
-          onChange={(evento) => {
-            setApodo(evento.target.value.slice(0, LONGITUD_APODO))
-          }}
-        />
-        <span id={`${ids.apodo}-ayuda`} className="texto-pequeno texto-secundario">
-          {t.apodoAyuda}
-        </span>
-      </div>
+      <Seccion>
+        <div className="campo">
+          <label className="campo__etiqueta" htmlFor={ids.apodo}>
+            {t.apodo}
+          </label>
+          <input
+            id={ids.apodo}
+            className="campo__control campo__control--linea"
+            value={apodo}
+            maxLength={LONGITUD_APODO}
+            autoComplete="nickname"
+            aria-describedby={`${ids.apodo}-ayuda`}
+            onChange={(evento) => {
+              setApodo(evento.target.value.slice(0, LONGITUD_APODO))
+            }}
+          />
+          <span id={`${ids.apodo}-ayuda`} className="texto-pequeno texto-secundario">
+            {t.apodoAyuda}
+          </span>
+        </div>
+      </Seccion>
 
-      <fieldset className="perfil__grupo">
-        <legend className="perfil__leyenda">{t.pregunta}</legend>
-        <Selector
-          etiqueta={t.pregunta}
-          className="perfil__objetivos"
-          seleccionado={objetivo}
-          onCambiar={(nuevo) => {
-            setObjetivo(nuevo)
-            recalcular(nuevo, borrador, situaciones)
-          }}
-          opciones={OBJETIVOS.map((valor) => ({
-            valor,
-            contenido: (
-              <span className="perfil__objetivo">
-                <Icono nombre={ICONO_OBJETIVO[valor]} />
-                {t.objetivos[valor]}
-              </span>
-            ),
-          }))}
-        />
-      </fieldset>
+      <Seccion>
+        <fieldset className="perfil__grupo">
+          <legend className="perfil__leyenda titular texto-titulo-3">{t.pregunta}</legend>
+          <Selector
+            etiqueta={t.pregunta}
+            variante="linea"
+            className="perfil__objetivos"
+            seleccionado={objetivo}
+            onCambiar={(nuevo) => {
+              setObjetivo(nuevo)
+              recalcular(nuevo, borrador, situaciones)
+            }}
+            opciones={OBJETIVOS.map((valor) => ({
+              valor,
+              contenido: (
+                <span className="perfil__objetivo">
+                  <Icono nombre={ICONO_OBJETIVO[valor]} />
+                  {t.objetivos[valor]}
+                </span>
+              ),
+            }))}
+          />
+        </fieldset>
+      </Seccion>
 
-      <Tarjeta como="section" aria-label={t.tusDatos} className="perfil__datos">
-        <h2 className="perfil__leyenda">{t.tusDatos}</h2>
-        <Selector
-          etiqueta={t.datos.sexo}
-          seleccionado={borrador.sexo}
-          onCambiar={(sexo) => {
-            cambiarDato('sexo', sexo)
-          }}
-          opciones={SEXOS.map((valor) => ({ valor, contenido: t.datos.sexos[valor] }))}
-        />
-        <div className="perfil__numeros">
+      <Seccion titulo={t.tusDatos}>
+        <div className="perfil__filas">
+          <div className="campo-fila campo-fila--opciones">
+            {/* El grupo ya se llama así para los lectores de pantalla */}
+            <span className="campo-fila__etiqueta" aria-hidden="true">
+              {t.datos.sexo}
+            </span>
+            <Selector
+              etiqueta={t.datos.sexo}
+              variante="linea"
+              seleccionado={borrador.sexo}
+              onCambiar={(sexo) => {
+                cambiarDato('sexo', sexo)
+              }}
+              opciones={SEXOS.map((valor) => ({ valor, contenido: t.datos.sexos[valor] }))}
+            />
+          </div>
           {CAMPOS_NUMERICOS.map((campo) => (
             <CampoNumero
               key={campo}
@@ -298,6 +310,7 @@ export function PantallaPerfil({
         <div className="campo">
           <Desplegable
             etiqueta={t.datos.actividad}
+            variante="linea"
             seleccionado={borrador.actividad}
             onCambiar={(actividad) => {
               cambiarDato('actividad', actividad)
@@ -324,9 +337,9 @@ export function PantallaPerfil({
           <span>{t.datos.fuerza}</span>
         </label>
         <p className="texto-pequeno texto-secundario">{t.datos.privacidad}</p>
-      </Tarjeta>
+      </Seccion>
 
-      <Tarjeta>
+      <Seccion className="perfil__especial">
         <label className="casilla casilla--titulo">
           <input
             type="checkbox"
@@ -362,18 +375,16 @@ export function PantallaPerfil({
             {t.situaciones.ayuda}
           </p>
         </fieldset>
-      </Tarjeta>
+      </Seccion>
 
-      <section className="perfil__grupo" aria-labelledby={ids.kcal}>
-        <h2 id={ids.kcal} className="perfil__leyenda">
-          {t.objetivoDiario}
-        </h2>
+      <Seccion titulo={t.objetivoDiario} tono="banda">
         {sugerencia.tipo === 'calculada' ? (
           <>
-            <Tarjeta>
-              <span className="tarjeta__titulo">{t.kcal}</span>
+            <div className="perfil__meta">
+              <span className="campo__etiqueta">{t.kcal}</span>
               <PasoAPaso
                 tamano="grande"
+                variante="linea"
                 valor={kcal}
                 unidad={textos.comun.kcal}
                 etiqueta={t.kcal}
@@ -394,13 +405,14 @@ export function PantallaPerfil({
               <span className="texto-pequeno texto-secundario">
                 {t.sugerencia(t.paraObjetivo[objetivo], formatoKcal(sugerencia.kcal))}
               </span>
-            </Tarjeta>
-            <Tarjeta>
-              <span id={ids.proteina} className="tarjeta__titulo">
+            </div>
+            <div className="perfil__meta">
+              <span id={ids.proteina} className="campo__etiqueta">
                 {t.proteina}
               </span>
               <PasoAPaso
                 tamano="grande"
+                variante="linea"
                 valor={proteina}
                 unidad={textos.comun.g}
                 etiqueta={t.proteina}
@@ -421,21 +433,22 @@ export function PantallaPerfil({
               <span className="texto-pequeno texto-secundario">
                 {t.sugerenciaProteina(formatoEntero(sugerencia.proteina))}
               </span>
-            </Tarjeta>
+            </div>
             {sugerencia.avisos.map((a) => (
-              <p key={a} className="perfil__aviso texto-compacto">
-                {t.avisos[a]}
-              </p>
+              <Nota key={a}>{t.avisos[a]}</Nota>
             ))}
           </>
         ) : (
-          <p className="perfil__aviso texto-compacto">{t.sinObjetivo[sugerencia.motivo]}</p>
+          <Nota>{t.sinObjetivo[sugerencia.motivo]}</Nota>
         )}
         <details className="perfil__explicacion">
-          <summary>{t.comoSeCalcula}</summary>
+          <summary>
+            {t.comoSeCalcula}
+            <Icono nombre="desplegar" tamano={20} />
+          </summary>
           <p className="texto-pequeno texto-secundario">{t.explicacion}</p>
         </details>
-      </section>
+      </Seccion>
 
       <SelectorTema />
 
@@ -465,13 +478,13 @@ function CampoNumero({
 }) {
   const error = mensaje?.tipo === 'error'
   return (
-    <div className="campo">
-      <label className="campo__etiqueta" htmlFor={id}>
+    <div className="campo-fila">
+      <label className="campo-fila__etiqueta" htmlFor={id}>
         {etiqueta}
       </label>
       <input
         id={id}
-        className="campo__control cifras"
+        className="campo__control campo__control--linea campo-fila__valor cifras"
         inputMode={decimal ? 'decimal' : 'numeric'}
         value={valor}
         aria-invalid={error}
@@ -486,8 +499,13 @@ function CampoNumero({
       <span
         id={`${id}-mensaje`}
         aria-live="polite"
-        className={error ? 'mensaje-error' : 'texto-pequeno texto-secundario'}
+        className={
+          error
+            ? 'campo-fila__mensaje mensaje-error'
+            : 'campo-fila__mensaje texto-pequeno texto-secundario'
+        }
       >
+        {error && <Icono nombre="info" tamano={18} />}
         {mensaje?.texto}
       </span>
     </div>

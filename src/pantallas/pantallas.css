@@ -117,98 +117,128 @@
   text-align: center;
 }
 
-/* Perfil */
+/* Perfil: secciones de lado a lado (`.seccion` en ui.css), sin cajas */
 
 .perfil__grupo {
+  min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
 }
 
 .perfil__leyenda {
   padding: 0;
-  margin-bottom: 10px;
-  font-size: var(--miga-texto-cuerpo-compacto-tamano);
-  line-height: var(--miga-texto-cuerpo-compacto-interlineado);
-  font-weight: 600;
+  margin-bottom: var(--miga-espacio-2);
 }
 
 .perfil__objetivos .selector__opcion {
-  min-height: 92px;
-  font-size: 0.875rem;
-  line-height: 1.125rem;
+  min-height: 80px;
+  /* «Perder peso», ya en negrita, cabe en una línea a 320 px */
+  padding-inline: 2px;
+  font-size: var(--miga-texto-pequeno-tamano);
+  line-height: var(--miga-texto-pequeno-interlineado);
 }
 
 .perfil__objetivo {
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 6px;
+}
+
+.perfil__filas {
+  display: flex;
+  flex-direction: column;
   gap: var(--miga-espacio-2);
 }
 
-.perfil__objetivos .selector__opcion svg {
-  color: var(--miga-color-texto-2);
+/* La pregunta es toda la sección: la zona que se toca ya da el aire */
+.perfil__especial {
+  padding-block: var(--miga-espacio-3);
+  gap: 0;
 }
 
-.perfil__objetivos .selector__opcion[aria-pressed='true'] svg {
-  color: var(--miga-color-primario);
+/* Las opciones, sangradas a la altura del texto de la pregunta */
+.perfil__situaciones {
+  padding-left: calc(24px + var(--miga-espacio-3));
+  overflow: clip;
+  overflow-clip-margin: 6px;
+  interpolate-size: allow-keywords;
+  transition:
+    height var(--miga-duracion-normal) var(--miga-curva),
+    display var(--miga-duracion-normal) allow-discrete;
 }
 
-.perfil__calculo {
-  display: flex;
-  flex-direction: column;
-  gap: var(--miga-espacio-3);
-  padding-top: var(--miga-espacio-2);
+@starting-style {
+  .perfil__situaciones {
+    height: 0;
+  }
+}
+
+.perfil__situaciones[hidden] {
+  display: none;
+  height: 0;
+}
+
+.perfil__situaciones .casilla + .casilla {
   border-top: 1px solid var(--miga-color-borde);
 }
 
-.perfil__numeros {
-  display: grid;
-  /* Tres columnas; con letra grande pasan a dos o una */
-  grid-template-columns: repeat(auto-fit, minmax(5.25rem, 1fr));
-  gap: var(--miga-espacio-2);
+.perfil__situaciones > p {
+  padding-block: var(--miga-espacio-2);
 }
 
-.perfil__datos {
+.perfil__meta {
   display: flex;
   flex-direction: column;
-  gap: var(--miga-espacio-3);
+  gap: var(--miga-espacio-1);
 }
 
-.perfil__datos > .perfil__leyenda {
-  margin: 0;
-}
-
-/* Separado por una línea, sin caja */
-.perfil__apariencia {
-  display: flex;
-  flex-direction: column;
-  gap: var(--miga-espacio-2);
+.perfil__meta + .perfil__meta {
   padding-top: var(--miga-espacio-5);
-  border-top: 1px solid var(--miga-color-borde);
+  border-top: 1px solid var(--miga-linea);
 }
 
-.perfil__apariencia > .perfil__leyenda {
-  margin: 0;
+.perfil__explicacion {
+  margin-block: calc(-1 * var(--miga-espacio-2));
+  interpolate-size: allow-keywords;
 }
 
-.perfil__aviso {
-  margin: 0;
-  padding: var(--miga-espacio-3) var(--miga-espacio-4);
-  border-radius: var(--miga-radio-campo);
-  background: var(--miga-color-superficie-2);
+.perfil__explicacion::details-content {
+  height: 0;
+  overflow: clip;
+  transition:
+    height var(--miga-duracion-normal) var(--miga-curva),
+    content-visibility var(--miga-duracion-normal) allow-discrete;
+}
+
+.perfil__explicacion[open]::details-content {
+  height: auto;
 }
 
 .perfil__explicacion summary {
   min-height: var(--miga-tactil-minimo);
   display: flex;
   align-items: center;
+  gap: var(--miga-espacio-2);
   color: var(--miga-color-primario);
   font-weight: 600;
   cursor: pointer;
+}
+
+.perfil__explicacion summary svg {
+  flex: none;
+  transition: transform var(--miga-duracion-normal) var(--miga-curva);
+}
+
+.perfil__explicacion[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.perfil__explicacion p {
+  padding-bottom: var(--miga-espacio-2);
 }
 
 /* Casilla de verificación con zona táctil de 48 px */
@@ -218,31 +248,53 @@
   align-items: center;
   gap: var(--miga-espacio-3);
   min-height: var(--miga-tactil-minimo);
+  padding-block: var(--miga-espacio-1);
   font-size: var(--miga-texto-cuerpo-compacto-tamano);
   line-height: var(--miga-texto-cuerpo-compacto-interlineado);
   cursor: pointer;
 }
 
 .casilla input {
-  flex-shrink: 0;
-  width: 22px;
-  height: 22px;
+  appearance: none;
+  flex: none;
+  width: 24px;
+  height: 24px;
   margin: 0;
-  accent-color: var(--miga-color-primario);
+  border: 2px solid var(--miga-color-texto-2);
+  border-radius: var(--miga-radio-xs);
+  display: grid;
+  place-content: center;
+  cursor: pointer;
+  transition:
+    background-color var(--miga-duracion-rapida) var(--miga-curva),
+    border-color var(--miga-duracion-rapida) var(--miga-curva);
+}
+
+/* La marca: dos lados de un rectángulo girado */
+.casilla input::before {
+  content: '';
+  width: 7px;
+  height: 13px;
+  margin-top: -3px;
+  border: solid var(--miga-color-sobre-primario);
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg) scale(0);
+  transition: transform var(--miga-duracion-rapida) var(--miga-curva);
+}
+
+.casilla input:checked {
+  border-color: var(--miga-color-primario);
+  background: var(--miga-color-primario);
+}
+
+.casilla input:checked::before {
+  transform: rotate(45deg) scale(1);
 }
 
 .casilla--titulo {
-  font-weight: 600;
-}
-
-/* Las opciones, sangradas a la altura del texto de la pregunta */
-.perfil__situaciones:not([hidden]) {
-  gap: var(--miga-espacio-1);
-  padding-left: calc(22px + var(--miga-espacio-3));
-}
-
-.perfil__situaciones[hidden] {
-  display: none;
+  font-size: var(--miga-texto-cuerpo-tamano);
+  line-height: var(--miga-texto-cuerpo-interlineado);
+  font-weight: 700;
 }
 
 /* Hoy */
@@ -1357,10 +1409,6 @@
   margin: calc(-1 * var(--miga-espacio-2)) calc(-1 * var(--miga-espacio-3));
 }
 
-.tarjeta > h2.perfil__leyenda {
-  margin: 0;
-}
-
 /* Progreso */
 
 .progreso .pantalla__contenido,
@@ -1478,37 +1526,14 @@
 /* Copia en la nube (Perfil) */
 
 .copia {
-  display: flex;
-  flex-direction: column;
   gap: var(--miga-espacio-2);
 }
 
 .copia__cuenta {
-  margin: 0;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 
-.copia__texto {
-  margin: 0;
-}
-
 .copia__texto--error {
   color: var(--miga-color-error);
-}
-
-.copia__acciones,
-.copia__confirmar {
-  display: flex;
-  flex-direction: column;
-  gap: var(--miga-espacio-1);
-  margin-top: var(--miga-espacio-2);
-}
-
-.copia .copia__peligro {
-  color: var(--miga-color-error);
-}
-
-.copia__confirmar .copia__peligro {
-  border-color: var(--miga-color-error);
 }
