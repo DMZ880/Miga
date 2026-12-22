@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colores de src/diseno/tokens.ts -->
+<resources>
+    <!-- Fondo de la app: splash y ventana hasta que se pinta el WebView -->
+    <color name="fondo">#FBF6EE</color>
+    <!-- Miel: se ven bien tanto el pan como las letras negras -->
+    <color name="ic_launcher_background">#E9B44C</color>
+</resources>

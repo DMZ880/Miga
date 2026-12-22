@@ -1,5 +1,12 @@
 /* Componentes compartidos. Patrones en docs/diseno.md («Patrones de interfaz»). */
 
+/* Línea fina que separa filas: la banda la oscurece para que se vea sobre harina */
+:root {
+  --miga-linea: var(--miga-color-borde);
+  --filo-logo: drop-shadow(1px 0 #f3e8d8) drop-shadow(-1px 0 #f3e8d8) drop-shadow(0 1px #f3e8d8)
+    drop-shadow(0 -1px #f3e8d8);
+}
+
 /* Pantalla */
 
 .pantalla {
@@ -24,8 +31,7 @@
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  gap: var(--miga-espacio-5);
-  padding: var(--miga-espacio-1) var(--miga-espacio-5) var(--miga-espacio-4);
+  padding: var(--miga-espacio-1) var(--miga-espacio-5) 0;
 }
 
 /* Pie y barra inferior: fijos abajo; el aviso emergente se apoya encima */
@@ -42,18 +48,21 @@
   gap: var(--miga-espacio-2);
   padding: var(--miga-espacio-3) var(--miga-espacio-5)
     max(var(--miga-espacio-6), env(safe-area-inset-bottom));
+  border-top: 1px solid var(--miga-color-borde);
   background: var(--miga-color-fondo);
 }
 
 .pantalla__abajo .aviso-emergente {
   position: absolute;
-  bottom: calc(100% + var(--miga-espacio-2));
+  bottom: 100%;
 }
 
-/* Banda: bloque a todo lo ancho sobre harina con un filo de corteza abajo (resumen de
-   «Hoy», gráfico del historial). Sustituye a las tarjetas flotantes */
+/* Banda: bloque a todo lo ancho sobre harina con un filo de corteza abajo, para lo que resume
+   (el día, el gráfico, los totales de un plato) */
 
 .banda {
+  /* Sobre harina la línea fina normal casi no se ve */
+  --miga-linea: color-mix(in srgb, var(--miga-color-texto-2) 35%, transparent);
   margin-inline: calc(-1 * var(--miga-espacio-5));
   padding: var(--miga-espacio-5);
   background: var(--miga-color-superficie-2);
@@ -66,17 +75,7 @@
 /* Secciones: la pantalla partida en trozos de lado a lado, sin cajas. Una barra de harina
    separa cada uno del anterior; dentro, las líneas finas separan filas */
 
-.pantalla--secciones .pantalla__contenido {
-  gap: 0;
-  padding-bottom: 0;
-}
-
-.pantalla--secciones .pantalla__pie {
-  border-top: 1px solid var(--miga-color-borde);
-}
-
 .seccion {
-  --miga-linea: var(--miga-color-borde);
   margin-inline: calc(-1 * var(--miga-espacio-5));
   padding: var(--miga-espacio-6) var(--miga-espacio-5);
   display: flex;
@@ -94,8 +93,8 @@
 }
 
 /* Sobre harina la línea fina normal casi no se ve */
+
 .seccion--banda {
-  --miga-linea: color-mix(in srgb, var(--miga-color-texto-2) 35%, transparent);
   gap: var(--miga-espacio-5);
 }
 
@@ -274,12 +273,19 @@
 }
 
 .menu-lateral__marca {
+  display: flex;
+  align-items: center;
+  gap: var(--miga-espacio-3);
   font-family: var(--miga-fuente-titulares);
   font-size: 1.625rem;
   line-height: 2rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--miga-color-primario);
+}
+
+.menu-lateral__marca .logo {
+  width: 64px;
 }
 
 .menu-lateral__lista {
@@ -399,9 +405,28 @@
   background: var(--miga-color-fondo);
 }
 
+/* Logo: las letras y el contorno son negros y sobresalen del pan. En oscuro, un filo fino color
+   harina los separa del fondo, sin tocar el dibujo */
+
+.logo {
+  width: 100%;
+  height: auto;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema='claro']) .logo {
+    filter: var(--filo-logo);
+  }
+}
+
+:root[data-tema='oscuro'] .logo {
+  filter: var(--filo-logo);
+}
+
 /* Cabecera */
 
 .cabecera {
+  container-type: inline-size;
   display: grid;
   grid-template-columns: minmax(48px, auto) minmax(0, 1fr) minmax(48px, auto);
   gap: var(--miga-espacio-1);
@@ -413,6 +438,13 @@
 .cabecera__centro {
   font-weight: 700;
   text-align: center;
+}
+
+/* Con letra muy grande el título pasa a su propia línea en vez de partirse */
+@container (max-width: 22ch) {
+  .cabecera__centro {
+    grid-area: 2 / 1 / auto / -1;
+  }
 }
 
 .cabecera__lado {
@@ -471,23 +503,14 @@
   background: color-mix(in srgb, var(--miga-color-primario) 85%, var(--miga-color-texto));
 }
 
-/* Secundario: relleno de harina, sin borde; se distingue del principal por el color */
+/* Secundario: acompaña al principal, sin relleno */
 .boton--secundario {
-  background: var(--miga-color-superficie-2);
-  color: var(--miga-color-texto);
+  background: transparent;
+  color: var(--miga-color-primario);
 }
 
 .boton--secundario:active:not(:disabled) {
-  background: var(--miga-color-borde);
-}
-
-.boton--contorno {
-  min-height: var(--miga-tactil-minimo);
-  border-radius: var(--miga-radio-campo);
-  background: var(--miga-color-superficie);
-  border-color: var(--miga-color-primario);
-  color: var(--miga-color-primario);
-  font-size: var(--miga-texto-cuerpo-compacto-tamano);
+  background: var(--miga-color-primario-suave);
 }
 
 .boton--texto {
@@ -539,7 +562,6 @@
   height: var(--miga-tactil-minimo);
   flex: none;
   border: 0;
-  border-radius: var(--miga-radio-boton);
   padding: 0;
   display: inline-flex;
   align-items: center;
@@ -548,107 +570,18 @@
   color: inherit;
 }
 
-.boton-icono--tarjeta {
-  background: var(--miga-color-superficie-2);
-}
-
-.banda .boton-icono--tarjeta,
-.menu-lateral__cabecera .boton-icono--tarjeta {
-  background: var(--miga-color-fondo);
-}
-
-.boton-icono--camara {
-  background: color-mix(in srgb, var(--miga-color-camara) 60%, transparent);
-  color: var(--miga-camara-texto);
-}
-
+/* La linterna encendida, con el filo de lo elegido */
 .boton-icono--camara[aria-pressed='true'] {
-  background: var(--miga-camara-texto);
-  color: var(--miga-color-camara);
+  color: var(--miga-camara-disparador);
+  box-shadow: inset 0 -4px var(--miga-camara-disparador);
 }
 
-/* Tarjeta */
-
-.tarjeta {
-  background: var(--miga-color-superficie);
-  border: 1px solid var(--miga-color-borde);
-  border-radius: var(--miga-radio-l);
-  padding: var(--miga-espacio-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--miga-espacio-3);
-}
-
-/* Chips */
-
-.chip {
-  min-height: 30px;
-  padding: 0 var(--miga-espacio-3);
-  border-radius: var(--miga-radio-xs);
-  background: var(--miga-color-superficie-2);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--miga-texto-pequeno-tamano);
-  line-height: var(--miga-texto-pequeno-interlineado);
-  font-weight: 600;
-}
-
-.chip__punto {
-  width: 8px;
-  height: 8px;
-  border-radius: 1px;
-  flex: none;
-  background: currentColor;
-}
-
-.chip--alta .chip__punto {
-  background: var(--miga-color-exito);
-}
-
-.chip--media .chip__punto {
-  background: var(--miga-color-aviso);
-}
-
-.chip--baja .chip__punto {
-  background: var(--miga-color-error);
-}
-
-.chip--boton {
-  min-height: 40px;
-  padding: 0 14px;
-  border: 1px solid var(--miga-color-borde);
-  background: var(--miga-color-superficie);
-  font-size: 0.875rem;
-  font-weight: 500;
-  text-align: left;
-}
-
-/* Paso a paso */
+/* Paso a paso: la cifra a la izquierda, sobre su línea, y − y + a la derecha */
 
 .paso-a-paso {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--miga-espacio-3);
-}
-
-.paso-a-paso__boton {
-  width: 44px;
-  height: 44px;
-  flex: none;
-  border-radius: var(--miga-radio-boton);
-  border: 1px solid var(--miga-color-borde);
-  background: var(--miga-color-superficie-2);
-  font-size: 1.375rem;
-  line-height: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.paso-a-paso__boton:disabled {
-  opacity: 0.4;
+  justify-content: flex-end;
 }
 
 /* Con letra muy grande el número pasa a su propia línea, encima de − y + */
@@ -657,38 +590,29 @@
   flex-wrap: wrap;
 }
 
-.paso-a-paso--grande .paso-a-paso__valor {
-  flex: 1 1 0;
-}
-
-@container (max-width: 22ch) {
-  .paso-a-paso--grande .paso-a-paso__valor {
-    order: -1;
-    flex: 1 0 100%;
-    flex-wrap: wrap;
-  }
-}
-
-.paso-a-paso--grande .paso-a-paso__boton {
-  width: 52px;
-  height: 52px;
-  font-size: 1.5rem;
-}
-
 .paso-a-paso__valor {
+  flex: 1 1 0;
   display: inline-flex;
   align-items: baseline;
-  justify-content: center;
   gap: 4px;
   min-width: 0;
-  font-size: 1.0625rem;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
 .paso-a-paso--grande .paso-a-paso__valor {
-  font-size: 2.25rem;
-  line-height: 2.75rem;
+  gap: 6px;
+  font-size: var(--miga-texto-cifra-grande-tamano);
+  line-height: var(--miga-texto-cifra-grande-interlineado);
+}
+
+@container (max-width: 22ch) {
+  .paso-a-paso--grande .paso-a-paso__valor {
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+  }
 }
 
 .paso-a-paso__unidad {
@@ -697,68 +621,43 @@
   color: var(--miga-color-texto-2);
 }
 
-.paso-a-paso--normal .paso-a-paso__unidad {
-  font-size: inherit;
-  font-weight: inherit;
-  color: inherit;
-}
-
-.paso-a-paso__campo {
-  width: 4.5ch;
-  min-height: 44px;
-  padding: 0 4px;
-  border: 1px solid transparent;
-  border-radius: var(--miga-radio-xs);
-  background: transparent;
-  font-weight: 700;
-  text-align: right;
-}
-
-.paso-a-paso__campo:hover,
-.paso-a-paso__campo:focus {
-  border-color: var(--miga-color-borde);
-  background: var(--miga-color-superficie);
-}
-
-.paso-a-paso--grande .paso-a-paso__campo {
-  width: 5ch;
-}
-
-/* Sin cajas: la cifra a la izquierda, sobre su línea, y − y + a la derecha */
-.paso-a-paso--linea {
-  justify-content: flex-end;
-  gap: 0;
-}
-
-.paso-a-paso--linea .paso-a-paso__valor {
-  justify-content: flex-start;
-  gap: 6px;
-}
-
-.paso-a-paso--linea.paso-a-paso--grande .paso-a-paso__valor {
-  font-size: var(--miga-texto-cifra-grande-tamano);
-  line-height: var(--miga-texto-cifra-grande-interlineado);
-}
-
-.paso-a-paso--linea .paso-a-paso__boton {
+.paso-a-paso__boton {
+  width: var(--miga-tactil-minimo);
+  height: var(--miga-tactil-minimo);
+  flex: none;
+  padding: 0;
   border: 0;
   background: transparent;
   color: var(--miga-color-primario);
-  font-size: 2.25rem;
+  font-size: 1.875rem;
+  line-height: 1;
   font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.paso-a-paso--grande .paso-a-paso__boton {
+  width: 52px;
+  height: 52px;
+  font-size: 2.25rem;
+}
+
+.paso-a-paso__boton:disabled {
+  opacity: 0.4;
 }
 
 /* El signo, no el hueco del botón, llega hasta el margen */
-.paso-a-paso--linea .paso-a-paso__boton:last-child {
+.paso-a-paso__boton:last-child {
   margin-right: calc(-1 * var(--miga-espacio-3));
 }
 
 /* Un filo entre los dos, para que se vean como dos botones */
-.paso-a-paso--linea .paso-a-paso__boton + .paso-a-paso__boton {
+.paso-a-paso__boton + .paso-a-paso__boton {
   position: relative;
 }
 
-.paso-a-paso--linea .paso-a-paso__boton + .paso-a-paso__boton::before {
+.paso-a-paso__boton + .paso-a-paso__boton::before {
   content: '';
   position: absolute;
   inset: 14px auto 14px 0;
@@ -766,58 +665,42 @@
   background: color-mix(in srgb, var(--miga-color-texto-2) 35%, transparent);
 }
 
-.paso-a-paso--linea.paso-a-paso--grande .paso-a-paso__campo {
+.paso-a-paso__campo {
   /* Tan ancho como lo escrito, para que la unidad vaya pegada */
   width: calc(max(var(--cifras, 4), 2) * 1ch + 4px);
   max-width: 6ch;
-  font-weight: var(--miga-texto-cifra-grande-peso);
-  letter-spacing: -0.02em;
+  min-height: 44px;
+  font-weight: inherit;
   text-align: left;
 }
 
-/* Selector */
+.paso-a-paso--grande .paso-a-paso__campo {
+  font-weight: var(--miga-texto-cifra-grande-peso);
+  letter-spacing: -0.02em;
+}
+
+/* Selector: todas las opciones sobre una línea fina y, bajo la elegida, un filo que crece */
 
 /* Todas igual de anchas; si con letra grande no caben, pasan a otra línea */
 .selector {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
 }
 
 .selector__opcion {
+  position: relative;
   flex: 1 1 0;
   min-height: var(--miga-tactil-minimo);
-  border-radius: var(--miga-radio-m);
-  border: 1px solid var(--miga-color-borde);
-  background: var(--miga-color-superficie);
-  color: var(--miga-color-texto);
-  font-weight: 500;
   padding: var(--miga-espacio-2) var(--miga-espacio-1);
-}
-
-.selector__opcion[aria-pressed='true'] {
-  border-color: var(--miga-color-primario);
-  box-shadow: inset 0 0 0 1px var(--miga-color-primario);
-  background: var(--miga-color-primario-suave);
-  font-weight: 700;
-}
-
-/* Sin cajas: todas sobre una línea fina y, bajo la elegida, un filo de corteza que crece */
-.selector--linea {
-  gap: 0;
-}
-
-.selector--linea .selector__opcion {
-  position: relative;
   border: 0;
   border-bottom: 1px solid var(--miga-color-borde);
-  border-radius: 0;
   background: transparent;
   color: var(--miga-color-texto-2);
+  font-weight: 500;
   transition: color var(--miga-duracion-rapida) var(--miga-curva);
 }
 
-.selector--linea .selector__opcion::after {
+.selector__opcion::after {
   content: '';
   position: absolute;
   inset: auto 0 -1px;
@@ -827,16 +710,16 @@
   transition: transform var(--miga-duracion-normal) var(--miga-curva);
 }
 
-.selector--linea .selector__opcion[aria-pressed='true'] {
-  box-shadow: none;
+.selector__opcion[aria-pressed='true'] {
   color: var(--miga-color-primario);
+  font-weight: 700;
 }
 
-.selector--linea .selector__opcion[aria-pressed='true']::after {
+.selector__opcion[aria-pressed='true']::after {
   transform: scaleX(1);
 }
 
-.selector--linea .selector__opcion:focus-visible {
+.selector__opcion:focus-visible {
   outline-offset: -3px;
 }
 
@@ -846,31 +729,19 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, max(5.75rem, 9ch)), 1fr));
 }
 
+/* «Foto / Escribir»: a su ancho, en la cabecera o sobre el disparador */
+.selector--modo .selector__opcion {
+  flex: 0 1 auto;
+  min-width: 5.25rem;
+  padding-inline: var(--miga-espacio-3);
+}
+
 /* Hora: horas y minutos, uno al lado del otro (uno debajo del otro con letra grande) */
 
 .hora {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, max(9rem, 14ch)), 1fr));
-  gap: var(--miga-espacio-3) var(--miga-espacio-2);
-}
-
-.hora .paso-a-paso {
-  gap: 0;
-}
-
-.hora .paso-a-paso__campo {
-  width: 2.75ch;
-  padding: 0 2px;
-}
-
-.hora .paso-a-paso__valor {
-  gap: 2px;
-}
-
-.hora .paso-a-paso__unidad {
-  font-size: var(--miga-texto-mini-tamano);
-  font-weight: 500;
-  color: var(--miga-color-texto-2);
+  gap: var(--miga-espacio-2) var(--miga-espacio-3);
 }
 
 .hora__futura {
@@ -915,10 +786,10 @@
 }
 
 .calendario__dia {
+  position: relative;
   min-height: 44px;
   padding: 0;
   border: 0;
-  border-radius: var(--miga-radio-m);
   background: transparent;
   font-weight: 500;
 }
@@ -928,71 +799,30 @@
 }
 
 .calendario__dia[aria-current='date'] {
-  color: var(--miga-color-primario);
-  font-weight: 750;
+  font-weight: 800;
 }
 
+/* El elegido, con el mismo filo que las opciones */
 .calendario__dia[aria-pressed='true'] {
-  background: var(--miga-color-primario);
-  color: var(--miga-color-sobre-primario);
-  font-weight: 750;
-}
-
-/* Modo Foto / Escribir */
-
-.modo {
-  display: inline-flex;
-  padding: 4px;
-  border-radius: var(--miga-radio-boton);
-  background: var(--miga-color-superficie-2);
-}
-
-.modo__opcion {
-  min-width: 84px;
-  min-height: 40px;
-  border: 0;
-  border-radius: var(--miga-radio-s);
-  background: transparent;
-  font-size: var(--miga-texto-cuerpo-compacto-tamano);
-  font-weight: 600;
-}
-
-.modo__opcion[aria-current='true'] {
-  background: var(--miga-color-superficie);
-  font-weight: 700;
-  box-shadow: 0 1px 3px color-mix(in srgb, var(--miga-color-texto) 15%, transparent);
-}
-
-/* Aviso «Valores aproximados» */
-
-.aviso-aproximado {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  background: var(--miga-color-superficie-2);
-  border-radius: var(--miga-radio-campo);
-  padding: var(--miga-espacio-3) 14px;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-}
-
-.aviso-aproximado__icono {
-  flex: none;
   color: var(--miga-color-primario);
+  font-weight: 800;
+}
+
+.calendario__dia[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 6px 2px;
+  height: 4px;
+  background: var(--miga-color-primario);
 }
 
 /* Aviso emergente */
 
 .aviso-emergente {
   position: fixed;
-  left: var(--miga-espacio-4);
-  right: var(--miga-espacio-4);
-  bottom: calc(96px + env(safe-area-inset-bottom));
+  inset: auto 0 0;
   z-index: 10;
-  max-width: 34rem;
-  margin: 0 auto;
-  min-height: 52px;
-  border-radius: var(--miga-radio-campo);
+  min-height: 56px;
   background: var(--miga-color-texto);
   color: var(--miga-color-fondo);
   display: flex;
@@ -1000,8 +830,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: 0 var(--miga-espacio-3);
-  padding: 4px 8px 4px 16px;
-  box-shadow: 0 10px 30px color-mix(in srgb, var(--miga-color-camara) 25%, transparent);
+  padding: 4px var(--miga-espacio-2) 4px var(--miga-espacio-5);
   font-size: var(--miga-texto-cuerpo-compacto-tamano);
   line-height: var(--miga-texto-cuerpo-compacto-interlineado);
   animation: aparecer var(--miga-duracion-normal) var(--miga-curva);
@@ -1015,8 +844,8 @@
 }
 
 .aviso-emergente__accion {
-  min-height: 44px;
-  padding: 0 10px;
+  min-height: var(--miga-tactil-minimo);
+  padding: 0 var(--miga-espacio-3);
   border: 0;
   background: transparent;
   color: var(--miga-color-miel);
@@ -1044,9 +873,15 @@
 
 .anillo {
   position: relative;
-  width: 112px;
-  height: 112px;
+  /* Crece con la letra, para que el porcentaje quepa dentro */
+  width: max(112px, 9ch);
+  aspect-ratio: 1;
   flex: none;
+}
+
+.anillo svg {
+  width: 100%;
+  height: 100%;
 }
 
 .anillo__pista,
@@ -1099,7 +934,6 @@
 .barra-macro__punto {
   width: 10px;
   height: 10px;
-  border-radius: 1px;
   background: var(--color-macro);
 }
 
@@ -1150,6 +984,102 @@
   --color-macro: var(--miga-macro-azucares);
 }
 
+/* Macros en columnas, cada uno bajo un filo de su color. De dos en dos si llevan meta, para que
+   quepa «186 / 320 g»; con letra grande, en una columna */
+
+.cifras-macros {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(5.25rem, 9ch)), 1fr));
+  gap: var(--miga-espacio-4);
+}
+
+.cifras-macros--con-meta {
+  grid-template-columns: repeat(auto-fit, minmax(max(8rem, 40%), 1fr));
+  gap: var(--miga-espacio-4) var(--miga-espacio-5);
+}
+
+.cifra-macro {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--miga-espacio-2);
+}
+
+/* Se llena según la meta; sin meta va entero */
+.cifra-macro__filo {
+  height: 4px;
+  background: color-mix(in srgb, var(--miga-color-texto-2) 22%, transparent);
+}
+
+.cifra-macro__filo:empty {
+  background: var(--color-macro);
+}
+
+.cifra-macro__relleno {
+  display: block;
+  height: 100%;
+  background: var(--color-macro);
+  transition: width var(--miga-duracion-normal) var(--miga-curva);
+}
+
+.cifra-macro__textos {
+  display: flex;
+  flex-direction: column;
+}
+
+.cifra-macro__nombre {
+  font-size: var(--miga-texto-mini-tamano);
+  line-height: var(--miga-texto-mini-interlineado);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.cifra-macro__valor {
+  font-size: 1.125rem;
+  line-height: 1.5rem;
+  font-weight: 750;
+}
+
+/* Si no cabe en una línea, se parte antes de la barra y nunca entre la cifra y la unidad */
+.cifra-macro__meta {
+  font-weight: 600;
+  color: var(--miga-color-texto-2);
+  white-space: nowrap;
+}
+
+/* Confianza del análisis: punto de color y texto */
+
+.confianza {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--miga-texto-pequeno-tamano);
+  line-height: var(--miga-texto-pequeno-interlineado);
+  font-weight: 600;
+}
+
+.confianza__punto {
+  width: 10px;
+  height: 10px;
+  flex: none;
+}
+
+.confianza--alta .confianza__punto {
+  background: var(--miga-color-exito);
+}
+
+.confianza--media .confianza__punto {
+  background: var(--miga-color-aviso);
+}
+
+.confianza--baja .confianza__punto {
+  background: var(--miga-color-error);
+}
+
 /* Campos de formulario */
 
 .campo {
@@ -1164,29 +1094,9 @@
   font-weight: 600;
 }
 
-.campo__control {
-  width: 100%;
-  min-height: var(--miga-tactil-minimo);
-  border-radius: var(--miga-radio-campo);
-  border: 1px solid var(--miga-color-borde);
-  background: var(--miga-color-superficie);
-  padding: 0 14px;
-  font-size: 1rem;
-}
-
-.campo__control:focus {
-  border-color: var(--miga-color-primario);
-  outline: 1px solid var(--miga-color-primario);
-}
-
-.campo__control[aria-invalid='true'] {
-  border-color: var(--miga-color-error);
-  outline: 1px solid var(--miga-color-error);
-}
-
-/* Sin caja: se escribe sobre una línea oscura, que engorda al entrar o si hay un error */
-.campo__control--linea,
-.paso-a-paso--linea.paso-a-paso--grande .paso-a-paso__campo {
+/* Se escribe sobre una línea oscura, que engorda al entrar o si hay un error */
+.campo__control,
+.paso-a-paso__campo {
   --linea-campo: var(--miga-color-texto-2);
   border: 0;
   border-radius: 0;
@@ -1195,26 +1105,34 @@
   transition: background-size var(--miga-duracion-rapida) var(--miga-curva);
 }
 
-.campo__control--linea {
+.campo__control {
+  width: 100%;
+  min-height: var(--miga-tactil-minimo);
   font-size: 1.125rem;
   font-weight: 600;
 }
 
-.campo__control--linea:focus,
-.paso-a-paso--linea.paso-a-paso--grande .paso-a-paso__campo:focus {
+.campo__control::placeholder {
+  color: var(--miga-color-texto-2);
+  font-weight: 450;
+  opacity: 1;
+}
+
+.campo__control:focus,
+.paso-a-paso__campo:focus {
   --linea-campo: var(--miga-color-primario);
   background-size: 100% 3px;
   outline: none;
 }
 
-.campo__control--linea[aria-invalid='true'] {
+.campo__control[aria-invalid='true'] {
   --linea-campo: var(--miga-color-error);
   background-size: 100% 3px;
   outline: none;
 }
 
 /* No se escribe en él: con el teclado lleva el contorno de los botones */
-.campo__control--linea.desplegable:focus-visible {
+.campo__control.desplegable:focus-visible {
   outline: 3px solid var(--miga-color-primario);
 }
 
@@ -1396,13 +1314,12 @@
 }
 
 .pista--pantalla .pista__pagina {
-  gap: var(--miga-espacio-5);
   /* Abajo, sitio para el contorno del foco, que la pista recortaría */
   padding: 0 var(--miga-espacio-5) var(--miga-espacio-2);
 }
 
-/* Las bandas de dos páginas se solapan 1 px: sin él se ve la junta a mitad de camino */
-.pista--pantalla .banda {
+/* Bandas y secciones de dos páginas se solapan 1 px: sin él se ve la junta a mitad de camino */
+.pista--pantalla :is(.banda, .seccion) {
   margin-right: calc(-1 * var(--miga-espacio-5) - 1px);
   padding-right: calc(var(--miga-espacio-5) + 1px);
 }
@@ -1441,7 +1358,7 @@
   bottom: 4px;
   padding-inline: 6px;
   border-radius: var(--miga-radio-xs);
-  background: var(--miga-color-superficie);
+  background: var(--miga-color-superficie-2);
   color: var(--miga-color-texto-2);
   font-size: var(--miga-texto-mini-tamano);
   line-height: var(--miga-texto-mini-interlineado);
@@ -1461,7 +1378,7 @@
 .grafico__barras {
   height: 100%;
   align-items: end;
-  border-bottom: 1px solid var(--miga-color-borde);
+  border-bottom: 1px solid var(--miga-linea);
 }
 
 .grafico--semana .grafico__barras,

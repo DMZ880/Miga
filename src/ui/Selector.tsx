@@ -11,27 +11,22 @@ export interface PropsSelector<T extends string> {
   onCambiar: (valor: T) => void
   /** Nombre del grupo para lectores de pantalla. */
   etiqueta: string
-  /** `linea`: sin cajas, la elegida lleva debajo un filo de corteza (docs/diseno.md). */
-  variante?: 'caja' | 'linea'
   className?: string
 }
 
-/** Opciones excluyentes: la elegida va con borde primario de 2 px o, en `linea`, subrayada. */
+/** Opciones excluyentes sobre una línea: la elegida lleva debajo un filo de corteza. */
 export function Selector<T extends string>({
   opciones,
   seleccionado,
   onCambiar,
   etiqueta,
-  variante = 'caja',
   className,
 }: PropsSelector<T>) {
   return (
     <div
       role="group"
       aria-label={etiqueta}
-      className={['selector', variante === 'linea' ? 'selector--linea' : '', className ?? '']
-        .filter(Boolean)
-        .join(' ')}
+      className={['selector', className ?? ''].join(' ').trim()}
     >
       {opciones.map(({ valor, contenido }) => (
         <button

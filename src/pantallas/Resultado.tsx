@@ -5,12 +5,12 @@ import { totales } from '../nutricion/correccion.ts'
 import { AvisoAproximado } from '../ui/AvisoAproximado.tsx'
 import { Boton } from '../ui/Boton.tsx'
 import { Cabecera } from '../ui/Cabecera.tsx'
-import { ChipConfianza } from '../ui/ChipConfianza.tsx'
 import { Icono } from '../ui/Icono.tsx'
 import { ListaAlimentos } from '../ui/ListaAlimentos.tsx'
+import { NivelConfianza } from '../ui/NivelConfianza.tsx'
 import { Pantalla } from '../ui/Pantalla.tsx'
+import { Seccion } from '../ui/Seccion.tsx'
 import { SelectorCuando } from '../ui/SelectorCuando.tsx'
-import { Tarjeta } from '../ui/Tarjeta.tsx'
 import { TotalesComida } from '../ui/TotalesComida.tsx'
 
 const t = textos.resultado
@@ -64,31 +64,34 @@ export function Resultado({
         </>
       }
     >
-      <div className="resultado__plato">
-        <div className="resultado__imagen">
-          {entrada.tipo === 'foto' ? (
-            <img src={entrada.foto.miniatura} alt={t.fotoDelPlato} />
-          ) : (
-            <Icono nombre="comida" tamano={32} />
-          )}
-        </div>
-        <div className="resultado__titulo">
-          <h1 className="titular texto-titulo-2">{plato}</h1>
-          <div className="resultado__chips">
-            <ChipConfianza confianza={borrador.confianza} />
+      <Seccion className="resultado__cabecera">
+        <div className="resultado__plato">
+          <div className="resultado__imagen">
+            {entrada.tipo === 'foto' ? (
+              <img src={entrada.foto.miniatura} alt={t.fotoDelPlato} />
+            ) : (
+              <Icono nombre="comida" tamano={56} trazo={1.25} />
+            )}
+          </div>
+          <div className="resultado__titulo">
+            <h1 className="titular texto-titulo-2">{plato}</h1>
+            <NivelConfianza confianza={borrador.confianza} />
           </div>
         </div>
-      </div>
 
-      <SelectorCuando cuando={borrador} aceptar={textos.cuando.listo} onCambiar={onCambiarCuando} />
+        <SelectorCuando
+          cuando={borrador}
+          aceptar={textos.cuando.listo}
+          onCambiar={onCambiarCuando}
+        />
 
-      <AvisoAproximado />
+        <AvisoAproximado />
+      </Seccion>
 
       {vacio ? (
-        <Tarjeta>
-          <h2 className="titular texto-titulo-3">{t.sinAlimentos.titulo}</h2>
+        <Seccion titulo={t.sinAlimentos.titulo}>
           <p className="texto-secundario texto-compacto">{t.sinAlimentos.texto}</p>
-        </Tarjeta>
+        </Seccion>
       ) : (
         <>
           <TotalesComida total={total} />

@@ -43,7 +43,7 @@ export const es = {
     fibra: 'Fibra',
     azucares: 'Azúcares',
   } satisfies Record<keyof Nutrientes, string>,
-  /** Nombres cortos para las casillas estrechas de «Hoy» y de los totales de un plato. */
+  /** Nombres cortos para las columnas estrechas de «Hoy» y de los totales de un plato. */
   nutrientesCortos: {
     proteinas: 'Proteínas',
     carbohidratos: 'Hidratos',

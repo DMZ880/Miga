@@ -8,8 +8,10 @@ import { saludo } from '../seguimiento/presentacion.ts'
 import { Boton } from '../ui/Boton.tsx'
 import { FilaComida } from '../ui/FilaComida.tsx'
 import { Icono } from '../ui/Icono.tsx'
+import { Nota } from '../ui/Nota.tsx'
 import { Pantalla } from '../ui/Pantalla.tsx'
 import { ResumenDia } from '../ui/ResumenDia.tsx'
+import { Seccion } from '../ui/Seccion.tsx'
 
 const t = textos.hoy
 
@@ -80,10 +82,8 @@ export function Hoy({
         <ResumenDia perfil={perfil} total={total} etiqueta={t.resumen} />
         {faltan.length > 0 && (
           <div className="hoy__faltan">
-            <p className="texto-compacto">
-              {t.faltanDatos(formatoLista(faltan.map((dato) => t.datosPerfil[dato])))}
-            </p>
-            <Boton variante="secundario" onClick={onPerfil}>
+            <Nota>{t.faltanDatos(formatoLista(faltan.map((dato) => t.datosPerfil[dato])))}</Nota>
+            <Boton variante="texto" onClick={onPerfil}>
               {t.completarPerfil}
             </Boton>
           </div>
@@ -96,15 +96,9 @@ export function Hoy({
         )}
       </div>
 
-      <section aria-labelledby="titulo-comidas" className="hoy__comidas">
-        <div>
-          <h2 id="titulo-comidas" className="titular texto-titulo-3">
-            {t.comidas}
-          </h2>
-          {comidas.length > 0 && <p className="texto-pequeno texto-secundario">{t.comidasAyuda}</p>}
-        </div>
+      <Seccion titulo={t.comidas} ayuda={comidas.length > 0 ? t.comidasAyuda : undefined}>
         {comidas.length === 0 ? (
-          <p className="hoy__vacio texto-secundario">{t.vacio}</p>
+          <p className="texto-secundario">{t.vacio}</p>
         ) : (
           <ul className="lista-comidas">
             {comidas.map((comida) => (
@@ -119,7 +113,7 @@ export function Hoy({
             ))}
           </ul>
         )}
-      </section>
+      </Seccion>
     </Pantalla>
   )
 }

@@ -20,6 +20,7 @@ import {
 import { registrarAtras } from './atras.ts'
 import { BotonIcono } from './Boton.tsx'
 import { Icono } from './Icono.tsx'
+import { Logo } from './Logo.tsx'
 import { reservarZonaGesto } from './zona-gesto.ts'
 
 const SECCIONES = ['hoy', 'historial', 'progreso', 'favoritos', 'recetas', 'perfil'] as const
@@ -275,14 +276,10 @@ export function MenuLateral({ activa, conPestana, onIr }: PropsMenuLateral) {
           <div className="menu-lateral__contenido">
             <div className="menu-lateral__cabecera">
               <span className="menu-lateral__marca" lang="es">
+                <Logo decorativo />
                 {textos.app.nombre}
               </span>
-              <BotonIcono
-                icono="cerrar"
-                variante="tarjeta"
-                aria-label={t.cerrar}
-                onClick={cerrar}
-              />
+              <BotonIcono icono="cerrar" aria-label={t.cerrar} onClick={cerrar} />
             </div>
             <nav aria-label={t.etiqueta}>
               <ul className="menu-lateral__lista">

@@ -4,36 +4,11 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-}
-
-.subtitulo {
-  font-size: var(--miga-texto-cuerpo-compacto-tamano);
-  line-height: var(--miga-texto-cuerpo-compacto-interlineado);
-  font-weight: 700;
+  padding-bottom: var(--miga-espacio-5);
 }
 
 .texto-centrado {
   text-align: center;
-}
-
-.enlace {
-  align-self: flex-start;
-  min-height: var(--miga-tactil-minimo);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--miga-color-primario);
-  font-size: 0.875rem;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-align: left;
-}
-
-.tarjeta__titulo {
-  font-size: var(--miga-texto-cuerpo-compacto-tamano);
-  line-height: var(--miga-texto-cuerpo-compacto-interlineado);
-  font-weight: 600;
 }
 
 .cabecera__titulo {
@@ -56,61 +31,35 @@
   flex: 1.5 1 0;
 }
 
-/* Logo */
-
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.logo__fondo {
-  fill: var(--miga-color-primario);
-}
-
-.logo__pan {
-  fill: var(--miga-color-fondo);
-}
-
-.logo__texto {
-  font-size: 3.25rem;
-  line-height: 3.5rem;
-  letter-spacing: -1px;
-}
-
 /* Bienvenida */
 
 .bienvenida .pantalla__contenido {
-  gap: var(--miga-espacio-7);
-  padding: var(--miga-espacio-16) var(--miga-espacio-7) var(--miga-espacio-4);
+  gap: var(--miga-espacio-5);
+  padding: var(--miga-espacio-10) var(--miga-espacio-5) var(--miga-espacio-5);
+}
+
+.bienvenida .logo {
+  width: min(11rem, 60%);
 }
 
 .bienvenida__pasos {
   margin: 0;
   padding: 0;
   list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
 }
 
 .bienvenida__paso {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: var(--miga-espacio-4);
+  padding-block: var(--miga-espacio-3);
+  border-top: 1px solid var(--miga-color-borde);
   line-height: 1.375rem;
 }
 
-.bienvenida__icono {
-  width: 44px;
-  height: 44px;
+.bienvenida__paso svg {
   flex: none;
-  border-radius: var(--miga-radio-boton);
-  background: var(--miga-color-superficie-2);
   color: var(--miga-color-primario);
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .bienvenida__aviso {
@@ -300,12 +249,8 @@
 /* Hoy */
 
 /* La banda del resumen sube hasta arriba, también bajo la barra de estado */
-.pantalla.hoy {
-  padding-top: 0;
-}
-
+.pantalla.hoy,
 .hoy .pantalla__contenido {
-  gap: var(--miga-espacio-6);
   padding-top: 0;
 }
 
@@ -329,13 +274,13 @@
 }
 
 .hoy__faltan {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--miga-espacio-3);
-  padding: var(--miga-espacio-3);
-  border-radius: var(--miga-radio-s);
-  background: var(--miga-color-fondo);
+  padding-top: var(--miga-espacio-4);
+  border-top: 1px solid var(--miga-linea);
+}
+
+/* El texto del botón, a la altura del de la nota */
+.hoy__faltan .boton {
+  margin-left: 22px;
 }
 
 .hoy__uso {
@@ -376,89 +321,15 @@
   gap: 2px;
 }
 
+/* Sin objetivo va suelto en la columna: la base de 8rem sería de alto */
+.hoy__resumen > .hoy__restantes {
+  flex: none;
+}
+
 .hoy__restantes-texto {
   font-size: var(--miga-texto-cuerpo-tamano);
   line-height: var(--miga-texto-cuerpo-interlineado);
   font-weight: 600;
-}
-
-/* Una casilla por macro, de dos en dos para que quepa «186 / 320 g»; con letra grande, en
-   una columna */
-.hoy__macros {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(max(8.5rem, 40%), 1fr));
-  gap: 6px;
-}
-
-.resumen-macro {
-  position: relative;
-  min-width: 0;
-  padding: calc(4px + var(--miga-espacio-2)) var(--miga-espacio-2) var(--miga-espacio-2);
-  border-radius: var(--miga-radio-s);
-  background: var(--miga-color-fondo);
-  overflow: hidden;
-}
-
-/* Filo de color arriba: se llena según la meta; sin meta va entero */
-.resumen-macro__filo {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 4px;
-  background: var(--miga-color-borde);
-}
-
-.resumen-macro__filo:empty {
-  background: var(--color-macro);
-}
-
-.resumen-macro__relleno {
-  display: block;
-  height: 100%;
-  background: var(--color-macro);
-  transition: width var(--miga-duracion-normal) var(--miga-curva);
-}
-
-.resumen-macro__textos {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.resumen-macro__nombre {
-  font-size: var(--miga-texto-mini-tamano);
-  line-height: var(--miga-texto-mini-interlineado);
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.resumen-macro__valor {
-  font-size: 1.125rem;
-  line-height: 1.5rem;
-  font-weight: 750;
-}
-
-/* Si no cabe en una línea, se parte antes de la barra y nunca entre la cifra y la unidad */
-.resumen-macro__meta {
-  font-weight: 600;
-  color: var(--miga-color-texto-2);
-  white-space: nowrap;
-}
-
-.hoy__comidas {
-  display: flex;
-  flex-direction: column;
-  gap: var(--miga-espacio-1);
-}
-
-.hoy__vacio {
-  padding: var(--miga-espacio-4);
-  border: 1px dashed var(--miga-color-borde);
-  border-radius: var(--miga-radio-s);
-  font-size: var(--miga-texto-cuerpo-compacto-tamano);
-  line-height: 1.375rem;
 }
 
 .hoy__acciones {
@@ -539,17 +410,14 @@
   background: var(--miga-color-primario-suave);
 }
 
+/* El icono, a ras del margen; el ancho es el de la foto, para que los textos vayan alineados */
 .fila-comida__icono {
   width: 44px;
   height: 44px;
   flex: none;
-  border-radius: var(--miga-radio-s);
-  background: var(--miga-color-superficie-2);
   color: var(--miga-color-primario);
   display: flex;
   align-items: center;
-  justify-content: center;
-  overflow: hidden;
 }
 
 .fila-comida__miniatura {
@@ -593,6 +461,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--miga-espacio-3);
+  padding-bottom: var(--miga-espacio-3);
+  border-bottom: 1px solid var(--miga-color-borde);
 }
 
 .plato-resumen__nombre {
@@ -643,54 +513,39 @@
 }
 
 .camara__esquina--1 {
-  left: 0;
-  top: 0;
-  border-left-width: 3px;
-  border-top-width: 3px;
-  border-top-left-radius: var(--miga-radio-s);
+  inset: 0 auto auto 0;
+  border-width: 3px 0 0 3px;
 }
 
 .camara__esquina--2 {
-  right: 0;
-  top: 0;
-  border-right-width: 3px;
-  border-top-width: 3px;
-  border-top-right-radius: var(--miga-radio-s);
+  inset: 0 0 auto auto;
+  border-width: 3px 3px 0 0;
 }
 
 .camara__esquina--3 {
-  left: 0;
-  bottom: 0;
-  border-left-width: 3px;
-  border-bottom-width: 3px;
-  border-bottom-left-radius: var(--miga-radio-s);
+  inset: auto auto 0 0;
+  border-width: 0 0 3px 3px;
 }
 
 .camara__esquina--4 {
-  right: 0;
-  bottom: 0;
-  border-right-width: 3px;
-  border-bottom-width: 3px;
-  border-bottom-right-radius: var(--miga-radio-s);
+  inset: auto 0 0 auto;
+  border-width: 0 3px 3px 0;
 }
 
+/* Una franja de lado a lado: sobre ella se leen los botones y la indicación con cualquier foto */
 .camara__barra {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
+  inset: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--miga-espacio-2);
-  padding: calc(var(--miga-espacio-4) + env(safe-area-inset-top)) var(--miga-espacio-3)
-    var(--miga-espacio-4);
+  padding: calc(var(--miga-espacio-2) + env(safe-area-inset-top)) var(--miga-espacio-2)
+    var(--miga-espacio-2);
+  background: color-mix(in srgb, var(--miga-color-camara) 80%, transparent);
 }
 
-.camara__pastilla {
-  padding: var(--miga-espacio-2) 14px;
-  border-radius: var(--miga-radio-s);
-  background: color-mix(in srgb, var(--miga-color-camara) 70%, transparent);
+.camara__indicacion {
   font-size: 0.875rem;
   line-height: 1.25rem;
   font-weight: 600;
@@ -720,14 +575,27 @@
   color: var(--miga-camara-texto-2);
 }
 
-.camara .boton--secundario.camara__boton-problema {
-  background: var(--miga-color-camara);
-  border-color: var(--miga-camara-borde);
-  color: var(--miga-camara-texto);
+/* La cámara no cambia con el tema: sus botones y lo elegido van en su propio color */
+.camara .boton--principal {
+  background: var(--miga-camara-disparador);
+  color: var(--miga-color-camara);
 }
 
-.camara .boton--texto.camara__reintentar {
+.camara .boton--texto {
   color: var(--miga-camara-disparador);
+}
+
+.camara .selector__opcion {
+  border-color: var(--miga-camara-borde);
+  color: var(--miga-camara-texto-2);
+}
+
+.camara .selector__opcion::after {
+  background: var(--miga-camara-disparador);
+}
+
+.camara .selector__opcion[aria-pressed='true'] {
+  color: var(--miga-camara-texto);
 }
 
 .camara__mandos {
@@ -736,29 +604,6 @@
   align-items: center;
   gap: 18px;
   padding: 18px var(--miga-espacio-6) 26px;
-}
-
-.modo--camara {
-  background: var(--miga-camara-superficie);
-}
-
-.modo--camara .modo__opcion {
-  min-width: 96px;
-  color: var(--miga-camara-texto);
-}
-
-.modo--camara .modo__opcion[aria-current='true'] {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--miga-camara-texto);
-  color: var(--miga-color-camara);
-}
-
-.modo__opcion[aria-current='true'] {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .camara__fila {
@@ -772,9 +617,9 @@
 .camara__lateral {
   width: 56px;
   height: 56px;
-  border-radius: var(--miga-radio-campo);
-  border: 1px solid var(--miga-camara-borde);
-  background: var(--miga-camara-superficie);
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--miga-camara-texto);
   display: flex;
   align-items: center;
@@ -823,53 +668,6 @@
   text-align: center;
 }
 
-/* Analizando */
-
-.analizando {
-  display: flex;
-  flex-direction: column;
-  gap: var(--miga-espacio-5);
-}
-
-.analizando__foto {
-  width: 100%;
-  height: 240px;
-  border-radius: var(--miga-radio-l);
-  object-fit: cover;
-  background: var(--miga-camara-superficie);
-}
-
-.analizando__texto {
-  margin: 0;
-  padding: var(--miga-espacio-5);
-  border-radius: var(--miga-radio-l);
-  background: var(--miga-color-superficie-2);
-  display: flex;
-  gap: var(--miga-espacio-3);
-  font-size: 1.0625rem;
-  line-height: 1.5rem;
-}
-
-.analizando__icono {
-  flex: none;
-  color: var(--miga-color-primario);
-}
-
-.analizando__progreso {
-  height: 6px;
-  border-radius: var(--miga-radio-xs);
-  background: var(--miga-color-superficie-2);
-  overflow: hidden;
-}
-
-.analizando__barra {
-  width: 40%;
-  height: 100%;
-  border-radius: var(--miga-radio-xs);
-  background: var(--miga-color-primario);
-  animation: progreso 1.4s var(--miga-curva) infinite;
-}
-
 @keyframes progreso {
   from {
     transform: translateX(-100%);
@@ -880,6 +678,45 @@
   }
 }
 
+/* Analizando */
+
+.analizando {
+  display: flex;
+  flex-direction: column;
+  gap: var(--miga-espacio-5);
+}
+
+/* La foto, de lado a lado, y debajo el filo que avanza: como una banda */
+.analizando__foto {
+  width: calc(100% + 2 * var(--miga-espacio-5));
+  max-width: none;
+  height: 260px;
+  margin: 0 calc(-1 * var(--miga-espacio-5)) calc(-1 * var(--miga-espacio-5));
+  object-fit: cover;
+  background: var(--miga-camara-superficie);
+}
+
+.analizando__texto {
+  margin: 0 0 calc(-1 * var(--miga-espacio-1));
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 500;
+}
+
+.analizando__progreso {
+  height: 4px;
+  margin-inline: calc(-1 * var(--miga-espacio-5));
+  background: var(--miga-color-superficie-2);
+  overflow: hidden;
+}
+
+.analizando__barra {
+  width: 40%;
+  height: 100%;
+  background: var(--miga-color-primario);
+  animation: progreso 1.4s var(--miga-curva) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .analizando__barra {
     width: 62%;
@@ -887,40 +724,25 @@
   }
 }
 
+/* Las filas que vendrán */
 .analizando__esqueleto {
-  border-radius: var(--miga-radio-boton);
-}
-
-.analizando__casillas {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--miga-espacio-2);
+  display: flex;
+  flex-direction: column;
 }
 
 .esqueleto {
-  display: block;
-  background: var(--miga-color-superficie-2);
-  border-radius: var(--miga-radio-xs);
+  height: 48px;
+  border-bottom: 1px solid var(--miga-color-borde);
+  background: linear-gradient(var(--miga-color-superficie-2), var(--miga-color-superficie-2)) left
+    center / 60% 14px no-repeat;
 }
 
 .esqueleto--titulo {
-  width: 40%;
-  height: 28px;
+  background-size: 40% 28px;
 }
 
-.esqueleto--casilla {
-  height: 44px;
-  border-radius: var(--miga-radio-s);
-}
-
-.esqueleto--linea {
-  width: 85%;
-  height: 14px;
-  border-radius: var(--miga-radio-xs);
-}
-
-.esqueleto--corta {
-  width: 70%;
+.esqueleto:nth-child(3) {
+  background-size: 75% 14px;
 }
 
 /* Describir con texto */
@@ -928,7 +750,27 @@
 .texto {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--miga-espacio-3);
+  padding-block: var(--miga-espacio-2) var(--miga-espacio-6);
+}
+
+.texto__campo {
+  display: block;
+  min-height: 7.5rem;
+  padding-block: var(--miga-espacio-2);
+  resize: none;
+  line-height: 1.625rem;
+}
+
+/* Contenido, no acciones: solo el icono va en color */
+.texto__fila {
+  color: var(--miga-color-texto);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.texto__fila svg {
+  color: var(--miga-color-primario);
 }
 
 .texto__etiqueta {
@@ -936,45 +778,10 @@
   line-height: 2.125rem;
 }
 
-.texto__campo {
-  width: 100%;
-  min-height: 124px;
-  resize: none;
-  border-radius: var(--miga-radio-boton);
-  border: 2px solid var(--miga-color-borde);
-  background: var(--miga-color-superficie);
-  padding: 14px var(--miga-espacio-4);
-  font-size: 1.0625rem;
-  line-height: 1.5rem;
-}
-
-.texto__campo:focus {
-  border-color: var(--miga-color-primario);
-  outline: none;
-}
-
 .texto__ayuda {
   display: flex;
   justify-content: space-between;
   gap: var(--miga-espacio-3);
-}
-
-.texto__recientes {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.texto__subtitulo {
-  font-size: var(--miga-texto-cuerpo-compacto-tamano);
-  line-height: var(--miga-texto-cuerpo-compacto-interlineado);
-  font-weight: 700;
-}
-
-.texto__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--miga-espacio-2);
 }
 
 /* Resultado */
@@ -989,13 +796,7 @@
   width: 72px;
   height: 72px;
   flex: none;
-  border-radius: var(--miga-radio-m);
-  background: var(--miga-color-superficie-2);
   color: var(--miga-color-primario);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
 }
 
 .resultado__imagen img {
@@ -1007,29 +808,38 @@
 .resultado__titulo {
   display: flex;
   flex-direction: column;
-  gap: var(--miga-espacio-2);
+  gap: var(--miga-espacio-1);
   min-width: 0;
 }
 
-.resultado__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--miga-espacio-2);
+.resultado__cabecera {
+  padding-top: var(--miga-espacio-2);
 }
 
-/* Cuándo se comió: fila que abre la hoja para cambiar el día, la hora y el tipo */
+/* Cuándo se comió: fila de lado a lado que abre la hoja para cambiar el día, la hora y el tipo */
 
 .cuando {
-  width: 100%;
-  min-height: 56px;
-  padding: var(--miga-espacio-2) 14px;
-  border: 1px solid var(--miga-color-borde);
-  border-radius: var(--miga-radio-campo);
-  background: var(--miga-color-superficie);
+  width: calc(100% + 2 * var(--miga-espacio-5));
+  min-height: 64px;
+  margin-inline: calc(-1 * var(--miga-espacio-5));
+  padding: var(--miga-espacio-2) var(--miga-espacio-5);
+  border: 0;
+  border-block: 1px solid var(--miga-color-borde);
+  background: transparent;
   display: flex;
   align-items: center;
   gap: var(--miga-espacio-3);
   text-align: left;
+}
+
+/* Justo encima de la banda de los totales no hacen falta ni línea ni hueco */
+.cuando:last-child {
+  margin-bottom: calc(-1 * var(--miga-espacio-6));
+  border-bottom: 0;
+}
+
+.cuando:focus-visible {
+  outline-offset: -3px;
 }
 
 .cuando svg {
@@ -1063,62 +873,11 @@
   color: var(--miga-color-texto-2);
 }
 
-.casillas-macros {
-  margin: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(6rem, 9ch)), 1fr));
-  gap: var(--miga-espacio-2);
-}
-
-.casilla-macro {
-  background: var(--miga-color-fondo);
-  border-radius: var(--miga-radio-s);
-  padding: var(--miga-espacio-2) 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.casilla-macro__nombre {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--miga-texto-mini-tamano);
-  line-height: var(--miga-texto-mini-interlineado);
-  color: var(--miga-color-texto-2);
-}
-
-.casilla-macro__punto {
-  width: 8px;
-  height: 8px;
-  flex: none;
-  border-radius: 1px;
-  background: var(--color-macro);
-}
-
-.casilla-macro__valor {
-  margin: 0;
-  font-size: 1.125rem;
-  line-height: 1.5rem;
-  font-weight: 700;
-}
-
-.resultado__alimentos {
-  display: flex;
-  flex-direction: column;
-  gap: var(--miga-espacio-2);
-}
-
-.totales-comida {
-  gap: var(--miga-espacio-3);
-}
-
 .lista-alimentos {
   margin: 0;
   padding: 0;
   list-style: none;
   border-top: 1px solid var(--miga-color-borde);
-  border-bottom: 1px solid var(--miga-color-borde);
 }
 
 .lista-alimentos__fila {
@@ -1128,6 +887,7 @@
   gap: var(--miga-espacio-3);
   min-height: var(--miga-tactil-minimo);
   padding: var(--miga-espacio-2) 0;
+  border-bottom: 1px solid var(--miga-color-borde);
 }
 
 .lista-alimentos__fila + .lista-alimentos__fila {
@@ -1174,20 +934,29 @@
   line-height: 1.25rem;
 }
 
+.correccion__alimentos {
+  padding-block: 0;
+}
+
+.correccion__alimentos > p {
+  padding-block: var(--miga-espacio-6);
+}
+
 .lista-correccion {
   margin: 0;
   padding: 0;
   list-style: none;
-  display: flex;
-  flex-direction: column;
 }
 
 .fila-correccion {
   border-bottom: 1px solid var(--miga-color-borde);
-  padding: var(--miga-espacio-3) 0;
+  padding: var(--miga-espacio-2) 0 var(--miga-espacio-3);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+}
+
+.fila-correccion:last-child {
+  border-bottom: 0;
 }
 
 .fila-correccion__cabecera {
@@ -1216,63 +985,72 @@
 
 .fila-correccion__gramos {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding-right: var(--miga-espacio-2);
+  gap: 0 var(--miga-espacio-3);
 }
 
+/* La cifra a la izquierda y, a su lado, − y +: el pulgar no tiene que cruzar la pantalla */
 .fila-correccion__gramos .paso-a-paso {
-  justify-content: flex-start;
-  gap: 10px;
+  flex: 0 1 max(13rem, 18ch);
 }
 
-.correccion__abrir {
-  align-self: flex-start;
+/* Cerrado es solo una fila que se toca */
+.anadir-ingrediente--cerrado {
+  padding: 0;
+}
+
+.anadir-ingrediente--cerrado .boton {
+  border-block: 1px solid var(--miga-color-borde);
+  border-top: 0;
 }
 
 .anadir-ingrediente__fila {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 7.5rem;
-  gap: var(--miga-espacio-2);
-}
-
-.anadir-ingrediente__estimar {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: var(--miga-espacio-2) var(--miga-espacio-3);
+  gap: var(--miga-espacio-3) var(--miga-espacio-5);
 }
 
-.anadir-ingrediente__estimar .boton {
-  min-height: var(--miga-tactil-minimo);
-  font-size: var(--miga-texto-cuerpo-compacto-tamano);
+.anadir-ingrediente__fila .campo {
+  flex: 1 1 max(6rem, 10ch);
 }
 
-.anadir-ingrediente__valores {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
-  gap: var(--miga-espacio-2);
+.anadir-ingrediente__fila .campo:first-child {
+  flex: 2 1 max(10rem, 18ch);
 }
 
 .anadir-ingrediente__valores legend {
-  margin-bottom: var(--miga-espacio-2);
+  padding: 0;
 }
 
-.campo__etiqueta--macro {
-  font-weight: 500;
-  font-size: var(--miga-texto-pequeno-tamano);
-  color: var(--miga-color-texto-2);
+.anadir-ingrediente__estimar {
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--miga-color-borde);
 }
 
-.anadir-ingrediente__botones {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--miga-espacio-2);
+.anadir-ingrediente__estimar p {
+  padding: 0 var(--miga-espacio-5) var(--miga-espacio-3);
+}
+
+/* La ayuda va bajo el texto del botón */
+.anadir-ingrediente__estimar .boton {
+  padding-bottom: 0;
+}
+
+.anadir-ingrediente__estimar .boton + p {
+  padding-left: calc(var(--miga-espacio-5) + 22px + var(--miga-espacio-3));
+}
+
+.anadir-ingrediente__valores {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.anadir-ingrediente__valores .campo-fila + .campo-fila {
+  margin-top: var(--miga-espacio-1);
 }
 
 /* Error del análisis */
@@ -1288,38 +1066,37 @@
 }
 
 .error-analisis__icono {
-  width: 72px;
-  height: 72px;
-  border-radius: var(--miga-radio-l);
-  background: var(--miga-color-superficie-2);
   color: var(--miga-color-primario);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: var(--miga-espacio-2);
 }
 
-/* Historial */
-
+/* Pantallas sin cabecera: el título queda a la altura de la pestaña del menú */
 .historial .pantalla__contenido,
 .favoritos .pantalla__contenido,
 .recetas .pantalla__contenido {
   padding-top: var(--miga-espacio-7);
 }
 
+.favoritos .encabezado,
+.recetas .encabezado {
+  padding-bottom: 0;
+}
+
 .historial__cabecera {
   display: flex;
   flex-direction: column;
   gap: var(--miga-espacio-1);
+  padding-bottom: var(--miga-espacio-2);
+}
+
+.historial__vacio {
+  padding-block: var(--miga-espacio-5);
+  border-bottom: 1px solid var(--miga-color-borde);
 }
 
 .historial__dias {
   margin: 0;
   padding: 0;
   list-style: none;
-  display: flex;
-  flex-direction: column;
-  border-top: 1px solid var(--miga-color-borde);
 }
 
 /* Cada día es una fila del propio fondo, como las comidas de «Hoy» */
@@ -1379,10 +1156,22 @@
   transform: rotate(180deg);
 }
 
+/* Se abre y se cierra poco a poco; en un WebView antiguo, sin animación */
 .dia-historial__detalle {
-  padding: 0 0 var(--miga-espacio-3) var(--miga-espacio-3);
+  padding-left: var(--miga-espacio-3);
   display: flex;
   flex-direction: column;
+  overflow: clip;
+  overflow-clip-margin: 10px;
+  interpolate-size: allow-keywords;
+  transition:
+    height var(--miga-duracion-normal) var(--miga-curva),
+    display var(--miga-duracion-normal) allow-discrete;
+}
+
+.dia-historial__detalle[hidden] {
+  display: none;
+  height: 0;
 }
 
 .dia-historial__comidas {
@@ -1400,10 +1189,6 @@
   gap: var(--miga-espacio-2);
 }
 
-.banda .grafico__objetivo-texto {
-  background: var(--miga-color-superficie-2);
-}
-
 .historial__progreso {
   align-self: flex-end;
   margin: calc(-1 * var(--miga-espacio-2)) calc(-1 * var(--miga-espacio-3));
@@ -1411,67 +1196,62 @@
 
 /* Progreso */
 
-.progreso .pantalla__contenido,
-.progreso .pista--pantalla .pista__pagina {
-  gap: var(--miga-espacio-4);
-}
-
-.progreso__grafico {
+.progreso__cabecera {
   display: flex;
   flex-direction: column;
   gap: var(--miga-espacio-3);
+  padding-bottom: var(--miga-espacio-2);
 }
 
 .progreso__vacio {
-  margin: 0;
   text-align: center;
 }
 
+.progreso__resumen {
+  padding-block: 0;
+}
+
+/* Cada media es una fila: qué es a la izquierda y cuánto a la derecha */
 .progreso__cifras {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
-  gap: var(--miga-espacio-2);
-}
-
-.progreso__cifra {
-  background: var(--miga-color-superficie-2);
-  border-top: 4px solid var(--miga-color-primario);
-  border-radius: var(--miga-radio-s);
-  padding: var(--miga-espacio-3);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.progreso__macros {
-  display: flex;
-  flex-direction: column;
-  gap: var(--miga-espacio-3);
-}
-
-.progreso__macros h2 {
   margin: 0;
 }
 
-/* Día y detalle de una comida */
+.progreso__cifra {
+  min-height: 64px;
+  padding-block: var(--miga-espacio-3);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--miga-espacio-4);
+}
 
-.detalle__favorita--activa {
+.progreso__cifra + .progreso__cifra {
+  border-top: 1px solid var(--miga-color-borde);
+}
+
+.progreso__cifra dt {
+  font-weight: 500;
+}
+
+.progreso__cifra dd {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+}
+
+/* Estrella de favorita */
+
+.favorita--activa {
   color: var(--miga-color-primario);
 }
 
-/* Favoritos */
-
 .favoritos__anadir {
   flex: none;
-  min-height: 32px;
-  padding: 0 var(--miga-espacio-3);
-  border-radius: var(--miga-radio-s);
-  background: var(--miga-color-primario-suave);
   color: var(--miga-color-primario);
-  display: inline-flex;
-  align-items: center;
-  font-size: var(--miga-texto-pequeno-tamano);
+  font-size: var(--miga-texto-cuerpo-compacto-tamano);
   font-weight: 700;
 }
 
@@ -1504,9 +1284,6 @@
 }
 
 .recetas__idioma {
-  padding: 0 6px;
-  border-radius: var(--miga-radio-xs);
-  background: var(--miga-color-superficie-2);
   color: var(--miga-color-texto);
   font-weight: 600;
 }
@@ -1514,13 +1291,6 @@
 .recetas__externo {
   flex: none;
   color: var(--miga-color-primario);
-}
-
-.texto__estrella {
-  flex: none;
-  margin-right: 6px;
-  color: var(--miga-color-primario);
-  vertical-align: -3px;
 }
 
 /* Copia en la nube (Perfil) */

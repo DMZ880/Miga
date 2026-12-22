@@ -12,7 +12,6 @@ export function SelectorTema() {
   return (
     <Seccion titulo={t.titulo}>
       <Selector
-        variante="linea"
         etiqueta={t.titulo}
         seleccionado={tema}
         onCambiar={(nuevo) => {

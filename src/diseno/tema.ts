@@ -1,4 +1,4 @@
-import { SystemBars, SystemBarsStyle } from '@capacitor/core'
+import { registerPlugin, SystemBars, SystemBarsStyle } from '@capacitor/core'
 import type { NombreTema } from './tokens.ts'
 
 /** `sistema` sigue el modo claro u oscuro del móvil; los otros dos lo fuerzan. */
@@ -18,6 +18,12 @@ export function leerTema(): PreferenciaTema {
   }
 }
 
+// Fondo de la ventana de Android, que asoma tras las barras. Lado nativo: TemaPlugin.java.
+const ventana = registerPlugin<{
+  elegir(opciones: { modo: PreferenciaTema }): Promise<void>
+  oscurecer(): Promise<void>
+}>('Tema')
+
 /** Iconos de la barra de estado y de navegación de Android acordes con el tema elegido. */
 export function estiloBarras(preferencia: PreferenciaTema): SystemBarsStyle {
   switch (preferencia) {
@@ -30,14 +36,28 @@ export function estiloBarras(preferencia: PreferenciaTema): SystemBarsStyle {
   }
 }
 
-export function aplicarBarras(preferencia: PreferenciaTema): void {
+function aplicarBarras(preferencia: PreferenciaTema): void {
   void SystemBars.setStyle({ style: estiloBarras(preferencia) }).catch(() => undefined)
+}
+
+/**
+ * Barras oscuras mientras se ve la cámara, que lo es también en modo claro. No cambia el modo
+ * de la app. Devuelve cómo dejarlas como estaban.
+ */
+export function oscurecerBarras(): () => void {
+  aplicarBarras('oscuro')
+  // Después de los iconos: al cambiarlos, Capacitor repone el fondo de la ventana
+  void ventana.oscurecer().catch(() => undefined)
+  return () => {
+    aplicarBarras(leerTema())
+  }
 }
 
 /** Pone el tema en <html> (tokens.css hace el resto) y en las barras del sistema. */
 export function aplicarTema(preferencia: PreferenciaTema): void {
   if (preferencia === 'sistema') delete document.documentElement.dataset.tema
   else document.documentElement.dataset.tema = preferencia
+  void ventana.elegir({ modo: preferencia }).catch(() => undefined)
   aplicarBarras(preferencia)
 }
 

@@ -125,7 +125,9 @@ function SemanaHistorial({
         </Boton>
       </section>
 
-      {comidas && grupos.size === 0 && <p className="hoy__vacio texto-secundario">{t.vacio}</p>}
+      {comidas && grupos.size === 0 && (
+        <p className="historial__vacio texto-secundario">{t.vacio}</p>
+      )}
 
       <ul className="historial__dias" aria-busy={comidas === undefined}>
         {dias.map((dia) => {
@@ -189,8 +191,8 @@ function SemanaHistorial({
                   {contenido}
                 </div>
               )}
-              {estaAbierto && (
-                <div className="dia-historial__detalle">
+              {delDia.length > 0 && (
+                <div className="dia-historial__detalle" hidden={!estaAbierto}>
                   <ul id={idLista} className="dia-historial__comidas">
                     {delDia.map((comida) => (
                       <FilaComida

@@ -61,9 +61,7 @@ export function ErrorAnalisis({
       }
     >
       <div className="error-analisis" role="alert">
-        <span className="error-analisis__icono">
-          <Icono nombre={ICONO[tipo]} tamano={36} />
-        </span>
+        <Icono nombre={ICONO[tipo]} tamano={48} className="error-analisis__icono" />
         <h1 className="titular texto-titulo-2">{t[tipo].titulo}</h1>
         <p className="texto-secundario">{t[tipo].texto}</p>
         {tipo === 'otro' && (

@@ -10,11 +10,12 @@ import {
   tieneLinterna,
   type ProblemaCamara,
 } from '../camara/visor.ts'
-import { aplicarBarras, leerTema } from '../diseno/tema.ts'
+import { oscurecerBarras } from '../diseno/tema.ts'
 import { formatoEntero } from '../formato/numeros.ts'
 import { textos } from '../i18n/es.ts'
 import { Boton, BotonIcono } from '../ui/Boton.tsx'
 import { Icono } from '../ui/Icono.tsx'
+import { SelectorModo } from '../ui/SelectorModo.tsx'
 
 const t = textos.camara
 
@@ -39,13 +40,7 @@ export function Camara({ uso, onCerrar, onEscribir, onFoto }: PropsCamara) {
   const [ocupada, setOcupada] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  // La cámara es oscura también en modo claro: iconos claros en la barra de estado
-  useEffect(() => {
-    aplicarBarras('oscuro')
-    return () => {
-      aplicarBarras(leerTema())
-    }
-  }, [])
+  useEffect(oscurecerBarras, [])
 
   useEffect(() => {
     let vigente = true
@@ -130,8 +125,7 @@ export function Camara({ uso, onCerrar, onEscribir, onFoto }: PropsCamara) {
             <h1 className="titular texto-titulo-3">{t[estado.problema].titulo}</h1>
             <p className="texto-compacto">{t[estado.problema].texto}</p>
             <Boton
-              variante="secundario"
-              className="camara__boton-problema"
+              className="camara__sistema"
               disabled={ocupada}
               onClick={() => void usarFoto(hacerFotoConElSistema)}
             >
@@ -151,12 +145,13 @@ export function Camara({ uso, onCerrar, onEscribir, onFoto }: PropsCamara) {
         )}
         <div className="camara__barra">
           <BotonIcono icono="cerrar" variante="camara" aria-label={t.cerrar} onClick={onCerrar} />
-          {lista && <span className="camara__pastilla">{t.guia}</span>}
+          {lista && <span className="camara__indicacion">{t.guia}</span>}
           {estado.fase === 'lista' && estado.linterna ? (
             <BotonIcono
               icono="flash"
               variante="camara"
               aria-label={t.linterna}
+              relleno={linternaEncendida}
               aria-pressed={linternaEncendida}
               onClick={() => {
                 const encender = !linternaEncendida
@@ -176,14 +171,7 @@ export function Camara({ uso, onCerrar, onEscribir, onFoto }: PropsCamara) {
       </main>
 
       <div className="camara__mandos">
-        <div role="group" aria-label={t.modo} className="modo modo--camara">
-          <span className="modo__opcion" aria-current="true">
-            {t.foto}
-          </span>
-          <button type="button" className="modo__opcion" onClick={onEscribir}>
-            {t.escribir}
-          </button>
-        </div>
+        <SelectorModo modo="foto" onCambiar={onEscribir} />
         <div className="camara__fila">
           <button
             type="button"

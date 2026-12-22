@@ -194,7 +194,6 @@ export function PantallaPerfil({
 
   return (
     <Pantalla
-      className="pantalla--secciones"
       aviso={aviso}
       cabecera={<Cabecera onVolver={onVolver} etiquetaVolver={textos.comun.volver} />}
       pie={
@@ -229,7 +228,7 @@ export function PantallaPerfil({
           </label>
           <input
             id={ids.apodo}
-            className="campo__control campo__control--linea"
+            className="campo__control"
             value={apodo}
             maxLength={LONGITUD_APODO}
             autoComplete="nickname"
@@ -249,7 +248,6 @@ export function PantallaPerfil({
           <legend className="perfil__leyenda titular texto-titulo-3">{t.pregunta}</legend>
           <Selector
             etiqueta={t.pregunta}
-            variante="linea"
             className="perfil__objetivos"
             seleccionado={objetivo}
             onCambiar={(nuevo) => {
@@ -278,7 +276,6 @@ export function PantallaPerfil({
             </span>
             <Selector
               etiqueta={t.datos.sexo}
-              variante="linea"
               seleccionado={borrador.sexo}
               onCambiar={(sexo) => {
                 cambiarDato('sexo', sexo)
@@ -310,7 +307,6 @@ export function PantallaPerfil({
         <div className="campo">
           <Desplegable
             etiqueta={t.datos.actividad}
-            variante="linea"
             seleccionado={borrador.actividad}
             onCambiar={(actividad) => {
               cambiarDato('actividad', actividad)
@@ -384,7 +380,6 @@ export function PantallaPerfil({
               <span className="campo__etiqueta">{t.kcal}</span>
               <PasoAPaso
                 tamano="grande"
-                variante="linea"
                 valor={kcal}
                 unidad={textos.comun.kcal}
                 etiqueta={t.kcal}
@@ -412,7 +407,6 @@ export function PantallaPerfil({
               </span>
               <PasoAPaso
                 tamano="grande"
-                variante="linea"
                 valor={proteina}
                 unidad={textos.comun.g}
                 etiqueta={t.proteina}
@@ -484,7 +478,7 @@ function CampoNumero({
       </label>
       <input
         id={id}
-        className="campo__control campo__control--linea campo-fila__valor cifras"
+        className="campo__control campo-fila__valor cifras"
         inputMode={decimal ? 'decimal' : 'numeric'}
         value={valor}
         aria-invalid={error}

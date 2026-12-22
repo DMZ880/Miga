@@ -1,6 +1,7 @@
 import type { Alimento } from '../../worker/src/analisis/contrato.ts'
 import { formatoGramos, formatoKcal } from '../formato/numeros.ts'
 import { textos } from '../i18n/es.ts'
+import { Seccion } from './Seccion.tsx'
 
 export interface PropsListaAlimentos {
   titulo: string
@@ -11,10 +12,7 @@ export interface PropsListaAlimentos {
 export function ListaAlimentos({ titulo, alimentos }: PropsListaAlimentos) {
   const t = textos.resultado
   return (
-    <section aria-labelledby="titulo-alimentos" className="resultado__alimentos">
-      <h2 id="titulo-alimentos" className="subtitulo">
-        {titulo}
-      </h2>
+    <Seccion titulo={titulo}>
       <ul className="lista-alimentos">
         {alimentos.map((alimento, indice) => (
           <li
@@ -36,6 +34,6 @@ export function ListaAlimentos({ titulo, alimentos }: PropsListaAlimentos) {
           </li>
         ))}
       </ul>
-    </section>
+    </Seccion>
   )
 }

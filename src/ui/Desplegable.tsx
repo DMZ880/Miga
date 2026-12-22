@@ -18,8 +18,6 @@ export interface PropsDesplegable<T extends string> {
   onCambiar: (valor: T) => void
   /** `id` del texto que describe el campo. */
   descritoPor?: string
-  /** `linea`: sin caja, sobre una línea (docs/diseno.md). */
-  variante?: 'caja' | 'linea'
 }
 
 /**
@@ -32,7 +30,6 @@ export function Desplegable<T extends string>({
   seleccionado,
   onCambiar,
   descritoPor,
-  variante = 'caja',
 }: PropsDesplegable<T>) {
   const [abierto, setAbierto] = useState(false)
   const id = useId()
@@ -58,11 +55,7 @@ export function Desplegable<T extends string>({
       <button
         type="button"
         id={`${id}-boton`}
-        className={
-          variante === 'linea'
-            ? 'campo__control campo__control--linea desplegable'
-            : 'campo__control desplegable'
-        }
+        className="campo__control desplegable"
         aria-labelledby={`${id}-etiqueta ${id}-boton`}
         aria-describedby={descritoPor}
         aria-haspopup="dialog"

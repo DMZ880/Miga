@@ -92,7 +92,7 @@ A partir de aquí, cada fase se entrega mediante una o varias PR.
      2. **Menú lateral (hecha):** quitar el botón de tres rayas. En su lugar, una pestaña con flechas pegada al borde derecho, en la parte de arriba para no estorbar, que se abre al tocarla o al arrastrarla; se cierra también arrastrando. Animación al cerrarse (tocar fuera, «atrás», cerrar o elegir sección), igual que al abrirse. Ojo con el gesto «atrás» de Android en ese borde.
      3. **Historial y Progreso (hecha):** al cambiar de semana o de mes, el contenido se desliza hacia el lado que toca en vez de cambiar de golpe; también deslizando el dedo. Sin animación con «reducir movimiento».
      4. **Perfil sin cajas (hecha):** quitar las tarjetas y recuadros redondeados; el contenido va directamente sobre la pantalla, separado por líneas y espacio. El patrón está en `docs/diseno.md` («Pantalla sin cajas») para la fase 5.
-     5. **Resto de la app sin cajas y cierre:** el mismo criterio en las demás pantallas (tarjetas, avisos, selectores y copia en la nube), repaso completo en claro y oscuro, a 320 y 360 px y con letra grande, y APK.
+     5. **Resto de la app sin cajas y cierre (hecha):** el mismo criterio en las demás pantallas (tarjetas, avisos, selectores y campos), el logo del propietario en la app, el icono y la pantalla de arranque, repaso completo en claro y oscuro, a 320 y 360 px y con letra grande, y APK.
 5. **Preparar Play Store:** accesibilidad, rendimiento, política de privacidad, borrado de datos, firma de release y prueba cerrada con amigos. → entregable: versión lista para publicar.
 
 ## Forma de trabajar
