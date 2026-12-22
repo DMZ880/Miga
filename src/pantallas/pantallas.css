@@ -216,6 +216,20 @@
   accent-color: var(--miga-color-primario);
 }
 
+.casilla--titulo {
+  font-weight: 600;
+}
+
+/* Las opciones, sangradas a la altura del texto de la pregunta */
+.perfil__situaciones:not([hidden]) {
+  gap: var(--miga-espacio-1);
+  padding-left: calc(22px + var(--miga-espacio-3));
+}
+
+.perfil__situaciones[hidden] {
+  display: none;
+}
+
 /* Hoy */
 
 /* La banda del resumen sube hasta arriba, también bajo la barra de estado */

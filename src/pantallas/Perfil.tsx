@@ -72,6 +72,7 @@ export function PantallaPerfil({
   const [objetivo, setObjetivo] = useState(perfil.objetivo)
   const [borrador, setBorrador] = useState<BorradorDatos>(() => aBorrador(perfil.datos))
   const [situaciones, setSituaciones] = useState<readonly Situacion[]>(perfil.situaciones ?? [])
+  const [haySituacion, setHaySituacion] = useState(situaciones.length > 0)
   const [campoActivo, setCampoActivo] = useState<CampoNumerico | undefined>()
   /** La altura tal como se escribió en metros, para explicar la conversión. */
   const [alturaEnMetros, setAlturaEnMetros] = useState<string | undefined>()
@@ -93,6 +94,7 @@ export function PantallaPerfil({
     kcal: useId(),
     proteina: useId(),
     actividad: useId(),
+    situaciones: useId(),
   }
 
   const datos = aDatos(borrador)
@@ -122,6 +124,14 @@ export function PantallaPerfil({
     )
     setSituaciones(siguientes)
     recalcular(objetivo, borrador, siguientes)
+  }
+
+  /** Al desmarcar la pregunta se quitan las que hubiera. */
+  const desplegarSituaciones = (marcada: boolean) => {
+    setHaySituacion(marcada)
+    if (marcada || situaciones.length === 0) return
+    setSituaciones([])
+    recalcular(objetivo, borrador, [])
   }
 
   const fueraDeRango = camposFueraDeRango(borrador)
@@ -158,7 +168,10 @@ export function PantallaPerfil({
     const [primero] = fueraDeRango
     if (primero) {
       setIntentado(true)
-      document.getElementById(ids[primero])?.focus()
+      const campo = document.getElementById(ids[primero])
+      campo?.focus({ preventScroll: true })
+      // Centrado, para que también se vea el mensaje que lleva debajo
+      campo?.scrollIntoView({ block: 'center' })
       return
     }
     const nombre = apodo.trim()
@@ -314,8 +327,25 @@ export function PantallaPerfil({
       </Tarjeta>
 
       <Tarjeta>
-        <fieldset className="perfil__grupo">
-          <legend className="perfil__leyenda">{t.situaciones.titulo}</legend>
+        <label className="casilla casilla--titulo">
+          <input
+            type="checkbox"
+            checked={haySituacion}
+            aria-expanded={haySituacion}
+            aria-controls={ids.situaciones}
+            onChange={(evento) => {
+              desplegarSituaciones(evento.target.checked)
+            }}
+          />
+          <span>{t.situaciones.titulo}</span>
+        </label>
+        <fieldset
+          id={ids.situaciones}
+          className="perfil__grupo perfil__situaciones"
+          hidden={!haySituacion}
+          aria-describedby={`${ids.situaciones}-ayuda`}
+        >
+          <legend className="solo-lectores">{t.situaciones.cual}</legend>
           {SITUACIONES.map((situacion) => (
             <label key={situacion} className="casilla">
               <input
@@ -328,7 +358,9 @@ export function PantallaPerfil({
               <span>{t.situaciones.opciones[situacion]}</span>
             </label>
           ))}
-          <p className="texto-pequeno texto-secundario">{t.situaciones.ayuda}</p>
+          <p id={`${ids.situaciones}-ayuda`} className="texto-pequeno texto-secundario">
+            {t.situaciones.ayuda}
+          </p>
         </fieldset>
       </Tarjeta>
 

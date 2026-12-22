@@ -138,14 +138,15 @@ export const es = {
       privacidad: 'Estos datos solo se guardan en tu móvil.',
     },
     situaciones: {
-      titulo: '¿Te encuentras en alguna de estas situaciones?',
+      titulo: '¿Te encuentras en alguna situación especial?',
+      cual: '¿En cuál?',
       opciones: {
         embarazo: 'Embarazo o lactancia',
         tca: 'Trastorno de la conducta alimentaria, actual o pasado',
         renal: 'Enfermedad renal',
       } satisfies Record<Situacion, string>,
       ayuda:
-        'Si marcas alguna, no calculamos objetivos: debe pautarlos un profesional sanitario. Puedes seguir registrando tus comidas.',
+        'Marca la que corresponda. Con cualquiera de ellas no calculamos objetivos: debe pautarlos un profesional sanitario. Puedes seguir registrando tus comidas.',
     },
     objetivoDiario: 'Tu objetivo diario',
     kcal: 'Calorías diarias',
