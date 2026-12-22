@@ -64,7 +64,7 @@ export const EDAD_AVISO = 65
 export const SITUACIONES = ['embarazo', 'tca', 'renal'] as const
 export type Situacion = (typeof SITUACIONES)[number]
 
-/** Datos corporales para calcular el objetivo. Se quedan en el móvil. */
+/** Datos corporales para calcular el objetivo. Solo salen del móvil con la copia en la nube. */
 export interface DatosCorporales {
   sexo: Sexo
   edad: number

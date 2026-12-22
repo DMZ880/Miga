@@ -99,7 +99,7 @@ export const es = {
   bienvenida: {
     titular: 'Haz una foto a tu plato y sabrás lo que comes.',
     descripcion:
-      'Calorías y macros estimados al momento. Sin registro: tus datos se quedan en tu móvil.',
+      'Calorías y macros estimados al momento. Sin registro: lo que guardas se queda en tu móvil, salvo que actives la copia en la nube.',
     pasos: [
       'Una foto o una frase',
       'Calorías y macros en segundos',
@@ -166,7 +166,8 @@ export const es = {
       } satisfies Record<Actividad, string>,
       actividadAyuda: 'Piensa en una semana normal, fin de semana incluido.',
       fuerza: 'Entreno fuerza al menos dos días por semana',
-      privacidad: 'Estos datos solo se guardan en tu móvil.',
+      privacidad:
+        'Miga guarda estos datos en tu móvil y solo los sube a la nube si activas la copia con Google.',
     },
     situaciones: {
       titulo: '¿Te encuentras en alguna situación especial?',
@@ -350,7 +351,7 @@ export const es = {
   copia: {
     titulo: 'Copia en la nube',
     explicacion:
-      'Guarda tus comidas, favoritos y objetivos en tu cuenta de Google para recuperarlos si cambias de móvil. Las fotos no se copian.',
+      'Guarda en la nube tus comidas, tus favoritos y tu perfil completo, con tus datos y situaciones especiales, para recuperarlos con tu cuenta de Google si cambias de móvil. Las fotos no se copian.',
     activar: 'Activar con Google',
     conectando: 'Conectando…',
     conectada: (email: string) => `Conectada con ${email}`,
@@ -366,10 +367,10 @@ export const es = {
     automatica: 'Se copia sola tras cada cambio y al salir de la app.',
     copiarAhora: 'Hacer copia ahora',
     desconectar: 'Desconectar',
-    desconectarAyuda: 'La copia se queda en tu cuenta y lo que hay en este móvil, también.',
+    desconectarAyuda: 'La copia se queda en la nube y lo que hay en este móvil, también.',
     borrar: 'Borrar la copia de la nube',
     confirmarBorrar:
-      'Se borrará la copia de tu cuenta de Google y se desconectará. Lo que hay en este móvil se queda.',
+      'Se borrará la copia de la nube y se desconectará tu cuenta de Google. Lo que hay en este móvil se queda.',
     siBorrar: 'Sí, borrar la copia',
     noBorrar: 'Cancelar',
     avisos: {
