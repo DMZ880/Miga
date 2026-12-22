@@ -10,7 +10,7 @@ App ── selector de cuentas de Google (Credential Manager) ──► ID token
     ── PUT /copia (Worker) ──► D1: un JSON por usuario, partido en trozos
 ```
 
-- **Qué se copia:** perfil y objetivos, comidas, favoritos y descripciones recientes. **Las fotos no salen del móvil.** El contador de análisis del día tampoco.
+- **Qué se copia:** perfil (datos corporales y situaciones especiales incluidos) y objetivos, comidas, favoritos y descripciones recientes. **Las fotos no van en la copia.** El contador de análisis del día tampoco.
 - **Cuándo:** 10 segundos después del último cambio y al pasar la app a segundo plano. Si falla (por ejemplo, sin conexión), queda pendiente y se reintenta al volver a abrir la app. También se puede hacer a mano desde Perfil.
 - **Al entrar con Google:**
   - **Primera vez con esa cuenta:** la sesión anónima del móvil se vincula a Google. Mantiene el mismo usuario y se sube lo que hay en el móvil.
@@ -55,7 +55,20 @@ Sin esto, cada APK de Actions se firma con una clave nueva y Google lo rechaza. 
 gh variable set VITE_GOOGLE_WEB_CLIENT_ID --body "<ID de cliente web>"
 ```
 
-Para `npm run dev`, añade `VITE_GOOGLE_WEB_CLIENT_ID` a `.env.local`. En el navegador, Google exige además que `http://localhost:5173` figure en **Orígenes de JavaScript autorizados** del cliente web (Google Cloud › Credenciales).
+Para compilar en tu PC (`npm run build`, `npm run dev` o un APK local), añade también la línea `VITE_GOOGLE_WEB_CLIENT_ID=<ID de cliente web>` a `.env.local`; el valor lo da `gh variable get VITE_GOOGLE_WEB_CLIENT_ID`. Sin ella la app funciona, pero sin «Activar con Google» ni «Ya usaba Miga: recuperar mi copia»; `npm run build` termina con un aviso si falta. En el navegador, Google exige además que `http://localhost:5173` figure en **Orígenes de JavaScript autorizados** del cliente web (Google Cloud › Credenciales).
+
+#### APK local y APK de Actions
+
+| | APK local (`gradlew assembleDebug`) | APK de Actions (`apk.yml`) |
+|---|---|---|
+| ID de cliente de Google | `.env.local` | Variable `VITE_GOOGLE_WEB_CLIENT_ID` del repositorio |
+| Clave con la que se firma | `~/.android/debug.keystore` de ese PC | Secreto `ANDROID_DEBUG_KEYSTORE_BASE64` |
+
+Con el paso anterior las dos claves son la misma: Google acepta los dos APK y uno se instala encima del otro sin perder datos. En otro PC, o si Android Studio vuelve a crear `debug.keystore`, la firma cambia: Google rechaza ese APK (hay que registrar su SHA-1) y Android obliga a desinstalar la app anterior, **lo que borra las comidas guardadas en el móvil**. Antes de instalar, compara la huella SHA-1 de cada APK:
+
+```powershell
+& (Get-ChildItem "$env:LOCALAPPDATA\Android\Sdk\build-tools\*\apksigner.bat" | Select-Object -Last 1).FullName verify --print-certs miga.apk
+```
 
 ### 4. Worker: tablas nuevas y despliegue
 
@@ -70,6 +83,10 @@ npm run worker:deploy
 ### 5. Pantalla de consentimiento de OAuth
 
 Si en Google Cloud › **Pantalla de consentimiento de OAuth** el estado es «Prueba», solo pueden entrar las cuentas añadidas como **usuarios de prueba**. Añade la tuya y las de tus amigos, o publícala (para `email` y `profile` no hace falta verificación).
+
+## Si no aparece «Activar con Google»
+
+La app se compiló sin `VITE_GOOGLE_WEB_CLIENT_ID`: añádelo a `.env.local` (o a las variables del repositorio) y vuelve a compilar.
 
 ## Si falla el inicio de sesión en Android
 
