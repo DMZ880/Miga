@@ -2,7 +2,7 @@
 import { NIVELES_CONFIANZA } from '../../worker/src/analisis/contrato.ts'
 import { MAX_RECIENTES, type Comida, type DatosLocales, type Favorito } from '../datos/almacen.ts'
 import { MOMENTOS } from '../nutricion/momentos.ts'
-import { OBJETIVOS, type Perfil } from '../nutricion/objetivos.ts'
+import { datosValidos, normalizarPerfil, OBJETIVOS, type Perfil } from '../nutricion/objetivos.ts'
 
 /** Versión del formato. Si cambia, `leerCopia` tiene que seguir entendiendo las anteriores. */
 export const VERSION_COPIA = 1
@@ -115,10 +115,28 @@ export interface Fusion {
   comidasNuevas: number
 }
 
+/** Con todos los datos corporales o con una situación especial: no le falta nada por rellenar. */
+function estaCompleto({ datos, situaciones = [] }: Perfil): boolean {
+  return situaciones.length > 0 || datosValidos(datos)
+}
+
+/**
+ * Gana el perfil del móvil, salvo que esté a medias y el de la copia no: tras reinstalar se
+ * puede pasar la bienvenida sin rellenar nada y activar la copia después, y ese perfil vacío
+ * no debe borrar el bueno. El apodo del móvil se conserva.
+ */
+function elegirPerfil(local: Perfil | undefined, nube: Perfil | null): Perfil | undefined {
+  if (!local) return nube ?? undefined
+  if (!nube || estaCompleto(normalizarPerfil(local))) return local
+  const deLaNube = normalizarPerfil(nube)
+  if (!estaCompleto(deLaNube)) return local
+  return { ...deLaNube, ...(local.apodo ? { apodo: local.apodo } : {}) }
+}
+
 /**
  * Junta la copia con lo que ya hay en el móvil sin perder nada: se quedan todas las
  * comidas y favoritos de los dos lados. Si algo está en los dos, gana el del móvil
- * (puede tener la miniatura). El perfil del móvil, si existe, también gana.
+ * (puede tener la miniatura). Con el perfil, igual, salvo que el del móvil esté a medias.
  */
 export function fusionar(local: DatosLocales, nube: DatosCopia): Fusion {
   const idsComidas = new Set(local.comidas.map((c) => c.id))
@@ -135,7 +153,7 @@ export function fusionar(local: DatosLocales, nube: DatosCopia): Fusion {
   }
   return {
     datos: {
-      perfil: local.perfil ?? nube.perfil ?? undefined,
+      perfil: elegirPerfil(local.perfil, nube.perfil),
       comidas: [...local.comidas, ...nuevas],
       favoritos: [...local.favoritos, ...favoritosNuevos],
       recientes: recientes.slice(0, MAX_RECIENTES),

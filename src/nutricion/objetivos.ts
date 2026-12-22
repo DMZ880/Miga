@@ -64,7 +64,7 @@ export const EDAD_AVISO = 65
 export const SITUACIONES = ['embarazo', 'tca', 'renal'] as const
 export type Situacion = (typeof SITUACIONES)[number]
 
-/** Datos corporales para calcular el objetivo. Se quedan en el móvil. */
+/** Datos corporales para calcular el objetivo. Solo salen del móvil con la copia en la nube. */
 export interface DatosCorporales {
   sexo: Sexo
   edad: number
@@ -75,11 +75,19 @@ export interface DatosCorporales {
   fuerza: boolean
 }
 
+/** Los datos tal y como se guardan: puede faltar cualquiera. Solo se calcula con todos. */
+export type DatosPerfil = Partial<DatosCorporales>
+
+export const CAMPOS_NUMERICOS = ['edad', 'pesoKg', 'alturaCm'] as const
+export type CampoNumerico = (typeof CAMPOS_NUMERICOS)[number]
+/** Datos sin los que no se puede calcular nada. */
+export type CampoNecesario = 'sexo' | CampoNumerico | 'actividad'
+
 export const RANGO_DATOS = {
   edad: { min: 14, max: 100 },
   pesoKg: { min: 30, max: 300 },
   alturaCm: { min: 120, max: 230 },
-} as const
+} as const satisfies Record<CampoNumerico, { min: number; max: number }>
 
 export const LONGITUD_APODO = 20
 
@@ -87,7 +95,7 @@ export interface Perfil {
   objetivo: Objetivo
   /** Cómo saluda la app. */
   apodo?: string
-  datos?: DatosCorporales
+  datos?: DatosPerfil
   situaciones?: readonly Situacion[]
   /** Metas diarias. Solo existen cuando se ha podido calcular una sugerencia. */
   kcalObjetivo?: number
@@ -101,13 +109,20 @@ export function ajustarAlLimite(valor: number, { min, max, paso }: Limite): numb
   return Math.min(max, Math.max(min, redondeado))
 }
 
-export function datosValidos(datos: DatosCorporales | undefined): datos is DatosCorporales {
-  if (!datos) return false
-  return (Object.keys(RANGO_DATOS) as (keyof typeof RANGO_DATOS)[]).every((campo) => {
+/** Datos necesarios que no están o no valen (fuera de rango), en el orden del formulario. */
+export function datosQueFaltan(datos: DatosPerfil = {}): CampoNecesario[] {
+  const faltan: CampoNecesario[] = CAMPOS_NUMERICOS.filter((campo) => {
     const valor = datos[campo]
     const { min, max } = RANGO_DATOS[campo]
-    return Number.isFinite(valor) && valor >= min && valor <= max
+    return !(valor !== undefined && valor >= min && valor <= max)
   })
+  if (!datos.sexo) faltan.unshift('sexo')
+  if (!datos.actividad) faltan.push('actividad')
+  return faltan
+}
+
+export function datosValidos(datos: DatosPerfil | undefined): datos is DatosCorporales {
+  return datos !== undefined && datosQueFaltan(datos).length === 0
 }
 
 export function imc({ pesoKg, alturaCm }: Pick<DatosCorporales, 'pesoKg' | 'alturaCm'>): number {
@@ -148,11 +163,12 @@ export type Sugerencia =
 /** Kcal y proteína diarias sugeridas, o el motivo por el que no se sugiere nada. */
 export function sugerir(
   objetivo: Objetivo,
-  datos: DatosCorporales | undefined,
+  datos: DatosPerfil | undefined,
   situaciones: readonly Situacion[] = [],
 ): Sugerencia {
-  if (!datosValidos(datos)) return { tipo: 'ninguna', motivo: 'faltanDatos' }
+  // Lo primero: con una situación especial no se piden datos que no se van a usar
   if (situaciones.length > 0) return { tipo: 'ninguna', motivo: 'situacion' }
+  if (!datosValidos(datos)) return { tipo: 'ninguna', motivo: 'faltanDatos' }
   if (datos.edad < EDAD_MINIMA) return { tipo: 'ninguna', motivo: 'menor' }
   if (imc(datos) < IMC_BAJO_PESO) return { tipo: 'ninguna', motivo: 'bajoPeso' }
 
@@ -190,17 +206,35 @@ export function perfilInicial(): Perfil {
 }
 
 /**
+ * Datos corporales leídos del almacén o de la copia, uno a uno: que falte uno (o esté fuera
+ * de rango) no descarta los demás. Solo se quita lo que no tiene el tipo esperado.
+ */
+function normalizarDatos(datos: unknown): DatosPerfil | undefined {
+  if (typeof datos !== 'object' || datos === null) return undefined
+  const leidos = datos as Partial<Record<keyof DatosCorporales, unknown>>
+  const sexo = SEXOS.find((s) => s === leidos.sexo)
+  const actividad = ACTIVIDADES.find((a) => a === leidos.actividad)
+  const normales: DatosPerfil = {
+    ...(sexo ? { sexo } : {}),
+    ...(actividad ? { actividad } : {}),
+    fuerza: leidos.fuerza === true,
+  }
+  for (const campo of CAMPOS_NUMERICOS) {
+    const valor = leidos[campo]
+    if (typeof valor === 'number' && Number.isFinite(valor)) normales[campo] = valor
+  }
+  return normales
+}
+
+/**
  * Pone al día un perfil guardado o recuperado de la copia: los de versiones anteriores no
- * tienen `fuerza`, lo que no tenga la forma esperada se descarta, y un perfil sin datos
- * suficientes (o con alguna situación especial) se queda sin objetivo.
+ * tienen `fuerza`, y un perfil sin datos suficientes (o con alguna situación especial) se
+ * queda sin objetivo, pero conserva los datos que tenga.
  */
 export function normalizarPerfil(perfil: Perfil): Perfil {
   const { kcalObjetivo, proteinaObjetivo, objetivo } = perfil
   const apodo = typeof perfil.apodo === 'string' ? perfil.apodo.trim().slice(0, LONGITUD_APODO) : ''
-  const datos =
-    typeof perfil.datos === 'object' && datosValidos(perfil.datos)
-      ? { ...perfil.datos, fuerza: (perfil.datos as Partial<DatosCorporales>).fuerza === true }
-      : undefined
+  const datos = normalizarDatos(perfil.datos)
   const situaciones = Array.isArray(perfil.situaciones)
     ? SITUACIONES.filter((s) => perfil.situaciones?.includes(s))
     : []
@@ -211,10 +245,10 @@ export function normalizarPerfil(perfil: Perfil): Perfil {
     ...(situaciones.length > 0 ? { situaciones } : {}),
   }
   const sugerencia = sugerir(objetivo, datos, situaciones)
-  if (sugerencia.tipo === 'ninguna' || kcalObjetivo === undefined) return base
+  if (sugerencia.tipo === 'ninguna') return base
   return {
     ...base,
-    kcalObjetivo,
+    kcalObjetivo: kcalObjetivo ?? sugerencia.kcal,
     proteinaObjetivo: proteinaObjetivo ?? sugerencia.proteina,
   }
 }

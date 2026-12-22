@@ -1,5 +1,5 @@
 // Botón «atrás» de Android: lo que esté abierto por encima de la pantalla (el menú
-// lateral) se cierra antes de que la app cambie de pantalla.
+// lateral, una hoja) se cierra antes de que la app cambie de pantalla.
 
 const pila: (() => void)[] = []
 

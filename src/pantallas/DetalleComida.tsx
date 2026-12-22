@@ -1,15 +1,17 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { Comida } from '../datos/almacen.ts'
-import { formatoFechaLarga, formatoHora } from '../formato/numeros.ts'
+import { claveDia } from '../datos/fechas.ts'
+import { cuandoDe, type Cuando } from '../flujo/cuando.ts'
+import { formatoKcal } from '../formato/numeros.ts'
 import { textos } from '../i18n/es.ts'
-import type { Momento } from '../nutricion/momentos.ts'
 import { Boton, BotonIcono } from '../ui/Boton.tsx'
 import { Cabecera } from '../ui/Cabecera.tsx'
 import { ChipConfianza } from '../ui/ChipConfianza.tsx'
 import { Icono } from '../ui/Icono.tsx'
+import { Hoja } from '../ui/Hoja.tsx'
 import { ListaAlimentos } from '../ui/ListaAlimentos.tsx'
 import { Pantalla } from '../ui/Pantalla.tsx'
-import { SelectorMomento } from '../ui/SelectorMomento.tsx'
+import { SelectorCuando } from '../ui/SelectorCuando.tsx'
 import { TotalesComida } from '../ui/TotalesComida.tsx'
 
 const t = textos.detalle
@@ -21,14 +23,14 @@ export interface PropsDetalleComida {
   error?: string | undefined
   aviso?: ReactNode
   onVolver: () => void
-  onCambiarMomento: (momento: Momento) => void
+  onCambiarCuando: (cuando: Cuando) => void
   onFavorita: () => void
-  onBorrar: () => void
+  onEliminar: () => void
   onCorregir: () => void
   onRepetir: () => void
 }
 
-/** Una comida guardada: cambiar el momento, corregirla, marcarla como favorita, repetirla o borrarla. */
+/** Una comida guardada: cambiar cuándo fue, corregirla, marcarla como favorita, repetirla o eliminarla. */
 export function DetalleComida({
   comida,
   favorita,
@@ -36,13 +38,16 @@ export function DetalleComida({
   error,
   aviso,
   onVolver,
-  onCambiarMomento,
+  onCambiarCuando,
   onFavorita,
-  onBorrar,
+  onEliminar,
   onCorregir,
   onRepetir,
 }: PropsDetalleComida) {
-  const fecha = new Date(comida.creada)
+  const [confirmar, setConfirmar] = useState(false)
+  const cancelar = () => {
+    setConfirmar(false)
+  }
   return (
     <Pantalla
       aviso={aviso}
@@ -51,25 +56,17 @@ export function DetalleComida({
           onVolver={onVolver}
           etiquetaVolver={t.volver}
           derecha={
-            <>
-              <BotonIcono
-                icono="favoritos"
-                relleno={favorita}
-                className={
-                  favorita ? 'detalle__favorita detalle__favorita--activa' : 'detalle__favorita'
-                }
-                aria-label={t.favorita}
-                aria-pressed={favorita}
-                disabled={ocupado}
-                onClick={onFavorita}
-              />
-              <BotonIcono
-                icono="quitar"
-                aria-label={t.borrar}
-                disabled={ocupado}
-                onClick={onBorrar}
-              />
-            </>
+            <BotonIcono
+              icono="favoritos"
+              relleno={favorita}
+              className={
+                favorita ? 'detalle__favorita detalle__favorita--activa' : 'detalle__favorita'
+              }
+              aria-label={t.favorita}
+              aria-pressed={favorita}
+              disabled={ocupado}
+              onClick={onFavorita}
+            />
           }
         />
       }
@@ -93,6 +90,18 @@ export function DetalleComida({
               {t.repetir}
             </Boton>
           </div>
+          <Boton
+            icono="quitar"
+            variante="texto"
+            className="boton--peligro"
+            aria-haspopup="dialog"
+            disabled={ocupado}
+            onClick={() => {
+              setConfirmar(true)
+            }}
+          >
+            {t.eliminar}
+          </Boton>
         </>
       }
     >
@@ -106,20 +115,57 @@ export function DetalleComida({
         </div>
         <div className="resultado__titulo">
           <h1 className="titular texto-titulo-2">{comida.plato}</h1>
-          <p className="texto-pequeno texto-secundario">
-            {t.fecha(formatoFechaLarga(fecha), formatoHora(fecha))}
-          </p>
           <div className="resultado__chips">
             <ChipConfianza confianza={comida.confianza} />
-            <SelectorMomento momento={comida.momento} fecha={fecha} onCambiar={onCambiarMomento} />
           </div>
         </div>
       </div>
+      <SelectorCuando
+        cuando={cuandoDe(comida)}
+        aceptar={textos.cuando.guardar}
+        ocupado={ocupado}
+        onCambiar={onCambiarCuando}
+      />
       <TotalesComida total={comida.total} />
       <ListaAlimentos
         titulo={t.alimentos(String(comida.alimentos.length))}
         alimentos={comida.alimentos}
       />
+      {confirmar && (
+        <Hoja
+          titulo={t.confirmar.titulo}
+          onCerrar={cancelar}
+          pie={
+            <div className="pie-doble">
+              <Boton
+                variante="secundario"
+                className="pie-doble__secundario"
+                data-foco-inicial=""
+                onClick={cancelar}
+              >
+                {textos.comun.cancelar}
+              </Boton>
+              <Boton
+                className="pie-doble__principal boton--eliminar"
+                disabled={ocupado}
+                onClick={() => {
+                  cancelar()
+                  onEliminar()
+                }}
+              >
+                {t.eliminar}
+              </Boton>
+            </div>
+          }
+        >
+          <p>
+            <strong>{comida.plato}</strong>
+          </p>
+          <p className="texto-secundario">
+            {t.confirmar.texto(formatoKcal(comida.total.kcal), comida.dia === claveDia(new Date()))}
+          </p>
+        </Hoja>
+      )}
     </Pantalla>
   )
 }

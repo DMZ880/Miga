@@ -23,7 +23,7 @@ export function TotalesComida({ total }: { total: Nutrientes }) {
           <div key={macro} className={`casilla-macro macro--${macro}`}>
             <dt className="casilla-macro__nombre">
               <span className="casilla-macro__punto" aria-hidden="true" />
-              {textos.nutrientes[macro]}
+              {textos.nutrientesCortos[macro]}
             </dt>
             <dd className="casilla-macro__valor cifras">
               {formatoGramos(total[macro])} {textos.comun.g}

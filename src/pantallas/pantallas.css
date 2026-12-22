@@ -41,8 +41,10 @@
   line-height: 1.625rem;
 }
 
+/* Con letra muy grande los botones pasan a dos líneas (también en «Hoy») */
 .pie-doble {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
@@ -165,7 +167,8 @@
 
 .perfil__numeros {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Tres columnas; con letra grande pasan a dos o una */
+  grid-template-columns: repeat(auto-fit, minmax(5.25rem, 1fr));
   gap: var(--miga-espacio-2);
 }
 
@@ -215,6 +218,20 @@
   accent-color: var(--miga-color-primario);
 }
 
+.casilla--titulo {
+  font-weight: 600;
+}
+
+/* Las opciones, sangradas a la altura del texto de la pregunta */
+.perfil__situaciones:not([hidden]) {
+  gap: var(--miga-espacio-1);
+  padding-left: calc(22px + var(--miga-espacio-3));
+}
+
+.perfil__situaciones[hidden] {
+  display: none;
+}
+
 /* Hoy */
 
 /* La banda del resumen sube hasta arriba, también bajo la barra de estado */
@@ -253,10 +270,25 @@
   color: var(--miga-color-primario);
 }
 
-.hoy__completar {
-  align-self: flex-start;
-  margin: calc(-1 * var(--miga-espacio-3)) calc(-1 * var(--miga-espacio-3)) 0;
-  text-align: left;
+.hoy__faltan {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--miga-espacio-3);
+  padding: var(--miga-espacio-3);
+  border-radius: var(--miga-radio-s);
+  background: var(--miga-color-fondo);
+}
+
+.hoy__uso {
+  display: flex;
+  align-items: center;
+  gap: var(--miga-espacio-2);
+}
+
+.hoy__uso svg {
+  flex-shrink: 0;
+  color: var(--miga-color-primario);
 }
 
 .hoy__resumen {
@@ -267,6 +299,7 @@
 
 .hoy__kcal {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--miga-espacio-5);
 }
@@ -277,11 +310,12 @@
   font-weight: 750;
 }
 
+/* Con letra grande pasa debajo del anillo */
 .hoy__restantes {
+  flex: 1 1 8rem;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  min-width: 0;
 }
 
 .hoy__restantes-texto {
@@ -290,13 +324,14 @@
   font-weight: 600;
 }
 
-/* Una casilla por macro; en pantallas estrechas o con letra grande pasan a dos filas */
+/* Una casilla por macro, de dos en dos para que quepa «186 / 320 g»; con letra grande, en
+   una columna */
 .hoy__macros {
   margin: 0;
   padding: 0;
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(max(8.5rem, 40%), 1fr));
   gap: 6px;
 }
 
@@ -345,14 +380,13 @@
   font-size: 1.125rem;
   line-height: 1.5rem;
   font-weight: 750;
-  white-space: nowrap;
 }
 
+/* Si no cabe en una línea, se parte antes de la barra y nunca entre la cifra y la unidad */
 .resumen-macro__meta {
-  font-size: var(--miga-texto-mini-tamano);
-  line-height: var(--miga-texto-mini-interlineado);
-  font-weight: var(--miga-texto-mini-peso);
+  font-weight: 600;
   color: var(--miga-color-texto-2);
+  white-space: nowrap;
 }
 
 .hoy__comidas {
@@ -371,16 +405,22 @@
 
 .hoy__acciones {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--miga-espacio-2);
 }
 
+/* «Añadir comida» se lleva todo el ancho que sobra; en su propia línea, «Escribir» también */
 .hoy__anadir {
-  flex: 1 1 auto;
+  flex: 1000 1 0;
 }
 
 .hoy__escribir {
-  flex: none;
-  padding-inline: 18px;
+  flex: 1 1 auto;
+}
+
+/* Así «Añadir comida» cabe en una línea a 360 px */
+.hoy__acciones .boton {
+  padding-inline: 14px;
 }
 
 /* Las comidas van sobre el propio fondo, separadas por líneas finas, sin tarjetas */
@@ -398,7 +438,7 @@
   border-bottom: 1px solid var(--miga-color-borde);
 }
 
-/* Toda la fila es un botón (abrir el detalle o añadir a hoy) */
+/* Toda la fila es un botón (abrir el detalle o añadirla) */
 .fila-comida__abrir {
   flex: 1 1 auto;
   min-width: 0;
@@ -476,10 +516,31 @@
   text-overflow: ellipsis;
 }
 
+.fila-comida__flecha {
+  flex: none;
+  margin-left: calc(-1 * var(--miga-espacio-2));
+  color: var(--miga-color-primario);
+}
+
 .fila-comida__kcal {
   font-size: var(--miga-texto-cuerpo-tamano);
   font-weight: 700;
   white-space: nowrap;
+}
+
+/* El plato que se va a añadir, en su hoja de confirmación */
+
+.plato-resumen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--miga-espacio-3);
+}
+
+.plato-resumen__nombre {
+  flex: 1 1 8ch;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* Cámara (siempre oscura) */
@@ -898,26 +959,37 @@
   gap: var(--miga-espacio-2);
 }
 
-.chip--selector {
-  position: relative;
-  min-height: 36px;
-  padding: 0 var(--miga-espacio-2) 0 10px;
-  border: 1px solid var(--miga-color-borde);
-  background: var(--miga-color-superficie);
-  gap: 4px;
-}
+/* Cuándo se comió: fila que abre la hoja para cambiar el día, la hora y el tipo */
 
-.chip--selector select {
-  position: absolute;
-  inset: 0;
+.cuando {
   width: 100%;
-  opacity: 0;
-  cursor: pointer;
+  min-height: 56px;
+  padding: var(--miga-espacio-2) 14px;
+  border: 1px solid var(--miga-color-borde);
+  border-radius: var(--miga-radio-campo);
+  background: var(--miga-color-superficie);
+  display: flex;
+  align-items: center;
+  gap: var(--miga-espacio-3);
+  text-align: left;
 }
 
-.chip--selector:focus-within {
-  outline: 3px solid var(--miga-color-primario);
-  outline-offset: 2px;
+.cuando svg {
+  flex: none;
+  color: var(--miga-color-primario);
+}
+
+.cuando__textos {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cuando__cambiar {
+  color: var(--miga-color-primario);
+  font-size: var(--miga-texto-cuerpo-compacto-tamano);
+  font-weight: 700;
 }
 
 .resultado__kcal {
@@ -936,7 +1008,7 @@
 .casillas-macros {
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(6rem, 9ch)), 1fr));
   gap: var(--miga-espacio-2);
 }
 
@@ -1140,6 +1212,7 @@
 
 .anadir-ingrediente__botones {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--miga-espacio-2);
 }
@@ -1171,7 +1244,8 @@
 /* Historial */
 
 .historial .pantalla__contenido,
-.favoritos .pantalla__contenido {
+.favoritos .pantalla__contenido,
+.recetas .pantalla__contenido {
   padding-top: var(--miga-espacio-7);
 }
 
@@ -1300,11 +1374,6 @@
   margin: 0;
 }
 
-.perfil__uso {
-  margin: 0;
-  font-weight: 600;
-}
-
 /* Progreso */
 
 .progreso .pantalla__contenido {
@@ -1368,6 +1437,47 @@
   align-items: center;
   font-size: var(--miga-texto-pequeno-tamano);
   font-weight: 700;
+}
+
+/* Recetas recomendadas: enlaces a la web de origen */
+
+/* «Perder peso» cabe en una línea a 360 px */
+.recetas .selector__opcion {
+  font-size: var(--miga-texto-cuerpo-compacto-tamano);
+}
+
+.recetas__enlace {
+  text-decoration: none;
+}
+
+.recetas__enlace .fila-comida__textos {
+  gap: 2px;
+}
+
+.recetas__titulo {
+  line-height: 1.375rem;
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
+
+.recetas__origen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--miga-espacio-2);
+}
+
+.recetas__idioma {
+  padding: 0 6px;
+  border-radius: var(--miga-radio-xs);
+  background: var(--miga-color-superficie-2);
+  color: var(--miga-color-texto);
+  font-weight: 600;
+}
+
+.recetas__externo {
+  flex: none;
+  color: var(--miga-color-primario);
 }
 
 .texto__estrella {

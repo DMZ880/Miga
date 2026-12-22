@@ -35,11 +35,12 @@ Aprobadas por el propietario el 2026-12-21 a partir de esta investigación. El c
 | Grasas | 30 % de las kcal | Igual |
 | Hidratos | El resto | Igual. La comprobación del 45–60 % queda pendiente |
 | Fibra | 25 g/día | Igual; se muestra en «Hoy» |
-| Sin datos | Sin objetivo: se registran comidas y se ven totales | Igual. Los perfiles guardados sin datos pierden el objetivo al actualizar |
+| Sin datos | Sin objetivo: se registran comidas y se ven totales | Igual. Los perfiles guardados sin datos pierden el objetivo al actualizar. Si solo falta alguno, se guardan los demás y la app dice cuál falta |
 | Menores de 18 | Sin objetivo | Igual. Se pueden introducir desde los 14 años para poder explicar por qué |
+| Valor fuera de rango | — | No se guarda ni se descarta: el campo lo señala hasta que se corrige o se deja vacío. Una altura en metros (1,72) se convierte sola a centímetros |
 | IMC < 18,5 | Sin objetivo | Igual |
 | 65 años o más | Objetivo con aviso | Solo aviso, sin limitar el objetivo |
-| Embarazo o lactancia, TCA, enfermedad renal | Una pregunta con casillas; si se marca alguna, sin objetivo | Igual |
+| Embarazo o lactancia, TCA, enfermedad renal | Una pregunta con casillas; si se marca alguna, sin objetivo | Igual. La pregunta es una casilla que despliega las opciones; al desmarcarla se quitan |
 | Sexo | Mujer u hombre | «Prefiero no indicarlo» queda para la versión 1.1 |
 
 ## 1. Gasto energético en reposo

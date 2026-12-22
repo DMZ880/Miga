@@ -3,6 +3,7 @@ import {
   formatoDiaMes,
   formatoDiaSemana,
   formatoEntero,
+  formatoLista,
   formatoFechaLarga,
   formatoGramos,
   formatoHora,
@@ -45,5 +46,12 @@ describe('fechas del historial', () => {
     expect(formatoDiaSemana(jueves)).toBe('jueves 17')
     expect(formatoDiaMes(jueves)).toBe('17 de diciembre')
     expect(mayuscula(formatoDiaSemana(jueves))).toBe('Jueves 17')
+  })
+})
+
+describe('listas', () => {
+  it('une los elementos con comas e «y»', () => {
+    expect(formatoLista(['altura'])).toBe('altura')
+    expect(formatoLista(['edad', 'peso', 'altura'])).toBe('edad, peso y altura')
   })
 })

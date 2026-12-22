@@ -5,7 +5,7 @@ import { registrarAtras } from './atras.ts'
 import { BotonIcono } from './Boton.tsx'
 import { Icono } from './Icono.tsx'
 
-const SECCIONES = ['hoy', 'historial', 'progreso', 'favoritos', 'perfil'] as const
+const SECCIONES = ['hoy', 'historial', 'progreso', 'favoritos', 'recetas', 'perfil'] as const
 export type Seccion = (typeof SECCIONES)[number]
 
 const ICONOS = {
@@ -13,6 +13,7 @@ const ICONOS = {
   historial: 'historial',
   progreso: 'progreso',
   favoritos: 'favoritos',
+  recetas: 'recetas',
   perfil: 'perfil',
 } as const satisfies Record<Seccion, NombreIcono>
 

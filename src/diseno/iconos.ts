@@ -10,6 +10,8 @@ export const ICONOS = {
   hoy: ['M4 11l8-7 8 7v9H4z', 'M10 20v-5h4v5'],
   historial: [circulo(12, 12, 8), 'M12 8v4l3 2'],
   favoritos: ['M12 4l2.5 5 5.5.8-4 3.9.9 5.5L12 16.6 7.1 19.2 8 13.7 4 9.8 9.5 9z'],
+  /** Un recetario abierto. */
+  recetas: ['M12 7c-2-1.4-5-2-8-2v13c3 0 6 .6 8 2 2-1.4 5-2 8-2V5c-3 0-6 .6-8 2z', 'M12 7v13'],
   perfil: [circulo(12, 8, 3.5), 'M5 20c1-4 4-6 7-6s6 2 7 6'],
   progreso: ['M5 20V11M10 20V5M15 20v-6M20 20H3', 'M20 9v11'],
   /** Abre el menú lateral: la última raya más corta, como un corte de la hogaza. */
@@ -40,6 +42,8 @@ export const ICONOS = {
   volver: ['M15 5l-7 7 7 7'],
   avanzar: ['M9 5l7 7-7 7'],
   desplegar: ['M6 9l6 6 6-6'],
+  /** Se abre fuera de la app. */
+  externo: ['M14 4h6v6M20 4l-9 9', 'M18 14v6H4V6h6'],
   cerrar: ['M6 6l12 12M18 6L6 18'],
   hecho: ['M5 12.5l4.5 4.5L19 7.5'],
   info: [circulo(12, 12, 9), 'M12 11v5M12 7.5v.5'],

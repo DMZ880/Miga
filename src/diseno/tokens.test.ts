@@ -105,6 +105,7 @@ describe.each(temas)('contraste WCAG AA en modo %s', (tema) => {
     ['primario', 'superficie'],
     ['primario', 'primarioSuave'],
     ['sobrePrimario', 'primario'],
+    ['sobrePrimario', 'error'],
     ['exito', 'superficie'],
     ['error', 'fondo'],
     ['error', 'superficie'],

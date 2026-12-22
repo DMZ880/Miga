@@ -24,9 +24,11 @@ body {
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
+  /* Una palabra más ancha que la pantalla (letra muy grande) se parte en vez de salirse */
+  overflow-wrap: break-word;
 }
 
-/* Con el menú lateral abierto, lo de detrás no se desplaza */
+/* Con el menú lateral o una hoja abiertos, lo de detrás no se desplaza */
 html:has(dialog[open]) {
   overflow: hidden;
 }
@@ -71,6 +73,7 @@ p {
   font-family: var(--miga-fuente-titulares);
   font-weight: var(--miga-texto-titulo-1-peso);
   letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
 }
 
 .texto-titulo-1 {

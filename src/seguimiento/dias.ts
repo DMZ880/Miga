@@ -38,6 +38,51 @@ export function diasDeSemana(lunes: Date, hoy: Date): string[] {
   return dias
 }
 
+/**
+ * Semanas (de lunes a domingo) del mes de un día, para dibujar un calendario: claves
+ * `AAAA-MM-DD`, con `null` en los huecos de los meses vecinos.
+ */
+export function semanasDelMes(dia: string): (string | null)[][] {
+  const mes = dia.slice(0, 7)
+  const semanas: (string | null)[][] = []
+  for (
+    let lunes = lunesDe(fechaDeClave(`${mes}-01`));
+    claveDia(lunes).slice(0, 7) <= mes;
+    lunes = sumarDias(lunes, 7)
+  ) {
+    const claves = Array.from({ length: 7 }, (_, i) => claveDia(sumarDias(lunes, i)))
+    semanas.push(claves.map((clave) => (clave.startsWith(mes) ? clave : null)))
+  }
+  return semanas
+}
+
+/** Día al que lleva una tecla en el calendario, o `undefined` si la tecla no mueve. */
+export function moverEnCalendario(tecla: string, dia: string): string | undefined {
+  const fecha = fechaDeClave(dia)
+  const porMeses = (meses: number) => {
+    // Del 31 de marzo a febrero se queda en el último día, no salta a marzo otra vez
+    const ultimo = new Date(fecha.getFullYear(), fecha.getMonth() + meses + 1, 0).getDate()
+    const numero = Math.min(fecha.getDate(), ultimo)
+    return claveDia(new Date(fecha.getFullYear(), fecha.getMonth() + meses, numero, 12))
+  }
+  switch (tecla) {
+    case 'ArrowLeft':
+      return claveDia(sumarDias(fecha, -1))
+    case 'ArrowRight':
+      return claveDia(sumarDias(fecha, 1))
+    case 'ArrowUp':
+      return claveDia(sumarDias(fecha, -7))
+    case 'ArrowDown':
+      return claveDia(sumarDias(fecha, 7))
+    case 'PageUp':
+      return porMeses(-1)
+    case 'PageDown':
+      return porMeses(1)
+    default:
+      return undefined
+  }
+}
+
 /** Comidas agrupadas por día; dentro de cada día, de la más antigua a la más reciente. */
 export function agruparPorDia(comidas: readonly Comida[]): Map<string, Comida[]> {
   const grupos = new Map<string, Comida[]>()

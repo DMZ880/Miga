@@ -8,9 +8,9 @@ export interface PropsFilaComida {
   comida: Comida
   /** Recién guardada: se resalta. */
   nueva?: boolean
-  /** Abre el detalle (editar, borrar, favorita). */
+  /** Abre el detalle (editar, eliminar, favorita). */
   onAbrir: () => void
-  /** Si se pasa, muestra el botón «Repetir hoy». */
+  /** Si se pasa, muestra el botón «Repetir». */
   onRepetir?: (() => void) | undefined
   /** Sin miniatura ni borde, dentro de un día del historial. */
   compacta?: boolean
@@ -50,6 +50,8 @@ export function FilaComida({
         <span className="fila-comida__kcal cifras">
           {formatoKcal(comida.total.kcal)} {textos.comun.kcal}
         </span>
+        {/* Sin el botón de repetir al lado, una flecha indica que la fila se abre */}
+        {!onRepetir && <Icono nombre="avanzar" tamano={18} className="fila-comida__flecha" />}
       </button>
       {onRepetir && (
         <BotonIcono

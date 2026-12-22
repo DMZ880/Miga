@@ -1,8 +1,11 @@
 // Textos del historial que dependen de la fecha o del resumen del día.
+import type { Comida } from '../datos/almacen.ts'
 import { claveDia } from '../datos/fechas.ts'
 import {
   formatoDiaMes,
   formatoDiaSemana,
+  formatoFechaConAnio,
+  formatoFechaLarga,
   formatoKcal,
   formatoMes,
   mayuscula,
@@ -24,6 +27,29 @@ export function nombreDia(dia: string, hoy: Date): string {
   if (dia === claveDia(hoy)) return textos.historial.hoy(formatoDiaSemana(fecha))
   if (dia === claveDia(sumarDias(hoy, -1))) return textos.historial.ayer(formatoDiaSemana(fecha))
   return mayuscula(formatoDiaSemana(fecha))
+}
+
+/** «Hoy», «Ayer», «Jueves, 17 de diciembre» o, de otro año, «Viernes, 19 de diciembre de 2025». */
+export function nombreDiaCompleto(dia: string, hoy: Date): string {
+  if (dia === claveDia(hoy)) return textos.cuando.dias.hoy
+  if (dia === claveDia(sumarDias(hoy, -1))) return textos.cuando.dias.ayer
+  const fecha = fechaDeClave(dia)
+  return fecha.getFullYear() === hoy.getFullYear()
+    ? formatoFechaLarga(fecha)
+    : formatoFechaConAnio(fecha)
+}
+
+/** Dónde ha quedado una comida: «Comida de hoy», «Comida de ayer», «Cena del jueves, 17 de…». */
+export function lugarDe(comida: Pick<Comida, 'dia' | 'momento'>, hoy: Date): string {
+  const momento = textos.momentos[comida.momento]
+  const dia = nombreDiaCompleto(comida.dia, hoy).toLocaleLowerCase('es-ES')
+  const esCercano = comida.dia >= claveDia(sumarDias(hoy, -1))
+  return esCercano ? textos.cuando.momentoDe(momento, dia) : textos.cuando.momentoDel(momento, dia)
+}
+
+/** Lo mismo al guardar: el día solo se dice si no es hoy, que es lo normal. */
+export function lugarAlGuardar(comida: Pick<Comida, 'dia' | 'momento'>, hoy: Date): string {
+  return comida.dia === claveDia(hoy) ? textos.momentos[comida.momento] : lugarDe(comida, hoy)
 }
 
 /** «quedan 1135 kcal», «objetivo cumplido», «210 kcal por debajo»… */

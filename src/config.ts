@@ -47,3 +47,19 @@ export function leerConfig(entorno: Entorno): ResultadoConfig {
   if (typeof google === 'string' && google.trim() !== '') config.clienteWebGoogle = google.trim()
   return faltan.length > 0 ? { ok: false, faltan } : { ok: true, config }
 }
+
+/**
+ * Aviso para quien compila la app sin el ID de cliente de Google, o `undefined` si está. Sin él
+ * la app funciona, pero oculta «Activar con Google» y «recuperar mi copia» sin decir nada: así
+ * se nota al compilar y no con el APK ya instalado. Lo muestra vite.config.ts.
+ */
+export function avisoSinGoogle(entorno: Entorno): string | undefined {
+  const google = entorno.VITE_GOOGLE_WEB_CLIENT_ID
+  if (typeof google === 'string' && google.trim() !== '') return undefined
+  return [
+    'AVISO: falta VITE_GOOGLE_WEB_CLIENT_ID.',
+    'Esta compilación NO tendrá la copia en la nube con Google.',
+    'Si la quieres, añádelo a .env.local (gh variable get VITE_GOOGLE_WEB_CLIENT_ID)',
+    'y vuelve a compilar. Más en docs/copia.md. Si es a propósito, no hagas nada.',
+  ].join('\n')
+}

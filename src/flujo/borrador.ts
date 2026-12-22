@@ -1,8 +1,7 @@
 import type { Analisis } from '../../worker/src/analisis/contrato.ts'
 import type { Comida } from '../datos/almacen.ts'
-import { claveDia } from '../datos/fechas.ts'
 import { aGuardar, crearBorrador, totales } from '../nutricion/correccion.ts'
-import { momentoPorHora } from '../nutricion/momentos.ts'
+import { camposCuando, cuandoAhora } from './cuando.ts'
 import type { Borrador, Entrada } from './tipos.ts'
 
 /** Borrador nuevo a partir de la respuesta de la IA. */
@@ -13,12 +12,11 @@ export function borradorDeAnalisis(entrada: Entrada, analisis: Analisis, fecha: 
     plato: analisis.plato,
     confianza: analisis.confianza,
     alimentos: crearBorrador(analisis),
-    momento: momentoPorHora(fecha),
-    fecha,
+    ...cuandoAhora(fecha),
   }
 }
 
-/** Vuelve a los alimentos que dio la IA, conservando el momento elegido. */
+/** Vuelve a los alimentos que dio la IA, conservando cuándo se comió. */
 export function restablecer(borrador: Borrador): Borrador {
   return { ...borrador, alimentos: crearBorrador(borrador.original) }
 }
@@ -31,7 +29,7 @@ export function comidaDeBorrador(
   borrador: Borrador,
   { id, platoPorDefecto }: { id: string; platoPorDefecto: string },
 ): Comida {
-  const { entrada, alimentos, fecha } = borrador
+  const { entrada, alimentos } = borrador
   const descripcion = entrada.tipo === 'texto' ? entrada.texto : ''
   const plato =
     borrador.plato.trim() ||
@@ -43,9 +41,7 @@ export function comidaDeBorrador(
     platoPorDefecto
   return {
     id,
-    creada: fecha.toISOString(),
-    dia: claveDia(fecha),
-    momento: borrador.momento,
+    ...camposCuando(borrador),
     plato,
     alimentos: alimentos.map(aGuardar),
     total: totales(alimentos),

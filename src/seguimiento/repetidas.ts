@@ -1,7 +1,6 @@
-// Favoritos y comidas repetidas: volver a añadir una comida con un toque, sin gastar análisis.
+// Favoritos y comidas repetidas: volver a añadir una comida sin gastar análisis.
 import type { Comida, Favorito, Plantilla } from '../datos/almacen.ts'
-import { claveDia } from '../datos/fechas.ts'
-import { momentoPorHora } from '../nutricion/momentos.ts'
+import { camposCuando, type Cuando } from '../flujo/cuando.ts'
 
 /** Cuántas sugerencias se muestran como mucho. */
 export const MAX_SUGERENCIAS = 8
@@ -31,18 +30,9 @@ export function plantillaDe(base: Plantilla): Plantilla {
   }
 }
 
-/** Una comida nueva, ahora, con el mismo contenido (el momento se propone según la hora). */
-export function comidaRepetida(
-  base: Plantilla,
-  { id, fecha }: { id: string; fecha: Date },
-): Comida {
-  return {
-    ...plantillaDe(base),
-    id,
-    creada: fecha.toISOString(),
-    dia: claveDia(fecha),
-    momento: momentoPorHora(fecha),
-  }
+/** Una comida nueva con el mismo contenido, el día, la hora y el tipo que se confirmen. */
+export function comidaRepetida(base: Plantilla, id: string, cuando: Cuando): Comida {
+  return { ...plantillaDe(base), id, ...camposCuando(cuando) }
 }
 
 export function favoritoDe(base: Plantilla, { id, fecha }: { id: string; fecha: Date }): Favorito {

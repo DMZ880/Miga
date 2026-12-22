@@ -53,6 +53,9 @@ jobs:
           # Opcional: sin él, la app no ofrece la copia en la nube
           VITE_GOOGLE_WEB_CLIENT_ID: ${{ vars.VITE_GOOGLE_WEB_CLIENT_ID }}
         run: |
+          if [ -z "$VITE_GOOGLE_WEB_CLIENT_ID" ]; then
+            echo "::warning::Falta la variable VITE_GOOGLE_WEB_CLIENT_ID: el APK no ofrecerá la copia con Google."
+          fi
           npm ci
           npm run build
           npx cap sync android

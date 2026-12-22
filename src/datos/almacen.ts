@@ -25,7 +25,7 @@ export interface AlimentoGuardado extends Alimento {
 
 export interface Comida {
   id: string
-  /** Cuándo se guardó (ISO 8601). */
+  /** Cuándo se comió (ISO 8601): se propone el momento de guardarla y se puede cambiar. */
   creada: string
   /** Día local `AAAA-MM-DD` al que pertenece. */
   dia: string
@@ -45,7 +45,7 @@ export type Plantilla = Pick<
   'plato' | 'alimentos' | 'total' | 'confianza' | 'origen' | 'miniatura'
 >
 
-/** Comida guardada para volver a añadirla con un toque, sin gastar un análisis. */
+/** Comida guardada para volver a añadirla sin gastar un análisis. */
 export interface Favorito extends Plantilla {
   id: string
   /** Cuándo se marcó como favorita (ISO 8601). */
@@ -105,7 +105,7 @@ export interface Almacen {
   comidasDelDia(dia: string): Promise<Comida[]>
   /** Comidas entre dos días (`AAAA-MM-DD`, ambos incluidos), de la más antigua a la más reciente. */
   comidasEntre(desde: string, hasta: string): Promise<Comida[]>
-  /** Las últimas comidas guardadas, la más reciente primero. */
+  /** Las últimas comidas, la más reciente primero. */
   comidasRecientes(limite: number): Promise<Comida[]>
   /** Favoritos, el más reciente primero. */
   leerFavoritos(): Promise<Favorito[]>

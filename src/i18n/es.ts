@@ -3,14 +3,19 @@
 import type { Confianza, Nutrientes } from '../../worker/src/analisis/contrato.ts'
 import type { CodigoErrorCliente } from '../analisis/cliente.ts'
 import type { Momento } from '../nutricion/momentos.ts'
-import type {
-  Actividad,
-  AvisoObjetivo,
-  MotivoSinObjetivo,
-  Objetivo,
-  Sexo,
-  Situacion,
+import {
+  RANGO_DATOS,
+  type Actividad,
+  type AvisoObjetivo,
+  type CampoNecesario,
+  type CampoNumerico,
+  type MotivoSinObjetivo,
+  type Objetivo,
+  type Sexo,
+  type Situacion,
 } from '../nutricion/objetivos.ts'
+import type { AvisoRecetas } from '../recetas/presentacion.ts'
+import type { TipoReceta } from '../recetas/recetas.ts'
 import type { Periodo } from '../seguimiento/progreso.ts'
 
 export const es = {
@@ -20,6 +25,7 @@ export const es = {
   comun: {
     volver: 'Volver',
     cancelar: 'Cancelar',
+    cerrar: 'Cerrar',
     kcal: 'kcal',
     g: 'g',
     aproximado: {
@@ -27,7 +33,7 @@ export const es = {
       resto: ', estimados con IA. Revísalos si algo no cuadra.',
     },
     usosRestantes: (restantes: string, limite: string) =>
-      `Te quedan ${restantes} de ${limite} análisis hoy`,
+      `Te quedan ${restantes} de ${limite} análisis con IA hoy`,
   },
   nutrientes: {
     kcal: 'Calorías',
@@ -37,12 +43,13 @@ export const es = {
     fibra: 'Fibra',
     azucares: 'Azúcares',
   } satisfies Record<keyof Nutrientes, string>,
-  /** Nombres cortos para las casillas estrechas del resumen de «Hoy». */
+  /** Nombres cortos para las casillas estrechas de «Hoy» y de los totales de un plato. */
   nutrientesCortos: {
     proteinas: 'Proteínas',
     carbohidratos: 'Hidratos',
     grasas: 'Grasas',
     fibra: 'Fibra',
+    azucares: 'Azúcares',
   },
   /** Iniciales para el resumen compacto de la corrección: «P 40 · C 80 · G 12 g». */
   iniciales: {
@@ -62,10 +69,37 @@ export const es = {
     cena: 'Cena',
     picoteo: 'Picoteo',
   } satisfies Record<Momento, string>,
+  /** Elegir a qué hora, qué día y qué comida fue. */
+  cuando: {
+    titulo: '¿Cuándo lo comiste?',
+    resumen: (dia: string, hora: string) => `${dia} · ${hora}`,
+    cambiar: 'Cambiar',
+    listo: 'Listo',
+    guardar: 'Guardar',
+    dia: 'Día',
+    dias: { hoy: 'Hoy', ayer: 'Ayer', otro: 'Otro día' },
+    calendario: 'Elegir el día',
+    mesAnterior: 'Mes anterior',
+    mesSiguiente: 'Mes siguiente',
+    hora: 'Hora',
+    horas: 'Horas',
+    minutos: 'Minutos',
+    unidadHoras: 'h',
+    unidadMinutos: 'min',
+    menosHoras: 'Una hora menos',
+    masHoras: 'Una hora más',
+    menosMinutos: 'Cinco minutos menos',
+    masMinutos: 'Cinco minutos más',
+    futura: (hora: string) => `Hoy aún no han llegado las ${hora}.`,
+    fueAyer: 'Fue ayer',
+    tipo: 'Tipo',
+    momentoDe: (momento: string, dia: string) => `${momento} de ${dia}`,
+    momentoDel: (momento: string, dia: string) => `${momento} del ${dia}`,
+  },
   bienvenida: {
     titular: 'Haz una foto a tu plato y sabrás lo que comes.',
     descripcion:
-      'Calorías y macros estimados al momento. Sin registro: tus datos se quedan en tu móvil.',
+      'Calorías y macros estimados al momento. Sin registro: lo que guardas se queda en tu móvil, salvo que actives la copia en la nube.',
     pasos: [
       'Una foto o una frase',
       'Calorías y macros en segundos',
@@ -97,8 +131,22 @@ export const es = {
       sexo: 'Sexo',
       sexos: { mujer: 'Mujer', hombre: 'Hombre' } satisfies Record<Sexo, string>,
       edad: 'Edad (años)',
-      peso: 'Peso (kg)',
-      altura: 'Altura (cm)',
+      pesoKg: 'Peso (kg)',
+      alturaCm: 'Altura (cm)',
+      falta: 'Falta este dato',
+      enCentimetros: (metros: string, cm: string) => `${metros} m son ${cm} cm`,
+      /** Debajo de cada campo, en poco espacio. */
+      rangos: {
+        edad: `Tiene que estar entre ${String(RANGO_DATOS.edad.min)} y ${String(RANGO_DATOS.edad.max)}`,
+        pesoKg: `Tiene que estar entre ${String(RANGO_DATOS.pesoKg.min)} y ${String(RANGO_DATOS.pesoKg.max)}`,
+        alturaCm: `Tiene que estar entre ${String(RANGO_DATOS.alturaCm.min)} y ${String(RANGO_DATOS.alturaCm.max)}`,
+      } satisfies Record<CampoNumerico, string>,
+      /** Junto al botón «Guardar». */
+      errores: {
+        edad: `La edad va de ${String(RANGO_DATOS.edad.min)} a ${String(RANGO_DATOS.edad.max)} años.`,
+        pesoKg: `El peso va de ${String(RANGO_DATOS.pesoKg.min)} a ${String(RANGO_DATOS.pesoKg.max)} kg.`,
+        alturaCm: `La altura va de ${String(RANGO_DATOS.alturaCm.min)} a ${String(RANGO_DATOS.alturaCm.max)} cm.`,
+      } satisfies Record<CampoNumerico, string>,
       actividad: 'Actividad en un día normal',
       actividades: {
         sedentaria: 'Sedentaria',
@@ -118,17 +166,19 @@ export const es = {
       } satisfies Record<Actividad, string>,
       actividadAyuda: 'Piensa en una semana normal, fin de semana incluido.',
       fuerza: 'Entreno fuerza al menos dos días por semana',
-      privacidad: 'Estos datos solo se guardan en tu móvil.',
+      privacidad:
+        'Miga guarda estos datos en tu móvil y solo los sube a la nube si activas la copia con Google.',
     },
     situaciones: {
-      titulo: '¿Te encuentras en alguna de estas situaciones?',
+      titulo: '¿Te encuentras en alguna situación especial?',
+      cual: '¿En cuál?',
       opciones: {
         embarazo: 'Embarazo o lactancia',
         tca: 'Trastorno de la conducta alimentaria, actual o pasado',
         renal: 'Enfermedad renal',
       } satisfies Record<Situacion, string>,
       ayuda:
-        'Si marcas alguna, no calculamos objetivos: debe pautarlos un profesional sanitario. Puedes seguir registrando tus comidas.',
+        'Marca la que corresponda. Con cualquiera de ellas no calculamos objetivos: debe pautarlos un profesional sanitario. Puedes seguir registrando tus comidas.',
     },
     objetivoDiario: 'Tu objetivo diario',
     kcal: 'Calorías diarias',
@@ -163,9 +213,7 @@ export const es = {
     comoSeCalcula: '¿Cómo se calcula?',
     explicacion:
       'Estimamos la energía que gastas en reposo con la ecuación de Mifflin-St Jeor y la multiplicamos según cómo te mueves en el día (FAO/OMS). Para perder restamos un 15 %, sin pasar de 500 kcal; para ganar sumamos un 5 % si entrenas fuerza. La proteína va de 1 a 1,6 g por kilo según tu objetivo, y las grasas son el 30 % de las calorías (EFSA). Es una cifra orientativa, no una pauta médica.',
-    analisis: 'Análisis con IA',
-    analisisAyuda:
-      'Cada foto o descripción analizada gasta uno. Repetir una comida o un favorito no gasta ninguno. El contador vuelve a empezar cada día.',
+    noGuardado: 'Aún no se ha guardado: corrige el dato marcado o déjalo vacío.',
     guardarEmpezar: 'Guardar y empezar',
     guardar: 'Guardar',
   },
@@ -178,6 +226,7 @@ export const es = {
     historial: 'Historial',
     progreso: 'Progreso',
     favoritos: 'Favoritos',
+    recetas: 'Recetas recomendadas',
     perfil: 'Perfil',
   },
   /** Resumen de un día frente al objetivo de kcal (Historial). */
@@ -198,7 +247,7 @@ export const es = {
     ayer: (dia: string) => `Ayer, ${dia}`,
     kcalDe: (kcal: string, objetivo: string) => `${kcal} / ${objetivo} kcal`,
     verDia: 'Ver el resumen del día',
-    repetir: (plato: string) => `Repetir ${plato} hoy`,
+    repetir: (plato: string) => `Repetir ${plato}`,
     vacio: 'Esta semana no hay comidas guardadas.',
     grafico: 'Calorías de la semana',
     verProgreso: 'Ver progreso',
@@ -249,15 +298,24 @@ export const es = {
   detalle: {
     volver: 'Volver',
     favorita: 'Favorita',
-    borrar: 'Borrar comida',
-    fecha: (fecha: string, hora: string) => `${fecha} · ${hora}`,
     alimentos: (n: string) => `Alimentos (${n})`,
     corregir: 'Corregir',
-    repetir: 'Repetir hoy',
+    repetir: 'Repetir',
+    eliminar: 'Eliminar',
+    confirmar: {
+      titulo: '¿Eliminar esta comida?',
+      texto: (kcal: string, esHoy: boolean) =>
+        `Sus ${kcal} kcal y sus nutrientes se restarán de los totales de ${esHoy ? 'hoy' : 'ese día'}.`,
+    },
+  },
+  /** Confirmación antes de volver a añadir una comida o un favorito. */
+  repetir: {
+    titulo: '¿Añadir esta comida?',
+    anadir: 'Añadir',
   },
   favoritos: {
     titulo: 'Favoritos',
-    subtitulo: 'Se añaden a hoy con un toque, sin gastar análisis.',
+    subtitulo: 'Elige uno para volver a añadirlo sin gastar análisis.',
     tuyos: 'Tus favoritos',
     vacio:
       'Aún no tienes favoritos. Abre una comida guardada y pulsa la estrella para tenerla aquí.',
@@ -266,14 +324,34 @@ export const es = {
     sinSugerencias: 'Cuando guardes comidas, aquí aparecerán las que más repites.',
     veces: (n: string) => `${n} veces`,
     anadir: 'Añadir',
-    anadirA: (plato: string) => `Añadir ${plato} a hoy`,
+    anadirA: (plato: string) => `Añadir ${plato}`,
     marcar: (plato: string) => `Guardar ${plato} en favoritos`,
     quitar: (plato: string) => `Quitar ${plato} de favoritos`,
+  },
+  recetas: {
+    titulo: 'Recetas recomendadas',
+    subtitulo: 'Al tocar una, se abre en su web original, fuera de Miga.',
+    filtro: 'Objetivo de las recetas',
+    lista: (para: string) => `Recetas para ${para}`,
+    tipos: {
+      desayuno: 'Desayuno',
+      comida: 'Comida',
+      cena: 'Cena',
+      tentempie: 'Tentempié',
+    } satisfies Record<TipoReceta, string>,
+    kcalPorRacion: (kcal: string) => `${kcal} kcal por ración`,
+    enIngles: 'En inglés',
+    seAbreFuera: 'Se abre en el navegador',
+    avisos: {
+      profesional:
+        'En tu caso, consulta con un profesional sanitario qué alimentación te conviene antes de seguir estas recetas.',
+      tca: 'Consulta con el profesional que te acompaña qué recetas te convienen. Aquí no mostramos calorías, pero las webs de origen pueden mostrarlas.',
+    } satisfies Record<AvisoRecetas, string>,
   },
   copia: {
     titulo: 'Copia en la nube',
     explicacion:
-      'Guarda tus comidas, favoritos y objetivos en tu cuenta de Google para recuperarlos si cambias de móvil. Las fotos no se copian.',
+      'Guarda en la nube tus comidas, tus favoritos y tu perfil completo, con tus datos y situaciones especiales, para recuperarlos con tu cuenta de Google si cambias de móvil. Las fotos no se copian.',
     activar: 'Activar con Google',
     conectando: 'Conectando…',
     conectada: (email: string) => `Conectada con ${email}`,
@@ -289,10 +367,10 @@ export const es = {
     automatica: 'Se copia sola tras cada cambio y al salir de la app.',
     copiarAhora: 'Hacer copia ahora',
     desconectar: 'Desconectar',
-    desconectarAyuda: 'La copia se queda en tu cuenta y lo que hay en este móvil, también.',
+    desconectarAyuda: 'La copia se queda en la nube y lo que hay en este móvil, también.',
     borrar: 'Borrar la copia de la nube',
     confirmarBorrar:
-      'Se borrará la copia de tu cuenta de Google y se desconectará. Lo que hay en este móvil se queda.',
+      'Se borrará la copia de la nube y se desconectará tu cuenta de Google. Lo que hay en este móvil se queda.',
     siBorrar: 'Sí, borrar la copia',
     noBorrar: 'Cancelar',
     avisos: {
@@ -309,11 +387,12 @@ export const es = {
     },
   },
   avisos: {
-    anadidoA: (momento: string) => `Añadido a ${momento}`,
-    borrada: 'Comida borrada',
+    anadidoA: (lugar: string) => `Añadido a ${lugar}`,
+    eliminada: 'Comida eliminada',
     favorito: 'Guardada en favoritos',
     quitadoFavorito: 'Quitada de favoritos',
     cambios: 'Cambios guardados',
+    movidaA: (lugar: string) => `Movida a ${lugar}`,
     deshacer: 'Deshacer',
   },
   hoy: {
@@ -323,20 +402,31 @@ export const es = {
     delObjetivo: 'del objetivo',
     restantes: 'kcal restantes',
     porEncima: 'kcal por encima',
-    consumidas: (consumidas: string, objetivo: string) => `${consumidas} de ${objetivo} consumidas`,
+    consumidas: (consumidas: string, objetivo: string) =>
+      `${consumidas} / ${objetivo} kcal consumidas`,
     consumidasHoy: 'consumidas hoy',
-    deMeta: (meta: string) => `de ${meta}`,
+    deMeta: (meta: string) => `/ ${meta} g`,
     macroLector: (nombre: string, valor: string, meta: string | undefined) =>
       meta === undefined ? `${nombre}: ${valor} g` : `${nombre}: ${valor} de ${meta} g`,
     saludos: { manana: 'Buenos días', tarde: 'Buenas tardes', noche: 'Buenas noches' },
     saludoConNombre: (saludo: string, apodo: string) => `${saludo}, ${apodo}`,
-    completarPerfil: 'Añade tus datos en el perfil para ver tu objetivo diario',
+    faltanDatos: (datos: string) =>
+      `Para calcular tus límites diarios falta completar en tu perfil: ${datos}.`,
+    datosPerfil: {
+      sexo: 'sexo',
+      edad: 'edad',
+      pesoKg: 'peso',
+      alturaCm: 'altura',
+      actividad: 'actividad',
+    } satisfies Record<CampoNecesario, string>,
+    completarPerfil: 'Completar mi perfil',
     comidas: 'Comidas de hoy',
+    comidasAyuda: 'Toca una comida para cambiarla o eliminarla.',
     vacio: 'Aún no has añadido nada hoy. Haz una foto a tu plato para empezar.',
     anadir: 'Añadir comida',
     escribir: 'Escribir',
     escribirEtiqueta: 'Escribir la comida con texto',
-    guardadoEn: (momento: string) => `Guardado en ${momento}`,
+    guardadoEn: (lugar: string) => `Guardado en ${lugar}`,
     deshacer: 'Deshacer',
   },
   camara: {
@@ -375,13 +465,12 @@ export const es = {
     analizar: 'Analizar',
     recientes: 'Recientes',
     favoritos: 'Favoritos',
-    favoritosAyuda: 'Se añaden a hoy sin gastar análisis.',
-    anadirFavorito: (plato: string) => `Añadir ${plato} a hoy sin analizar`,
+    favoritosAyuda: 'Se añaden sin gastar análisis.',
+    anadirFavorito: (plato: string) => `Añadir ${plato} sin analizar`,
   },
   resultado: {
     titulo: 'Resultado',
     descartar: 'Descartar y volver',
-    momento: 'Momento del día',
     totales: 'Totales',
     alimentos: (n: string) => `Alimentos detectados (${n})`,
     aproximadamente: (gramos: string) => `≈ ${gramos} g`,
@@ -460,7 +549,7 @@ export const es = {
   } satisfies Record<CodigoErrorCliente | 'configuracion', string>,
   datos: {
     noGuardado: 'No se ha podido guardar. Inténtalo de nuevo.',
-    noBorrado: 'No se ha podido borrar. Inténtalo de nuevo.',
+    noBorrado: 'No se ha podido eliminar. Inténtalo de nuevo.',
     noLeido: 'No se han podido leer tus datos guardados. Cierra y vuelve a abrir la app.',
   },
 } as const

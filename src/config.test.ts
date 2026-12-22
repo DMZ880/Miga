@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { leerConfig } from './config.ts'
+import { avisoSinGoogle, leerConfig } from './config.ts'
 
 const COMPLETO = {
   VITE_FIREBASE_API_KEY: 'AIza-publica',
@@ -41,5 +41,15 @@ describe('leerConfig', () => {
     expect(
       leerConfig({ ...COMPLETO, VITE_WORKER_URL: ' ', VITE_FIREBASE_APP_ID: undefined }),
     ).toEqual({ ok: false, faltan: ['VITE_FIREBASE_APP_ID', 'VITE_WORKER_URL'] })
+  })
+})
+
+describe('avisoSinGoogle', () => {
+  it('avisa si falta el ID de cliente o está vacío, y calla si está', () => {
+    expect(avisoSinGoogle(COMPLETO)).toContain('VITE_GOOGLE_WEB_CLIENT_ID')
+    expect(avisoSinGoogle({ VITE_GOOGLE_WEB_CLIENT_ID: ' ' })).toContain('docs/copia.md')
+    expect(
+      avisoSinGoogle({ VITE_GOOGLE_WEB_CLIENT_ID: '1-a.apps.googleusercontent.com' }),
+    ).toBeUndefined()
   })
 })

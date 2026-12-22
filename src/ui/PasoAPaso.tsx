@@ -13,6 +13,10 @@ export interface PropsPasoAPaso {
   /** Nombre accesible del número (el texto que lo describe). */
   etiqueta: string
   tamano?: 'grande' | 'normal'
+  /** Cifras mínimas al mostrarlo: con 2, el 5 se ve «05» (horas y minutos). */
+  cifras?: number
+  /** Aplica el número según se escribe, sin esperar a salir del campo. */
+  alMomento?: boolean
   min?: number
   max?: number
 }
@@ -28,6 +32,8 @@ export function PasoAPaso({
   onCambiar,
   etiqueta,
   tamano = 'normal',
+  cifras = 1,
+  alMomento = false,
   min,
   max,
 }: PropsPasoAPaso) {
@@ -35,11 +41,9 @@ export function PasoAPaso({
   // Mientras se escribe se guarda el texto tal cual; al salir del campo se aplica
   const [escrito, setEscrito] = useState<string | null>(null)
 
-  const aplicar = () => {
-    if (escrito === null || !onCambiar) return
-    const numero = Number(escrito.replace(',', '.'))
-    if (escrito.trim() !== '' && Number.isFinite(numero)) onCambiar(numero)
-    setEscrito(null)
+  const aplicar = (texto: string) => {
+    const numero = Number(texto.replace(',', '.'))
+    if (texto.trim() !== '' && Number.isFinite(numero)) onCambiar?.(numero)
   }
 
   return (
@@ -60,11 +64,15 @@ export function PasoAPaso({
             className="paso-a-paso__campo cifras"
             inputMode="numeric"
             aria-label={etiqueta}
-            value={escrito ?? String(valor)}
+            value={escrito ?? String(valor).padStart(cifras, '0')}
             onChange={(evento) => {
               setEscrito(evento.target.value)
+              if (alMomento) aplicar(evento.target.value)
             }}
-            onBlur={aplicar}
+            onBlur={() => {
+              if (escrito !== null && !alMomento) aplicar(escrito)
+              setEscrito(null)
+            }}
             onKeyDown={(evento) => {
               if (evento.key === 'Enter') evento.currentTarget.blur()
             }}

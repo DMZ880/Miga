@@ -139,4 +139,45 @@ describe('fusionar con lo del móvil', () => {
     expect(datos.favoritos.map((f) => f.id)).toEqual(['f1', 'f3'])
     expect(datos.recientes).toEqual(['pan', 'Arroz', 'fruta'])
   })
+
+  describe('perfil', () => {
+    const datos = {
+      sexo: 'hombre',
+      edad: 24,
+      pesoKg: 79,
+      alturaCm: 172,
+      actividad: 'ligera',
+      fuerza: false,
+    } as const
+    const completo: Perfil = {
+      objetivo: 'perder',
+      datos,
+      kcalObjetivo: 2300,
+      proteinaObjetivo: 110,
+    }
+    const aMedias: Perfil = {
+      objetivo: 'mantener',
+      apodo: 'Ana',
+      datos: { sexo: 'mujer', actividad: 'ligera', fuerza: false },
+    }
+    const elegido = (local: Perfil, copia: Perfil) =>
+      fusionar(locales({ perfil: local }), nube({ perfil: copia })).datos.perfil
+
+    it('uno a medias no borra el completo de la copia, pero conserva el apodo', () => {
+      expect(elegido(aMedias, completo)).toEqual({ ...completo, apodo: 'Ana' })
+    })
+
+    it('ni borra una situación especial de la copia', () => {
+      const conSituacion: Perfil = { objetivo: 'mantener', situaciones: ['embarazo'] }
+      expect(elegido(aMedias, conSituacion)?.situaciones).toEqual(['embarazo'])
+    })
+
+    it('si el del móvil está completo o los dos están a medias, gana el del móvil', () => {
+      const otro: Perfil = { ...completo, kcalObjetivo: 1900 }
+      expect(elegido(otro, completo)).toBe(otro)
+      expect(elegido(aMedias, { objetivo: 'ganar' })).toBe(aMedias)
+      const conSituacion: Perfil = { objetivo: 'mantener', situaciones: ['tca'] }
+      expect(elegido(conSituacion, completo)).toBe(conSituacion)
+    })
+  })
 })

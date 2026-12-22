@@ -5,11 +5,43 @@ import {
   diasDeSemana,
   fechaDeClave,
   lunesDe,
+  moverEnCalendario,
   resumenDia,
+  semanasDelMes,
   sumarDias,
   totalDelDia,
 } from './dias.ts'
 import { comidaDePrueba } from './prueba.ts'
+
+describe('calendario para elegir el día', () => {
+  it('reparte el mes en semanas de lunes a domingo, con huecos', () => {
+    const semanas = semanasDelMes('2026-12-22')
+    expect(semanas).toHaveLength(5)
+    expect(semanas[0]).toEqual([
+      null,
+      '2026-12-01',
+      '2026-12-02',
+      '2026-12-03',
+      '2026-12-04',
+      '2026-12-05',
+      '2026-12-06',
+    ])
+    expect(semanas[4]?.slice(2)).toEqual(['2026-12-30', '2026-12-31', null, null, null])
+    // Febrero de 2027 empieza en lunes y ocupa cuatro semanas justas
+    expect(semanasDelMes('2027-02-10')).toHaveLength(4)
+  })
+
+  it('las flechas mueven por días y semanas, y las páginas por meses', () => {
+    expect(moverEnCalendario('ArrowLeft', '2026-12-01')).toBe('2026-11-30')
+    expect(moverEnCalendario('ArrowRight', '2026-12-31')).toBe('2027-01-01')
+    expect(moverEnCalendario('ArrowUp', '2026-12-22')).toBe('2026-12-15')
+    expect(moverEnCalendario('ArrowDown', '2026-12-22')).toBe('2026-12-29')
+    expect(moverEnCalendario('PageUp', '2027-01-15')).toBe('2026-12-15')
+    expect(moverEnCalendario('PageDown', '2026-11-15')).toBe('2026-12-15')
+    expect(moverEnCalendario('PageUp', '2026-03-31')).toBe('2026-02-28')
+    expect(moverEnCalendario('Enter', '2026-12-22')).toBeUndefined()
+  })
+})
 
 describe('fechas del historial', () => {
   it('convierte una clave de día en fecha local y vuelta', () => {

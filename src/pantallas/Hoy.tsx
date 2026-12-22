@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react'
-import type { Nutrientes } from '../../worker/src/analisis/contrato.ts'
+import type { Nutrientes, UsoDiario } from '../../worker/src/analisis/contrato.ts'
 import type { Comida } from '../datos/almacen.ts'
-import { formatoFechaLarga } from '../formato/numeros.ts'
+import { formatoEntero, formatoFechaLarga, formatoLista } from '../formato/numeros.ts'
 import { textos } from '../i18n/es.ts'
-import { metasDe, sugerir, type Perfil } from '../nutricion/objetivos.ts'
+import { datosQueFaltan, sugerir, type Perfil } from '../nutricion/objetivos.ts'
 import { saludo } from '../seguimiento/presentacion.ts'
 import { Boton } from '../ui/Boton.tsx'
 import { FilaComida } from '../ui/FilaComida.tsx'
+import { Icono } from '../ui/Icono.tsx'
 import { MenuLateral, type Seccion } from '../ui/MenuLateral.tsx'
 import { Pantalla } from '../ui/Pantalla.tsx'
 import { ResumenDia } from '../ui/ResumenDia.tsx'
@@ -18,6 +19,8 @@ export interface PropsHoy {
   perfil: Perfil
   comidas: readonly Comida[]
   total: Nutrientes
+  /** Análisis con IA de hoy, si se conocen. */
+  uso?: UsoDiario | undefined
   /** Comida recién guardada o repetida: se resalta. */
   comidaNueva?: string | undefined
   aviso?: ReactNode
@@ -33,6 +36,7 @@ export function Hoy({
   perfil,
   comidas,
   total,
+  uso,
   comidaNueva,
   aviso,
   onAnadir,
@@ -43,8 +47,10 @@ export function Hoy({
 }: PropsHoy) {
   // Sin objetivo por falta de datos se invita a completarlos; por otros motivos, no se insiste
   const sugerencia = sugerir(perfil.objetivo, perfil.datos, perfil.situaciones)
-  const faltanDatos =
-    !metasDe(perfil) && (sugerencia.tipo === 'calculada' || sugerencia.motivo === 'faltanDatos')
+  const faltan =
+    sugerencia.tipo === 'ninguna' && sugerencia.motivo === 'faltanDatos'
+      ? datosQueFaltan(perfil.datos)
+      : []
   return (
     <Pantalla
       className="hoy"
@@ -78,17 +84,31 @@ export function Hoy({
         </header>
 
         <ResumenDia perfil={perfil} total={total} etiqueta={t.resumen} />
-        {faltanDatos && (
-          <Boton variante="texto" className="hoy__completar" onClick={onPerfil}>
-            {t.completarPerfil}
-          </Boton>
+        {faltan.length > 0 && (
+          <div className="hoy__faltan">
+            <p className="texto-compacto">
+              {t.faltanDatos(formatoLista(faltan.map((dato) => t.datosPerfil[dato])))}
+            </p>
+            <Boton variante="secundario" onClick={onPerfil}>
+              {t.completarPerfil}
+            </Boton>
+          </div>
+        )}
+        {uso && (
+          <p className="hoy__uso texto-pequeno texto-secundario cifras">
+            <Icono nombre="analisis" tamano={20} />
+            {textos.comun.usosRestantes(formatoEntero(uso.restantes), formatoEntero(uso.limite))}
+          </p>
         )}
       </div>
 
       <section aria-labelledby="titulo-comidas" className="hoy__comidas">
-        <h2 id="titulo-comidas" className="titular texto-titulo-3">
-          {t.comidas}
-        </h2>
+        <div>
+          <h2 id="titulo-comidas" className="titular texto-titulo-3">
+            {t.comidas}
+          </h2>
+          {comidas.length > 0 && <p className="texto-pequeno texto-secundario">{t.comidasAyuda}</p>}
+        </div>
         {comidas.length === 0 ? (
           <p className="hoy__vacio texto-secundario">{t.vacio}</p>
         ) : (

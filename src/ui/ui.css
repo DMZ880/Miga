@@ -94,13 +94,15 @@
 }
 
 /* ::backdrop no hereda las variables en todos los WebView: colores y tiempos literales */
-.menu-lateral::backdrop {
+.menu-lateral::backdrop,
+.hoja::backdrop {
   background: rgb(26 19 14 / 55%);
   animation: menu-fundido 250ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .menu-lateral::backdrop {
+  .menu-lateral::backdrop,
+  .hoja::backdrop {
     animation: none;
   }
 }
@@ -170,6 +172,11 @@
   text-align: left;
 }
 
+/* «Recomendadas» con letra muy grande */
+.menu-lateral__opcion {
+  overflow-wrap: anywhere;
+}
+
 .menu-lateral__opcion:focus-visible {
   outline-offset: -3px;
 }
@@ -178,6 +185,77 @@
   background: var(--miga-color-primario-suave);
   color: var(--miga-color-primario);
   font-weight: 750;
+}
+
+/* Hoja: menús y confirmaciones que suben desde abajo por encima de la pantalla */
+
+.hoja {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: 36rem;
+  max-height: calc(100dvh - env(safe-area-inset-top) - var(--miga-espacio-6));
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  border-top: 3px solid var(--miga-color-primario);
+  background: var(--miga-color-fondo);
+  color: var(--miga-color-texto);
+  overflow: hidden;
+}
+
+.hoja[open] {
+  display: flex;
+  animation: hoja-entrar var(--miga-duracion-normal) var(--miga-curva);
+}
+
+@keyframes hoja-entrar {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.hoja__panel {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.hoja__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--miga-espacio-3);
+  padding: var(--miga-espacio-3) var(--miga-espacio-2) var(--miga-espacio-3) var(--miga-espacio-5);
+}
+
+/* Recibe el foco al abrir solo para que el lector de pantalla lo lea */
+.hoja__titulo:focus {
+  outline: none;
+}
+
+.hoja__contenido {
+  display: flex;
+  flex-direction: column;
+  gap: var(--miga-espacio-5);
+  padding: 0 var(--miga-espacio-5) max(var(--miga-espacio-5), env(safe-area-inset-bottom));
+}
+
+.hoja__pie {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--miga-espacio-2);
+  padding: var(--miga-espacio-3) var(--miga-espacio-5)
+    max(var(--miga-espacio-5), env(safe-area-inset-bottom));
+  border-top: 1px solid var(--miga-color-borde);
+  background: var(--miga-color-fondo);
 }
 
 /* Cabecera */
@@ -226,6 +304,11 @@
     transform var(--miga-duracion-rapida) var(--miga-curva);
 }
 
+.boton svg,
+.aviso-emergente__mensaje svg {
+  flex: none;
+}
+
 .boton:active:not(:disabled) {
   transform: translateY(1px);
 }
@@ -272,6 +355,20 @@
   background: transparent;
   color: var(--miga-color-primario);
   font-size: var(--miga-texto-cuerpo-compacto-tamano);
+}
+
+.boton--peligro {
+  color: var(--miga-color-error);
+}
+
+/* Confirmar que se elimina algo: relleno con el color de error */
+.boton--eliminar {
+  background: var(--miga-color-error);
+  color: var(--miga-color-sobre-primario);
+}
+
+.boton--eliminar:active:not(:disabled) {
+  background: color-mix(in srgb, var(--miga-color-error) 85%, var(--miga-color-texto));
 }
 
 .boton-icono {
@@ -391,6 +488,24 @@
   opacity: 0.4;
 }
 
+/* Con letra muy grande el número pasa a su propia línea, encima de − y + */
+.paso-a-paso--grande {
+  container-type: inline-size;
+  flex-wrap: wrap;
+}
+
+.paso-a-paso--grande .paso-a-paso__valor {
+  flex: 1 1 0;
+}
+
+@container (max-width: 22ch) {
+  .paso-a-paso--grande .paso-a-paso__valor {
+    order: -1;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+  }
+}
+
 .paso-a-paso--grande .paso-a-paso__boton {
   width: 52px;
   height: 52px;
@@ -448,14 +563,15 @@
 
 /* Selector */
 
+/* Todas igual de anchas; si con letra grande no caben, pasan a otra línea */
 .selector {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
 .selector__opcion {
+  flex: 1 1 0;
   min-height: var(--miga-tactil-minimo);
   border-radius: var(--miga-radio-m);
   border: 1px solid var(--miga-color-borde);
@@ -470,6 +586,104 @@
   box-shadow: inset 0 0 0 1px var(--miga-color-primario);
   background: var(--miga-color-primario-suave);
   font-weight: 700;
+}
+
+/* Muchas opciones cortas: tantas por fila como quepan */
+.selector--varias-filas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(5.75rem, 9ch)), 1fr));
+}
+
+/* Hora: horas y minutos, uno al lado del otro (uno debajo del otro con letra grande) */
+
+.hora {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(9rem, 14ch)), 1fr));
+  gap: var(--miga-espacio-3) var(--miga-espacio-2);
+}
+
+.hora .paso-a-paso {
+  gap: 0;
+}
+
+.hora .paso-a-paso__campo {
+  width: 2.75ch;
+  padding: 0 2px;
+}
+
+.hora .paso-a-paso__valor {
+  gap: 2px;
+}
+
+.hora .paso-a-paso__unidad {
+  font-size: var(--miga-texto-mini-tamano);
+  font-weight: 500;
+  color: var(--miga-color-texto-2);
+}
+
+.hora__futura {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Calendario */
+
+.calendario {
+  margin-top: var(--miga-espacio-1);
+}
+
+.calendario__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.calendario__cabecera .boton-icono:disabled {
+  opacity: 0.4;
+}
+
+.calendario__mes {
+  font-weight: 700;
+}
+
+.calendario__semana,
+.calendario__dias {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.calendario__semana {
+  color: var(--miga-color-texto-2);
+  font-size: var(--miga-texto-mini-tamano);
+  line-height: var(--miga-texto-mini-interlineado);
+  font-weight: var(--miga-texto-mini-peso);
+  text-align: center;
+}
+
+.calendario__dia {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--miga-radio-m);
+  background: transparent;
+  font-weight: 500;
+}
+
+.calendario__dia:disabled {
+  opacity: 0.4;
+}
+
+.calendario__dia[aria-current='date'] {
+  color: var(--miga-color-primario);
+  font-weight: 750;
+}
+
+.calendario__dia[aria-pressed='true'] {
+  background: var(--miga-color-primario);
+  color: var(--miga-color-sobre-primario);
+  font-weight: 750;
 }
 
 /* Modo Foto / Escribir */
@@ -530,9 +744,10 @@
   background: var(--miga-color-texto);
   color: var(--miga-color-fondo);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--miga-espacio-3);
+  justify-content: flex-end;
+  gap: 0 var(--miga-espacio-3);
   padding: 4px 8px 4px 16px;
   box-shadow: 0 10px 30px color-mix(in srgb, var(--miga-color-camara) 25%, transparent);
   font-size: var(--miga-texto-cuerpo-compacto-tamano);
@@ -541,6 +756,7 @@
 }
 
 .aviso-emergente__mensaje {
+  flex: 1 1 0;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -711,17 +927,71 @@
   outline: 1px solid var(--miga-color-primario);
 }
 
-select.campo__control {
-  appearance: none;
-  padding-right: 40px;
-  background-image:
-    linear-gradient(45deg, transparent 50%, currentColor 50%),
-    linear-gradient(135deg, currentColor 50%, transparent 50%);
-  background-position:
-    calc(100% - 20px) 50%,
-    calc(100% - 15px) 50%;
-  background-size: 5px 5px;
-  background-repeat: no-repeat;
+.campo__control[aria-invalid='true'] {
+  border-color: var(--miga-color-error);
+  outline: 1px solid var(--miga-color-error);
+}
+
+/* Campo que abre un menú de opciones en una hoja */
+.desplegable {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--miga-espacio-2);
+  text-align: left;
+}
+
+.desplegable svg {
+  flex: none;
+  color: var(--miga-color-primario);
+}
+
+.opciones {
+  margin-inline: calc(-1 * var(--miga-espacio-5));
+}
+
+.opciones__opcion {
+  width: 100%;
+  min-height: 56px;
+  padding: var(--miga-espacio-2) var(--miga-espacio-5);
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--miga-espacio-3);
+  text-align: left;
+}
+
+.opciones__opcion + .opciones__opcion {
+  border-top: 1px solid var(--miga-color-borde);
+}
+
+.opciones__opcion:focus-visible {
+  outline-offset: -3px;
+}
+
+.opciones__opcion[aria-checked='true'] {
+  background: var(--miga-color-primario-suave);
+}
+
+.opciones__opcion svg {
+  flex: none;
+  color: var(--miga-color-primario);
+}
+
+.opciones__textos {
+  display: flex;
+  flex-direction: column;
+}
+
+.opciones__nombre {
+  font-weight: 600;
+}
+
+.opciones__opcion[aria-checked='true'] .opciones__nombre {
+  font-weight: 750;
+  color: var(--miga-color-primario);
 }
 
 /* Mensajes */
