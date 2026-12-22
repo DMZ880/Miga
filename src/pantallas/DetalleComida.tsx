@@ -1,15 +1,14 @@
 import type { ReactNode } from 'react'
 import type { Comida } from '../datos/almacen.ts'
-import { formatoFechaLarga, formatoHora } from '../formato/numeros.ts'
+import { cuandoDe, type Cuando } from '../flujo/cuando.ts'
 import { textos } from '../i18n/es.ts'
-import type { Momento } from '../nutricion/momentos.ts'
 import { Boton, BotonIcono } from '../ui/Boton.tsx'
 import { Cabecera } from '../ui/Cabecera.tsx'
 import { ChipConfianza } from '../ui/ChipConfianza.tsx'
 import { Icono } from '../ui/Icono.tsx'
 import { ListaAlimentos } from '../ui/ListaAlimentos.tsx'
 import { Pantalla } from '../ui/Pantalla.tsx'
-import { SelectorMomento } from '../ui/SelectorMomento.tsx'
+import { SelectorCuando } from '../ui/SelectorCuando.tsx'
 import { TotalesComida } from '../ui/TotalesComida.tsx'
 
 const t = textos.detalle
@@ -21,14 +20,14 @@ export interface PropsDetalleComida {
   error?: string | undefined
   aviso?: ReactNode
   onVolver: () => void
-  onCambiarMomento: (momento: Momento) => void
+  onCambiarCuando: (cuando: Cuando) => void
   onFavorita: () => void
   onBorrar: () => void
   onCorregir: () => void
   onRepetir: () => void
 }
 
-/** Una comida guardada: cambiar el momento, corregirla, marcarla como favorita, repetirla o borrarla. */
+/** Una comida guardada: cambiar cuándo fue, corregirla, marcarla como favorita, repetirla o borrarla. */
 export function DetalleComida({
   comida,
   favorita,
@@ -36,13 +35,12 @@ export function DetalleComida({
   error,
   aviso,
   onVolver,
-  onCambiarMomento,
+  onCambiarCuando,
   onFavorita,
   onBorrar,
   onCorregir,
   onRepetir,
 }: PropsDetalleComida) {
-  const fecha = new Date(comida.creada)
   return (
     <Pantalla
       aviso={aviso}
@@ -106,15 +104,17 @@ export function DetalleComida({
         </div>
         <div className="resultado__titulo">
           <h1 className="titular texto-titulo-2">{comida.plato}</h1>
-          <p className="texto-pequeno texto-secundario">
-            {t.fecha(formatoFechaLarga(fecha), formatoHora(fecha))}
-          </p>
           <div className="resultado__chips">
             <ChipConfianza confianza={comida.confianza} />
-            <SelectorMomento momento={comida.momento} fecha={fecha} onCambiar={onCambiarMomento} />
           </div>
         </div>
       </div>
+      <SelectorCuando
+        cuando={cuandoDe(comida)}
+        aceptar={textos.cuando.guardar}
+        ocupado={ocupado}
+        onCambiar={onCambiarCuando}
+      />
       <TotalesComida total={comida.total} />
       <ListaAlimentos
         titulo={t.alimentos(String(comida.alimentos.length))}

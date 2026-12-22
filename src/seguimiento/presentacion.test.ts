@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { fechaDeClave } from './dias.ts'
-import { nombreDia, nombreMes, nombreSemana, textoEstado } from './presentacion.ts'
+import {
+  lugarAlGuardar,
+  lugarDe,
+  nombreDia,
+  nombreDiaCompleto,
+  nombreMes,
+  nombreSemana,
+  textoEstado,
+} from './presentacion.ts'
 
 describe('textos del historial', () => {
   it('nombra la semana, también cuando cambia de mes', () => {
@@ -20,6 +28,25 @@ describe('textos del historial', () => {
     expect(nombreDia('2026-12-19', hoy)).toBe('Hoy, sábado 19')
     expect(nombreDia('2026-12-18', hoy)).toBe('Ayer, viernes 18')
     expect(nombreDia('2026-12-17', hoy)).toBe('Jueves 17')
+  })
+
+  it('dice el día entero, con el año si es otro', () => {
+    const hoy = fechaDeClave('2026-12-19')
+    expect(nombreDiaCompleto('2026-12-19', hoy)).toBe('Hoy')
+    expect(nombreDiaCompleto('2026-12-18', hoy)).toBe('Ayer')
+    expect(nombreDiaCompleto('2026-12-17', hoy)).toBe('Jueves, 17 de diciembre')
+    expect(nombreDiaCompleto('2025-12-19', hoy)).toBe('Viernes, 19 de diciembre de 2025')
+  })
+
+  it('dice dónde ha quedado una comida; al guardar, el día solo si no es hoy', () => {
+    const hoy = fechaDeClave('2026-12-19')
+    expect(lugarDe({ dia: '2026-12-19', momento: 'comida' }, hoy)).toBe('Comida de hoy')
+    expect(lugarDe({ dia: '2026-12-18', momento: 'comida' }, hoy)).toBe('Comida de ayer')
+    expect(lugarDe({ dia: '2026-12-17', momento: 'cena' }, hoy)).toBe(
+      'Cena del jueves, 17 de diciembre',
+    )
+    expect(lugarAlGuardar({ dia: '2026-12-19', momento: 'comida' }, hoy)).toBe('Comida')
+    expect(lugarAlGuardar({ dia: '2026-12-18', momento: 'comida' }, hoy)).toBe('Comida de ayer')
   })
 
   it('describe el estado del día frente al objetivo', () => {

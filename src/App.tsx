@@ -14,10 +14,10 @@ import {
 import { GestorCopia, observarCambios, type EstadoNube } from './copia/gestor.ts'
 import { claveDia } from './datos/fechas.ts'
 import { borradorDeAnalisis, comidaDeBorrador, restablecer } from './flujo/borrador.ts'
+import { moverComida, type Cuando } from './flujo/cuando.ts'
 import type { Borrador, Entrada } from './flujo/tipos.ts'
 import { textos } from './i18n/es.ts'
 import { aEditable, aGuardar, totales, type AlimentoEditable } from './nutricion/correccion.ts'
-import type { Momento } from './nutricion/momentos.ts'
 import { perfilInicial, type Perfil } from './nutricion/objetivos.ts'
 import { Analizando } from './pantallas/Analizando.tsx'
 import { Bienvenida } from './pantallas/Bienvenida.tsx'
@@ -34,6 +34,7 @@ import { Progreso } from './pantallas/Progreso.tsx'
 import { Resultado } from './pantallas/Resultado.tsx'
 import { Texto } from './pantallas/Texto.tsx'
 import { fechaDeClave, lunesDe, sumarDias } from './seguimiento/dias.ts'
+import { lugarAlGuardar, lugarDe } from './seguimiento/presentacion.ts'
 import { desplazarPeriodo, rangoDe, type Periodo } from './seguimiento/progreso.ts'
 import {
   comidaRepetida,
@@ -347,7 +348,7 @@ function Miga({ servicios }: { servicios: Servicios }) {
     try {
       await almacen.guardarComida(comida)
       mostrarAviso({
-        mensaje: textos.hoy.guardadoEn(textos.momentos[comida.momento]),
+        mensaje: textos.hoy.guardadoEn(lugarAlGuardar(comida, new Date())),
         comidaNueva: comida.id,
         deshacer: { tipo: 'borrarComida', id: comida.id },
       })
@@ -550,16 +551,27 @@ function Miga({ servicios }: { servicios: Servicios }) {
     setVista({ nombre: 'detalle', comida, desde })
   }
 
-  const cambiarMomento = async (comida: Comida, momento: Momento, desde: Vuelta) => {
-    const cambiada = { ...comida, momento }
+  /** Cambia el día, la hora o el tipo de una comida guardada. */
+  const cambiarCuando = async (comida: Comida, cuando: Cuando, desde: Vuelta) => {
+    const cambiada = moverComida(comida, cuando)
+    setGuardando(true)
     setErrorGuardado(undefined)
     try {
       await almacen.guardarComida(cambiada)
       setVista({ nombre: 'detalle', comida: cambiada, desde })
+      mostrarAviso({
+        mensaje:
+          cambiada.dia === comida.dia
+            ? textos.avisos.cambios
+            : textos.avisos.movidaA(lugarDe(cambiada, new Date())),
+        deshacer: { tipo: 'restaurarComida', comida },
+      })
       datosCambiados()
     } catch (error) {
       console.error(error)
       setErrorGuardado(textos.datos.noGuardado)
+    } finally {
+      setGuardando(false)
     }
   }
 
@@ -843,8 +855,8 @@ function Miga({ servicios }: { servicios: Servicios }) {
             setVista({ nombre: 'correccion', borrador })
           }}
           onGuardar={() => void guardarComida(borrador)}
-          onCambiarMomento={(momento) => {
-            setVista({ nombre: 'resultado', borrador: { ...borrador, momento } })
+          onCambiarCuando={(cuando) => {
+            setVista({ nombre: 'resultado', borrador: { ...borrador, ...cuando } })
           }}
         />
       )
@@ -978,7 +990,7 @@ function Miga({ servicios }: { servicios: Servicios }) {
           onVolver={() => {
             volverA(desde)
           }}
-          onCambiarMomento={(momento) => void cambiarMomento(comida, momento, desde)}
+          onCambiarCuando={(cuando) => void cambiarCuando(comida, cuando, desde)}
           onFavorita={() => void alternarFavorito(comida)}
           onBorrar={() => void borrar(comida, desde)}
           onCorregir={() => {

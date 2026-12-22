@@ -13,6 +13,8 @@ export interface PropsPasoAPaso {
   /** Nombre accesible del número (el texto que lo describe). */
   etiqueta: string
   tamano?: 'grande' | 'normal'
+  /** Cifras mínimas al mostrarlo: con 2, el 5 se ve «05» (horas y minutos). */
+  cifras?: number
   min?: number
   max?: number
 }
@@ -28,6 +30,7 @@ export function PasoAPaso({
   onCambiar,
   etiqueta,
   tamano = 'normal',
+  cifras = 1,
   min,
   max,
 }: PropsPasoAPaso) {
@@ -60,7 +63,7 @@ export function PasoAPaso({
             className="paso-a-paso__campo cifras"
             inputMode="numeric"
             aria-label={etiqueta}
-            value={escrito ?? String(valor)}
+            value={escrito ?? String(valor).padStart(cifras, '0')}
             onChange={(evento) => {
               setEscrito(evento.target.value)
             }}

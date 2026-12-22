@@ -1,7 +1,7 @@
+import type { Cuando } from '../flujo/cuando.ts'
 import type { Borrador } from '../flujo/tipos.ts'
 import { textos } from '../i18n/es.ts'
 import { totales } from '../nutricion/correccion.ts'
-import type { Momento } from '../nutricion/momentos.ts'
 import { AvisoAproximado } from '../ui/AvisoAproximado.tsx'
 import { Boton } from '../ui/Boton.tsx'
 import { Cabecera } from '../ui/Cabecera.tsx'
@@ -9,7 +9,7 @@ import { ChipConfianza } from '../ui/ChipConfianza.tsx'
 import { Icono } from '../ui/Icono.tsx'
 import { ListaAlimentos } from '../ui/ListaAlimentos.tsx'
 import { Pantalla } from '../ui/Pantalla.tsx'
-import { SelectorMomento } from '../ui/SelectorMomento.tsx'
+import { SelectorCuando } from '../ui/SelectorCuando.tsx'
 import { Tarjeta } from '../ui/Tarjeta.tsx'
 import { TotalesComida } from '../ui/TotalesComida.tsx'
 
@@ -22,7 +22,7 @@ export interface PropsResultado {
   onDescartar: () => void
   onCorregir: () => void
   onGuardar: () => void
-  onCambiarMomento: (momento: Momento) => void
+  onCambiarCuando: (cuando: Cuando) => void
 }
 
 export function Resultado({
@@ -32,7 +32,7 @@ export function Resultado({
   onDescartar,
   onCorregir,
   onGuardar,
-  onCambiarMomento,
+  onCambiarCuando,
 }: PropsResultado) {
   const { entrada, alimentos } = borrador
   const total = totales(alimentos)
@@ -76,14 +76,11 @@ export function Resultado({
           <h1 className="titular texto-titulo-2">{plato}</h1>
           <div className="resultado__chips">
             <ChipConfianza confianza={borrador.confianza} />
-            <SelectorMomento
-              momento={borrador.momento}
-              fecha={borrador.fecha}
-              onCambiar={onCambiarMomento}
-            />
           </div>
         </div>
       </div>
+
+      <SelectorCuando cuando={borrador} aceptar={textos.cuando.listo} onCambiar={onCambiarCuando} />
 
       <AvisoAproximado />
 
