@@ -26,7 +26,7 @@ body {
   overscroll-behavior-y: none;
 }
 
-/* Con el menú lateral abierto, lo de detrás no se desplaza */
+/* Con el menú lateral o una hoja abiertos, lo de detrás no se desplaza */
 html:has(dialog[open]) {
   overflow: hidden;
 }

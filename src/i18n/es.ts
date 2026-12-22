@@ -23,6 +23,7 @@ export const es = {
   comun: {
     volver: 'Volver',
     cancelar: 'Cancelar',
+    cerrar: 'Cerrar',
     kcal: 'kcal',
     g: 'g',
     aproximado: {

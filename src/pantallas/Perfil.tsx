@@ -28,6 +28,7 @@ import {
 } from '../nutricion/objetivos.ts'
 import { Boton } from '../ui/Boton.tsx'
 import { Cabecera } from '../ui/Cabecera.tsx'
+import { Desplegable } from '../ui/Desplegable.tsx'
 import { Icono } from '../ui/Icono.tsx'
 import { PasoAPaso } from '../ui/PasoAPaso.tsx'
 import { Pantalla } from '../ui/Pantalla.tsx'
@@ -292,27 +293,24 @@ export function PantallaPerfil({
             />
           ))}
         </div>
-        <label className="campo">
-          <span className="campo__etiqueta">{t.datos.actividad}</span>
-          <select
-            className="campo__control"
-            value={borrador.actividad}
-            aria-describedby={ids.actividad}
-            onChange={(evento) => {
-              const actividad = ACTIVIDADES.find((a) => a === evento.target.value)
-              if (actividad) cambiarDato('actividad', actividad)
+        <div className="campo">
+          <Desplegable
+            etiqueta={t.datos.actividad}
+            seleccionado={borrador.actividad}
+            onCambiar={(actividad) => {
+              cambiarDato('actividad', actividad)
             }}
-          >
-            {ACTIVIDADES.map((actividad) => (
-              <option key={actividad} value={actividad}>
-                {t.datos.actividades[actividad]}
-              </option>
-            ))}
-          </select>
+            opciones={ACTIVIDADES.map((actividad) => ({
+              valor: actividad,
+              nombre: t.datos.actividades[actividad],
+              detalle: t.datos.descripciones[actividad],
+            }))}
+            descritoPor={ids.actividad}
+          />
           <span id={ids.actividad} className="texto-pequeno texto-secundario">
             {t.datos.descripciones[borrador.actividad]} {t.datos.actividadAyuda}
           </span>
-        </label>
+        </div>
         <label className="casilla">
           <input
             type="checkbox"
