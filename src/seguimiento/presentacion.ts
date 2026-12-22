@@ -12,6 +12,7 @@ import {
 } from '../formato/numeros.ts'
 import { textos } from '../i18n/es.ts'
 import { fechaDeClave, sumarDias, type EstadoDia } from './dias.ts'
+import { periodoDeClave } from './progreso.ts'
 
 /** «Semana del 14 al 20 de diciembre» o «Semana del 28 de diciembre al 3 de enero». */
 export function nombreSemana(lunes: Date): string {
@@ -74,6 +75,13 @@ export function textoEstado(estado: EstadoDia): string {
 /** «Diciembre de 2026». */
 export function nombreMes(fecha: Date): string {
   return mayuscula(formatoMes(fecha))
+}
+
+/** Nombre de la semana o del mes de una clave («semana:2026-12-14»). */
+export function nombrePeriodo(clave: string): string {
+  const { periodo, rango } = periodoDeClave(clave)
+  const inicio = fechaDeClave(rango.desde)
+  return periodo === 'semana' ? nombreSemana(inicio) : nombreMes(inicio)
 }
 
 /** «Buenos días» de 6 a 13:59, «Buenas tardes» de 14 a 20:59 y «Buenas noches» el resto. */

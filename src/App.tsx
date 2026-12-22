@@ -36,7 +36,13 @@ import { Resultado } from './pantallas/Resultado.tsx'
 import { Texto } from './pantallas/Texto.tsx'
 import { fechaDeClave, lunesDe, sumarDias } from './seguimiento/dias.ts'
 import { lugarAlGuardar, lugarDe } from './seguimiento/presentacion.ts'
-import { desplazarPeriodo, rangoDe, type Periodo } from './seguimiento/progreso.ts'
+import {
+  desplazarPeriodo,
+  periodoDeClave,
+  rangoDe,
+  ventanaDe,
+  type Periodo,
+} from './seguimiento/progreso.ts'
 import {
   comidaRepetida,
   favoritoDe,
@@ -47,6 +53,7 @@ import {
 import { estadoServicios, type Servicios } from './servicios.ts'
 import { AvisoEmergente } from './ui/AvisoEmergente.tsx'
 import { atenderAtras } from './ui/atras.ts'
+import { useVentana } from './datos/ventana.ts'
 import { ConfirmarRepetir } from './ui/ConfirmarRepetir.tsx'
 import { MenuLateral, type Seccion } from './ui/MenuLateral.tsx'
 import { SeccionCopia } from './ui/SeccionCopia.tsx'
@@ -201,22 +208,26 @@ function Miga({ servicios }: { servicios: Servicios }) {
     setAviso({ ...nuevo, clave: contadorAvisos.current })
   }, [])
 
-  const semanaHistorial = useCarga(
-    vista.nombre === 'historial' ? `semana:${lunesHistorial}` : null,
+  // Historial y Progreso: el periodo que se ve y sus vecinos, para poder deslizar hacia ellos
+  const ventana =
+    vista.nombre === 'historial'
+      ? ventanaDe('semana', lunesHistorial, fecha)
+      : vista.nombre === 'progreso'
+        ? ventanaDe(vista.periodo, vista.inicio, fecha)
+        : null
+  const comidasDePeriodo = useVentana(
+    ventana
+      ? [ventana.actual, ventana.anterior, ventana.siguiente].filter((c) => c !== undefined)
+      : [],
     version,
-    () =>
-      almacen.comidasEntre(lunesHistorial, claveDia(sumarDias(fechaDeClave(lunesHistorial), 6))),
+    (clave) => {
+      const { rango } = periodoDeClave(clave)
+      return almacen.comidasEntre(rango.desde, rango.hasta)
+    },
   )
   const diaVisto = vista.nombre === 'dia' ? vista.dia : null
   const comidasDia = useCarga(diaVisto && `dia:${diaVisto}`, version, () =>
     almacen.comidasDelDia(diaVisto ?? ''),
-  )
-  const rangoProgreso =
-    vista.nombre === 'progreso' ? rangoDe(vista.periodo, fechaDeClave(vista.inicio)) : null
-  const comidasProgreso = useCarga(
-    rangoProgreso && `progreso:${rangoProgreso.desde}:${rangoProgreso.hasta}`,
-    version,
-    () => almacen.comidasEntre(rangoProgreso?.desde ?? '', rangoProgreso?.hasta ?? ''),
   )
   const comidasParaSugerir = useCarga(
     vista.nombre === 'favoritos' ? 'recientes' : null,
@@ -931,8 +942,8 @@ function Miga({ servicios }: { servicios: Servicios }) {
         return (
           <Historial
             hoy={fecha}
-            lunes={fechaDeClave(lunesHistorial)}
-            comidas={semanaHistorial}
+            ventana={ventana ?? ventanaDe('semana', lunesHistorial, fecha)}
+            comidasDe={comidasDePeriodo}
             perfil={perfil ?? perfilInicial()}
             aviso={nodoAviso}
             onSemana={(desplazamiento) => {
@@ -983,13 +994,13 @@ function Miga({ servicios }: { servicios: Servicios }) {
       }
       case 'progreso': {
         const { periodo, inicio } = vista
-        const rango = rangoProgreso ?? rangoDe(periodo, fechaDeClave(inicio))
+        const rango = rangoDe(periodo, fechaDeClave(inicio))
         return (
           <Progreso
             periodo={periodo}
-            rango={rango}
+            ventana={ventana ?? ventanaDe(periodo, inicio, fecha)}
             hoy={fecha}
-            comidas={comidasProgreso}
+            comidasDe={comidasDePeriodo}
             perfil={perfil ?? perfilInicial()}
             aviso={nodoAviso}
             onVolver={() => {

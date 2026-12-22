@@ -1082,6 +1082,78 @@
   line-height: var(--miga-texto-pequeno-interlineado);
 }
 
+/* Semanas y meses: ← nombre → y las pistas por las que se deslizan (useDeslizar.ts) */
+
+.navegador-periodo {
+  display: flex;
+  align-items: center;
+  margin-inline: calc(-1 * var(--miga-espacio-3));
+}
+
+/* No es «disabled» para que el foco siga en el botón al llegar al periodo actual */
+.navegador-periodo .boton-icono[aria-disabled='true'] {
+  color: var(--miga-color-texto-2);
+  opacity: 0.5;
+  cursor: default;
+}
+
+.navegador-periodo__nombre {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.navegador-periodo__nombre .pista__pagina {
+  min-height: var(--miga-tactil-minimo);
+  justify-content: center;
+  font-size: var(--miga-texto-cuerpo-compacto-tamano);
+  line-height: var(--miga-texto-cuerpo-compacto-interlineado);
+  font-weight: 600;
+  text-align: center;
+}
+
+.pista {
+  overflow: hidden;
+  overflow: clip;
+  /* De lado se cambia de periodo; hacia arriba y abajo se desplaza la pantalla */
+  touch-action: pan-y pinch-zoom;
+}
+
+.pista[data-deslizando] {
+  user-select: none;
+}
+
+/* De borde a borde: las páginas salen por el filo de la pantalla, no por el margen */
+.pista--pantalla {
+  margin-inline: calc(-1 * var(--miga-espacio-5));
+}
+
+.pista__rail {
+  position: relative;
+}
+
+.pista__pagina {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.pista--pantalla .pista__pagina {
+  gap: var(--miga-espacio-5);
+  /* Abajo, sitio para el contorno del foco, que la pista recortaría */
+  padding: 0 var(--miga-espacio-5) var(--miga-espacio-2);
+}
+
+/* Las bandas de dos páginas se solapan 1 px: sin él se ve la junta a mitad de camino */
+.pista--pantalla .banda {
+  margin-right: calc(-1 * var(--miga-espacio-5) - 1px);
+  padding-right: calc(var(--miga-espacio-5) + 1px);
+}
+
+.pista__pagina--vecina {
+  position: absolute;
+  top: 0;
+}
+
 /* Gráfico de kcal por día */
 
 .grafico {

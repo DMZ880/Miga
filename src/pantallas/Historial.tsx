@@ -4,23 +4,26 @@ import { claveDia } from '../datos/fechas.ts'
 import { formatoKcal } from '../formato/numeros.ts'
 import { textos } from '../i18n/es.ts'
 import { metasDe, type Perfil } from '../nutricion/objetivos.ts'
-import { agruparPorDia, diasDeSemana, resumenDia, sumarDias } from '../seguimiento/dias.ts'
-import { nombreDia, nombreSemana, textoEstado } from '../seguimiento/presentacion.ts'
-import { progresoDe, rangoDe } from '../seguimiento/progreso.ts'
-import { Boton, BotonIcono } from '../ui/Boton.tsx'
+import { agruparPorDia, diasDeSemana, fechaDeClave, resumenDia } from '../seguimiento/dias.ts'
+import { nombreDia, textoEstado } from '../seguimiento/presentacion.ts'
+import { periodoDeClave, progresoDe, type Rango, type Ventana } from '../seguimiento/progreso.ts'
+import { Boton } from '../ui/Boton.tsx'
 import { FilaComida } from '../ui/FilaComida.tsx'
 import { GraficoKcal } from '../ui/GraficoKcal.tsx'
 import { Icono } from '../ui/Icono.tsx'
+import { NavegadorPeriodo } from '../ui/NavegadorPeriodo.tsx'
 import { Pantalla } from '../ui/Pantalla.tsx'
+import { Pista } from '../ui/Pista.tsx'
+import { useDeslizar } from '../ui/useDeslizar.ts'
 
 const t = textos.historial
 
 export interface PropsHistorial {
   hoy: Date
-  /** Lunes de la semana que se ve. */
-  lunes: Date
-  /** Comidas de esa semana (`undefined` mientras se leen). */
-  comidas: readonly Comida[] | undefined
+  /** La semana que se ve y sus vecinas. */
+  ventana: Ventana
+  /** Comidas de una semana (`undefined` mientras se leen). */
+  comidasDe: (clave: string) => readonly Comida[] | null | undefined
   perfil: Perfil
   aviso?: ReactNode
   onSemana: (desplazamiento: -1 | 1) => void
@@ -32,54 +35,79 @@ export interface PropsHistorial {
 
 export function Historial({
   hoy,
-  lunes,
-  comidas,
+  ventana,
+  comidasDe,
   perfil,
   aviso,
   onSemana,
-  onVerDia,
-  onProgreso,
-  onAbrir,
-  onRepetir,
+  ...acciones
 }: PropsHistorial) {
-  const dias = diasDeSemana(lunes, hoy)
-  const grupos = agruparPorDia(comidas ?? [])
-  const esSemanaActual = claveDia(sumarDias(lunes, 6)) >= claveDia(hoy)
-  // Se abre el día más reciente que tenga comidas; luego, el que toque la persona
-  const [abierto, setAbierto] = useState<string | null | undefined>(undefined)
-  const abiertoPorDefecto = dias.find((dia) => grupos.has(dia))
-  const diaAbierto = abierto === undefined ? abiertoPorDefecto : abierto
-  const progreso = progresoDe(comidas ?? [], rangoDe('semana', lunes), perfil, hoy)
-  const objetivo = metasDe(perfil)?.kcal
+  const deslizamiento = useDeslizar({
+    ventana,
+    lista: comidasDe(ventana.actual) !== undefined,
+    onDesplazar: onSemana,
+  })
 
   return (
     <Pantalla className="historial" aviso={aviso}>
       <header className="historial__cabecera">
         <h1 className="titular texto-titulo-1 junto-a-pestana">{t.titulo}</h1>
-        <div className="historial__semana">
-          <BotonIcono
-            icono="volver"
-            aria-label={t.semanaAnterior}
-            onClick={() => {
-              setAbierto(undefined)
-              onSemana(-1)
-            }}
-          />
-          <span className="historial__nombre-semana" aria-live="polite">
-            {nombreSemana(lunes)}
-          </span>
-          <BotonIcono
-            icono="avanzar"
-            aria-label={t.semanaSiguiente}
-            disabled={esSemanaActual}
-            onClick={() => {
-              setAbierto(undefined)
-              onSemana(1)
-            }}
-          />
-        </div>
+        <NavegadorPeriodo
+          deslizamiento={deslizamiento}
+          etiquetaAnterior={t.semanaAnterior}
+          etiquetaSiguiente={t.semanaSiguiente}
+          haySiguiente={ventana.siguiente !== undefined}
+          onDesplazar={onSemana}
+        />
       </header>
 
+      <Pista
+        deslizamiento={deslizamiento}
+        className="pista--pantalla"
+        pintar={(clave) => (
+          <SemanaHistorial
+            rango={periodoDeClave(clave).rango}
+            hoy={hoy}
+            comidas={comidasDe(clave) ?? undefined}
+            perfil={perfil}
+            {...acciones}
+          />
+        )}
+      />
+    </Pantalla>
+  )
+}
+
+interface PropsSemana extends Pick<
+  PropsHistorial,
+  'hoy' | 'perfil' | 'onVerDia' | 'onProgreso' | 'onAbrir' | 'onRepetir'
+> {
+  rango: Rango
+  comidas: readonly Comida[] | undefined
+}
+
+/** Gráfico y días de una semana. Cada una recuerda qué día tiene abierto. */
+function SemanaHistorial({
+  rango,
+  hoy,
+  comidas,
+  perfil,
+  onVerDia,
+  onProgreso,
+  onAbrir,
+  onRepetir,
+}: PropsSemana) {
+  const dias = diasDeSemana(fechaDeClave(rango.desde), hoy)
+  const grupos = agruparPorDia(comidas ?? [])
+  // Se abre el día más reciente que tenga comidas; luego, el que toque la persona
+  const [abierto, setAbierto] = useState<string | null | undefined>(undefined)
+  const abiertoPorDefecto = dias.find((dia) => grupos.has(dia))
+  const diaAbierto = abierto === undefined ? abiertoPorDefecto : abierto
+  const progreso = progresoDe(comidas ?? [], rango, perfil, hoy)
+  const objetivo = metasDe(perfil)?.kcal
+
+  return (
+    <>
       <section
         aria-label={t.grafico}
         className="banda historial__grafico"
@@ -193,6 +221,6 @@ export function Historial({
           )
         })}
       </ul>
-    </Pantalla>
+    </>
   )
 }

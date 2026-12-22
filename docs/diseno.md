@@ -148,6 +148,19 @@ Ya no hay barra inferior ni botón de tres rayas. Las secciones (Hoy, Historial,
 - Es un `<dialog>` modal (`src/ui/MenuLateral.tsx`), uno solo para toda la app, puesto en `App.tsx`: el foco queda atrapado dentro y el resto de la pantalla inerte; empieza en la sección actual y vuelve a la pestaña al cerrar. La pestaña lleva `aria-label`, `aria-haspopup="dialog"` y `aria-expanded`.
 - **Gesto «atrás» de Android:** el borde derecho también es «atrás», así que se reserva solo el rectángulo de la pestaña (`src/ui/zona-gesto.ts` y `ZonaGestoPlugin.java`). En el resto del borde, con el menú abierto y en las pantallas sin pestaña, «atrás» funciona como siempre.
 
+## Pasar de semana o de mes
+
+En Historial y Progreso, al cambiar de periodo el contenido **se desliza hacia el lado que toca**: lo anterior entra por la izquierda y lo siguiente, por la derecha. Se mueven el nombre del periodo y todo lo que depende de él; el título, la pestaña del menú, «Semana / Mes» y los botones ← → se quedan quietos.
+
+- **Con los botones:** 250 ms. Cada pulsación cuenta al momento; si se pulsa varias veces seguidas, las semanas pasan una tras otra desde donde se vean, sin esperar a que acabe la anterior.
+- **Con el dedo**, sobre el contenido o el nombre: lo sigue a la par. Al soltar deciden las mismas medidas que en el menú (0,4 px/ms o un 35 % del ancho). Más allá del periodo actual se resiste (cede como mucho un cuarto de pantalla) y vuelve. Los 24 px de cada borde se dejan al gesto «atrás» de Android, y lo vertical, a desplazar la pantalla.
+- **«Semana» ↔ «Mes»:** no hay un lado natural, así que uno se funde con el otro en el mismo sitio (250 ms).
+- **Alto:** pasa poco a poco del de un periodo al del otro.
+- **Datos** (`src/datos/ventana.ts`): se leen a la vez el periodo que se ve y sus vecinos. Si el que entra aún no está leído, se sigue viendo el que sale hasta que llega.
+- **Sin animación** al entrar en la pantalla, al volver de un día o de una comida, al cambiar los datos y con «reducir movimiento» (aunque sigue al dedo).
+- **Accesibilidad:** las páginas vecinas son `inert`. El nombre se anuncia una vez, desde un texto aparte con `aria-live`. En el periodo actual → lleva `aria-disabled` en vez de `disabled`, para no perder el foco.
+- **Código:** `useDeslizar.ts` (movimiento y gesto), `Pista.tsx` (por donde pasan las páginas), `NavegadorPeriodo.tsx` (← nombre →) y `deslizar.ts` (cálculos, con tests), en `src/ui/`.
+
 ## Pantallas y flujo
 
 1. **Bienvenida:** qué hace la app, «Empezar», «Ya usaba Miga: recuperar mi copia» (solo si la copia está configurada; si la copia trae perfil, va directo a «Hoy») y el aviso de valores aproximados.
@@ -159,11 +172,11 @@ Ya no hay barra inferior ni botón de tres rayas. Las secciones (Hoy, Historial,
 7. **Resultado:** plato, confianza, cuándo se comió (día, hora y tipo), aviso, kcal, proteínas, carbohidratos, grasas, fibra y azúcares, alimentos con su cantidad, «Corregir» y «Guardar».
 8. **Corrección manual:** cambiar gramos, quitar alimentos y añadir ingredientes, con los totales al momento.
 9. **Hoy tras guardar:** la comida nueva y el aviso «Guardado en Comida · Deshacer».
-10. **Historial:** semanas con ← →, el gráfico de kcal de la semana con «Ver progreso», días desplegables (kcal frente al objetivo, número de comidas y «quedan X kcal», «objetivo cumplido» si queda a menos de un 5 %, o «X kcal por debajo / por encima») y «Repetir» en cada comida.
+10. **Historial:** semanas con ← → o deslizando, el gráfico de kcal de la semana con «Ver progreso», días desplegables (kcal frente al objetivo, número de comidas y «quedan X kcal», «objetivo cumplido» si queda a menos de un 5 %, o «X kcal por debajo / por encima») y «Repetir» en cada comida.
 11. **Día:** el mismo resumen que «Hoy» (anillo y macros) para cualquier día, con ← → para cambiar de día. Se abre con «Ver el resumen del día».
 12. **Detalle de una comida:** se abre al tocarla en «Hoy», el historial o un día. Cambiar el día, la hora y el tipo, «Corregir» (la misma corrección manual), estrella de favorita, «Repetir» y «Eliminar» (con confirmación y «Deshacer»).
 13. **Favoritos:** tus favoritos y sugerencias (las más repetidas y luego las más recientes). Al tocar una se confirman el plato, sus kcal y cuándo se comió, y se añade sin gastar análisis; la estrella la guarda o la quita. Los favoritos también salen en «Describir con texto».
-14. **Progreso** (Fase 4): se abre desde el menú lateral o desde el historial. «Semana» o «Mes» con ← →, el gráfico de kcal, tres cifras (media diaria de kcal, proteína media y días en el objetivo) y las barras de macros de media al día. Las medias cuentan los días ya terminados con comidas; si aún no hay ninguno, el de hoy.
+14. **Progreso** (Fase 4): se abre desde el menú lateral o desde el historial. «Semana» o «Mes» con ← → o deslizando, el gráfico de kcal, tres cifras (media diaria de kcal, proteína media y días en el objetivo) y las barras de macros de media al día. Las medias cuentan los días ya terminados con comidas; si aún no hay ninguno, el de hoy.
 15. **Recetas recomendadas:** se abre desde el menú lateral. Filtro «Perder peso», «Mantener» y «Ganar peso», que empieza en el objetivo del perfil, y una lista de enlaces a la web de origen. Con una situación especial lleva un aviso encima del filtro; con TCA no hay «Perder peso» ni kcal (`docs/recetas.md`).
 
 Las secciones principales llevan la pestaña del menú lateral arriba a la derecha; el aviso emergente se coloca siempre justo encima del pie.

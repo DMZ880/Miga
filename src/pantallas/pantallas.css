@@ -1261,25 +1261,6 @@
   gap: var(--miga-espacio-1);
 }
 
-.historial__semana {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-inline: calc(-1 * var(--miga-espacio-3));
-}
-
-.historial__semana .boton-icono:disabled {
-  color: var(--miga-color-texto-2);
-  opacity: 0.5;
-}
-
-.historial__nombre-semana {
-  font-size: var(--miga-texto-cuerpo-compacto-tamano);
-  line-height: var(--miga-texto-cuerpo-compacto-interlineado);
-  font-weight: 600;
-  text-align: center;
-}
-
 .historial__dias {
   margin: 0;
   padding: 0;
@@ -1382,7 +1363,8 @@
 
 /* Progreso */
 
-.progreso .pantalla__contenido {
+.progreso .pantalla__contenido,
+.progreso .pista--pantalla .pista__pagina {
   gap: var(--miga-espacio-4);
 }
 

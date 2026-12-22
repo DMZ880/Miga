@@ -5,9 +5,9 @@
 /** Lo que tiene que moverse el dedo (px) para dejar de ser un toque. */
 const HOLGURA = 8
 /** Parte del recorrido que hay que arrastrar para cambiar de estado al soltar despacio. */
-const RECORRIDO_MINIMO = 0.35
+export const RECORRIDO_MINIMO = 0.35
 /** A partir de esta velocidad (px/ms) manda hacia dónde iba el dedo, no la distancia. */
-const VELOCIDAD_DECISIVA = 0.4
+export const VELOCIDAD_DECISIVA = 0.4
 /** La velocidad se mide solo con lo último: si el dedo se para antes de soltar, es 0. */
 const VENTANA_MS = 100
 
