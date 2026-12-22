@@ -31,7 +31,7 @@ interface PropsFila {
   onFavorita: () => void
 }
 
-/** Fila que añade la comida a hoy con un toque; la estrella la guarda o la quita de favoritos. */
+/** Fila que vuelve a añadir la comida (se confirma antes); la estrella la guarda o la quita de favoritos. */
 function FilaRepetible({ plantilla, detalle, favorita, ocupado, onAnadir, onFavorita }: PropsFila) {
   return (
     <li className="fila-comida">

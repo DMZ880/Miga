@@ -10,7 +10,7 @@ export interface PropsFilaComida {
   nueva?: boolean
   /** Abre el detalle (editar, borrar, favorita). */
   onAbrir: () => void
-  /** Si se pasa, muestra el botón «Repetir hoy». */
+  /** Si se pasa, muestra el botón «Repetir». */
   onRepetir?: (() => void) | undefined
   /** Sin miniatura ni borde, dentro de un día del historial. */
   compacta?: boolean

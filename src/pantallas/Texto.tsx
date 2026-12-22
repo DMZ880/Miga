@@ -13,7 +13,7 @@ const t = textos.texto
 export interface PropsTexto {
   textoInicial?: string
   recientes: readonly string[]
-  /** Se añaden a hoy con un toque, sin gastar análisis. */
+  /** Se añaden (tras confirmar) sin gastar análisis. */
   favoritos?: readonly Favorito[]
   uso?: UsoDiario | undefined
   onVolver: () => void

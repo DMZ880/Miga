@@ -45,7 +45,7 @@ export type Plantilla = Pick<
   'plato' | 'alimentos' | 'total' | 'confianza' | 'origen' | 'miniatura'
 >
 
-/** Comida guardada para volver a añadirla con un toque, sin gastar un análisis. */
+/** Comida guardada para volver a añadirla sin gastar un análisis. */
 export interface Favorito extends Plantilla {
   id: string
   /** Cuándo se marcó como favorita (ISO 8601). */

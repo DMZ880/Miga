@@ -242,7 +242,7 @@ export const es = {
     ayer: (dia: string) => `Ayer, ${dia}`,
     kcalDe: (kcal: string, objetivo: string) => `${kcal} / ${objetivo} kcal`,
     verDia: 'Ver el resumen del día',
-    repetir: (plato: string) => `Repetir ${plato} hoy`,
+    repetir: (plato: string) => `Repetir ${plato}`,
     vacio: 'Esta semana no hay comidas guardadas.',
     grafico: 'Calorías de la semana',
     verProgreso: 'Ver progreso',
@@ -296,11 +296,16 @@ export const es = {
     borrar: 'Borrar comida',
     alimentos: (n: string) => `Alimentos (${n})`,
     corregir: 'Corregir',
-    repetir: 'Repetir hoy',
+    repetir: 'Repetir',
+  },
+  /** Confirmación antes de volver a añadir una comida o un favorito. */
+  repetir: {
+    titulo: '¿Añadir esta comida?',
+    anadir: 'Añadir',
   },
   favoritos: {
     titulo: 'Favoritos',
-    subtitulo: 'Se añaden a hoy con un toque, sin gastar análisis.',
+    subtitulo: 'Elige uno para volver a añadirlo sin gastar análisis.',
     tuyos: 'Tus favoritos',
     vacio:
       'Aún no tienes favoritos. Abre una comida guardada y pulsa la estrella para tenerla aquí.',
@@ -309,7 +314,7 @@ export const es = {
     sinSugerencias: 'Cuando guardes comidas, aquí aparecerán las que más repites.',
     veces: (n: string) => `${n} veces`,
     anadir: 'Añadir',
-    anadirA: (plato: string) => `Añadir ${plato} a hoy`,
+    anadirA: (plato: string) => `Añadir ${plato}`,
     marcar: (plato: string) => `Guardar ${plato} en favoritos`,
     quitar: (plato: string) => `Quitar ${plato} de favoritos`,
   },
@@ -352,7 +357,7 @@ export const es = {
     },
   },
   avisos: {
-    anadidoA: (momento: string) => `Añadido a ${momento}`,
+    anadidoA: (lugar: string) => `Añadido a ${lugar}`,
     borrada: 'Comida borrada',
     favorito: 'Guardada en favoritos',
     quitadoFavorito: 'Quitada de favoritos',
@@ -429,8 +434,8 @@ export const es = {
     analizar: 'Analizar',
     recientes: 'Recientes',
     favoritos: 'Favoritos',
-    favoritosAyuda: 'Se añaden a hoy sin gastar análisis.',
-    anadirFavorito: (plato: string) => `Añadir ${plato} a hoy sin analizar`,
+    favoritosAyuda: 'Se añaden sin gastar análisis.',
+    anadirFavorito: (plato: string) => `Añadir ${plato} sin analizar`,
   },
   resultado: {
     titulo: 'Resultado',

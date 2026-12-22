@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { conDia, conMomento, cuandoAhora } from '../flujo/cuando.ts'
 import {
   comidaRepetida,
   favoritoDe,
@@ -24,7 +25,7 @@ describe('repetir una comida', () => {
       miniatura: 'data:image/jpeg;base64,xx',
     })
     const fecha = new Date(2026, 11, 20, 21, 30)
-    const nueva = comidaRepetida(base, { id: 'nueva', fecha })
+    const nueva = comidaRepetida(base, 'nueva', cuandoAhora(fecha))
 
     expect(nueva).toEqual({
       ...base,
@@ -38,12 +39,23 @@ describe('repetir una comida', () => {
     expect(nueva.total).not.toBe(base.total)
   })
 
+  it('se puede añadir a otro día y con otro tipo', () => {
+    const base = comidaDePrueba('vieja', '2026-12-10T08:00:00.000Z')
+    const ahora = cuandoAhora(new Date(2026, 11, 20, 21, 30))
+    const nueva = comidaRepetida(base, 'n', conMomento(conDia(ahora, '2026-12-19'), 'picoteo'))
+    expect(nueva).toMatchObject({
+      creada: new Date(2026, 11, 19, 21, 30).toISOString(),
+      dia: '2026-12-19',
+      momento: 'picoteo',
+    })
+  })
+
   it('repite un favorito sin campos de favorito', () => {
     const favorito = favoritoDe(comidaDePrueba('a', '2026-12-10T08:00:00.000Z'), {
       id: 'f1',
       fecha: new Date(2026, 11, 19),
     })
-    const nueva = comidaRepetida(favorito, { id: 'n', fecha: new Date(2026, 11, 20, 9) })
+    const nueva = comidaRepetida(favorito, 'n', cuandoAhora(new Date(2026, 11, 20, 9)))
     expect(nueva).not.toHaveProperty('firma')
     expect(nueva).not.toHaveProperty('creado')
     expect(nueva.momento).toBe('desayuno')

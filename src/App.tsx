@@ -46,6 +46,7 @@ import {
 import { estadoServicios, type Servicios } from './servicios.ts'
 import { AvisoEmergente } from './ui/AvisoEmergente.tsx'
 import { atenderAtras } from './ui/atras.ts'
+import { ConfirmarRepetir } from './ui/ConfirmarRepetir.tsx'
 import type { Seccion } from './ui/MenuLateral.tsx'
 import { SeccionCopia } from './ui/SeccionCopia.tsx'
 
@@ -156,6 +157,10 @@ function Miga({ servicios }: { servicios: Servicios }) {
   const [recientes, setRecientes] = useState<string[]>([])
   const [favoritos, setFavoritos] = useState<Favorito[]>([])
   const [aviso, setAviso] = useState<Aviso | undefined>()
+  /** Comida que se quiere volver a añadir, a la espera de confirmarlo. */
+  const [porRepetir, setPorRepetir] = useState<
+    { plantilla: Plantilla; error?: string } | undefined
+  >()
   const [guardando, setGuardando] = useState(false)
   const [errorGuardado, setErrorGuardado] = useState<string | undefined>()
   const [version, setVersion] = useState(0)
@@ -476,21 +481,28 @@ function Miga({ servicios }: { servicios: Servicios }) {
     }
   }
 
-  /** Vuelve a añadir una comida (favorita, repetida o del historial) a hoy, sin analizar. */
-  const repetir = async (plantilla: Plantilla) => {
+  /** Pide confirmar qué se añade y cuándo se comió (favorita, repetida o del historial). */
+  const pedirRepetir = (plantilla: Plantilla) => {
+    setPorRepetir({ plantilla })
+  }
+
+  /** Vuelve a añadir una comida ya confirmada, sin analizar. */
+  const repetir = async (plantilla: Plantilla, cuando: Cuando) => {
     if (guardando) return
     setGuardando(true)
-    const comida = comidaRepetida(plantilla, { id: crypto.randomUUID(), fecha: new Date() })
+    const comida = comidaRepetida(plantilla, crypto.randomUUID(), cuando)
     try {
       await almacen.guardarComida(comida)
+      setPorRepetir(undefined)
       mostrarAviso({
-        mensaje: textos.avisos.anadidoA(textos.momentos[comida.momento]),
+        mensaje: textos.avisos.anadidoA(lugarAlGuardar(comida, new Date())),
         comidaNueva: comida.id,
         deshacer: { tipo: 'borrarComida', id: comida.id },
       })
       irAHoy()
     } catch (error) {
-      fallo(error)
+      console.error(error)
+      setPorRepetir({ plantilla, error: textos.datos.noGuardado })
     } finally {
       setGuardando(false)
     }
@@ -733,293 +745,316 @@ function Miga({ servicios }: { servicios: Servicios }) {
   )
   const aFoto = (foto: FotoPreparada) => void analizar({ tipo: 'foto', foto })
 
-  switch (vista.nombre) {
-    case 'cargando':
-      return <div className="pantalla" aria-busy="true" />
-    case 'fallo':
-      return (
-        <main className="configuracion">
-          <h1 className="titular texto-titulo-1">{textos.app.nombre}</h1>
-          <p role="alert">{textos.datos.noLeido}</p>
-        </main>
-      )
-    case 'bienvenida':
-      return (
-        <Bienvenida
-          ocupado={ocupadoCopia}
-          aviso={nodoAviso}
-          onRecuperar={gestor ? () => void activarCopia(true) : undefined}
-          onEmpezar={() => {
-            setVista({ nombre: 'perfil', primeraVez: true })
-          }}
-        />
-      )
-    case 'perfil':
-      return (
-        <PantallaPerfil
-          perfil={perfil ?? perfilInicial()}
-          primeraVez={vista.primeraVez}
-          guardando={guardando}
-          error={errorGuardado}
-          aviso={nodoAviso}
-          copia={
-            gestor && (
-              <SeccionCopia
-                estado={estadoNube}
-                ocupado={ocupadoCopia}
-                ahora={new Date()}
-                onActivar={() => void activarCopia(false)}
-                onCopiarAhora={() => void gestor.subirAhora()}
-                onDesconectar={() => void desconectarCopia()}
-                onBorrar={() => void borrarCopiaNube()}
-              />
-            )
-          }
-          onGuardar={(nuevo) => void guardarPerfil(nuevo)}
-          onVolver={volver}
-        />
-      )
-    case 'hoy':
-      return (
-        <Hoy
-          fecha={fecha}
-          perfil={perfil ?? perfilInicial()}
-          comidas={comidas}
-          total={totales(comidas.map((c) => c.total))}
-          uso={usoDeHoy}
-          comidaNueva={aviso?.comidaNueva}
-          aviso={nodoAviso}
-          onAnadir={() => {
-            setVista({ nombre: 'camara' })
-          }}
-          onEscribir={() => {
-            setVista({ nombre: 'texto' })
-          }}
-          onPerfil={() => {
-            setVista({ nombre: 'perfil', primeraVez: false })
-          }}
-          onAbrir={(comida) => {
-            abrirComida(comida, { nombre: 'hoy' })
-          }}
-          onIr={irA}
-        />
-      )
-    case 'camara':
-      return (
-        <Camara
-          uso={usoDeHoy}
-          onCerrar={irAHoy}
-          onEscribir={() => {
-            setVista({ nombre: 'texto' })
-          }}
-          onFoto={aFoto}
-        />
-      )
-    case 'texto':
-      return (
-        <Texto
-          recientes={recientes}
-          favoritos={favoritos}
-          onAnadirFavorito={(favorito) => void repetir(favorito)}
-          uso={usoDeHoy}
-          onVolver={irAHoy}
-          onFoto={() => {
-            setVista({ nombre: 'camara' })
-          }}
-          onAnalizar={(texto) => void analizar({ tipo: 'texto', texto })}
-        />
-      )
-    case 'analizando':
-      return <Analizando entrada={vista.entrada} onCancelar={irAHoy} />
-    case 'error':
-      return (
-        <ErrorAnalisis
-          codigo={vista.codigo}
-          entrada={vista.entrada}
-          onReintentar={() => void analizar(vista.entrada)}
-          onVolverHoy={irAHoy}
-          onEscribir={() => {
-            setVista({ nombre: 'texto' })
-          }}
-        />
-      )
-    case 'resultado': {
-      const { borrador } = vista
-      return (
-        <Resultado
-          borrador={borrador}
-          guardando={guardando}
-          error={errorGuardado}
-          onDescartar={irAHoy}
-          onCorregir={() => {
-            setVista({ nombre: 'correccion', borrador })
-          }}
-          onGuardar={() => void guardarComida(borrador)}
-          onCambiarCuando={(cuando) => {
-            setVista({ nombre: 'resultado', borrador: { ...borrador, ...cuando } })
-          }}
-        />
-      )
-    }
-    case 'correccion': {
-      const { borrador } = vista
-      return (
-        <Correccion
-          alimentos={borrador.alimentos}
-          guardando={guardando}
-          error={errorGuardado}
-          onCambiar={(alimentos) => {
-            setVista({ nombre: 'correccion', borrador: { ...borrador, alimentos } })
-          }}
-          onRestablecer={() => {
-            setVista({ nombre: 'correccion', borrador: restablecer(borrador) })
-          }}
-          onVolver={() => {
-            setVista({ nombre: 'resultado', borrador })
-          }}
-          onGuardar={() => void guardarComida(borrador)}
-          onEstimar={(descripcion) => pedirAnalisis({ texto: descripcion })}
-        />
-      )
-    }
-    case 'historial':
-      return (
-        <Historial
-          hoy={fecha}
-          lunes={fechaDeClave(lunesHistorial)}
-          comidas={semanaHistorial}
-          perfil={perfil ?? perfilInicial()}
-          aviso={nodoAviso}
-          onSemana={(desplazamiento) => {
-            setLunesHistorial(claveDia(sumarDias(fechaDeClave(lunesHistorial), desplazamiento * 7)))
-          }}
-          onVerDia={(dia) => {
-            setVista({ nombre: 'dia', dia, desde: { nombre: 'historial' } })
-          }}
-          onProgreso={() => {
-            abrirProgreso('semana', fechaDeClave(lunesHistorial))
-          }}
-          onAbrir={(comida) => {
-            abrirComida(comida, { nombre: 'historial' })
-          }}
-          onRepetir={(comida) => void repetir(comida)}
-          onIr={irA}
-        />
-      )
-    case 'dia': {
-      const { dia, desde } = vista
-      return (
-        <Dia
-          dia={dia}
-          hoy={fecha}
-          comidas={comidasDia}
-          perfil={perfil ?? perfilInicial()}
-          aviso={nodoAviso}
-          etiquetaVolver={
-            desde.nombre === 'progreso' ? textos.dia.volverProgreso : textos.dia.volver
-          }
-          onVolver={() => {
-            volverDeDia(dia, desde)
-          }}
-          onCambiarDia={(desplazamiento) => {
-            setVista({
-              nombre: 'dia',
-              dia: claveDia(sumarDias(fechaDeClave(dia), desplazamiento)),
-              desde,
-            })
-          }}
-          onAbrir={(comida) => {
-            abrirComida(comida, { nombre: 'dia', dia, desde })
-          }}
-          onRepetir={(comida) => void repetir(comida)}
-        />
-      )
-    }
-    case 'progreso': {
-      const { periodo, inicio } = vista
-      const rango = rangoProgreso ?? rangoDe(periodo, fechaDeClave(inicio))
-      return (
-        <Progreso
-          periodo={periodo}
-          rango={rango}
-          hoy={fecha}
-          comidas={comidasProgreso}
-          perfil={perfil ?? perfilInicial()}
-          aviso={nodoAviso}
-          onVolver={() => {
-            setVista({ nombre: 'historial' })
-          }}
-          onPeriodo={(nuevo) => {
-            // Al cambiar de semana a mes (o al revés) se queda en el periodo que contiene
-            // el día de hoy si se estaba viendo el actual, o el inicio del que se veía
-            const referencia = rango.hasta >= claveDia(fecha) ? fecha : fechaDeClave(inicio)
-            abrirProgreso(nuevo, referencia)
-          }}
-          onDesplazar={(desplazamiento) => {
-            abrirProgreso(periodo, desplazarPeriodo(periodo, rango.desde, desplazamiento))
-          }}
-          onVerDia={(dia) => {
-            setVista({ nombre: 'dia', dia, desde: { nombre: 'progreso', periodo, inicio } })
-          }}
-          onIr={irA}
-        />
-      )
-    }
-    case 'favoritos':
-      return (
-        <Favoritos
-          favoritos={favoritos}
-          sugerencias={comidasParaSugerir && sugerencias(comidasParaSugerir, favoritos)}
-          ocupado={guardando}
-          aviso={nodoAviso}
-          onAnadir={(plantilla) => void repetir(plantilla)}
-          onQuitarFavorito={(favorito) => void alternarFavorito(favorito)}
-          onMarcarFavorito={(plantilla) => void alternarFavorito(plantilla)}
-          onIr={irA}
-        />
-      )
-    case 'detalle': {
-      const { comida, desde } = vista
-      return (
-        <DetalleComida
-          comida={comida}
-          favorita={favoritoDeComida(comida, favoritos) !== undefined}
-          ocupado={guardando}
-          error={errorGuardado}
-          aviso={nodoAviso}
-          onVolver={() => {
-            volverA(desde)
-          }}
-          onCambiarCuando={(cuando) => void cambiarCuando(comida, cuando, desde)}
-          onFavorita={() => void alternarFavorito(comida)}
-          onBorrar={() => void borrar(comida, desde)}
-          onCorregir={() => {
-            editar(comida, desde)
-          }}
-          onRepetir={() => void repetir(comida)}
-        />
-      )
-    }
-    case 'editar': {
-      const { comida, desde } = vista
-      return (
-        <Correccion
-          alimentos={vista.alimentos}
-          guardando={guardando}
-          error={errorGuardado}
-          onCambiar={(alimentos) => {
-            setVista({ ...vista, alimentos })
-          }}
-          onRestablecer={() => {
-            editar(comida, desde)
-          }}
-          onVolver={() => {
-            setVista({ nombre: 'detalle', comida, desde })
-          }}
-          onGuardar={() => void guardarEdicion(comida, vista.alimentos, desde)}
-          onEstimar={(descripcion) => pedirAnalisis({ texto: descripcion })}
-        />
-      )
+  const pintarVista = () => {
+    switch (vista.nombre) {
+      case 'cargando':
+        return <div className="pantalla" aria-busy="true" />
+      case 'fallo':
+        return (
+          <main className="configuracion">
+            <h1 className="titular texto-titulo-1">{textos.app.nombre}</h1>
+            <p role="alert">{textos.datos.noLeido}</p>
+          </main>
+        )
+      case 'bienvenida':
+        return (
+          <Bienvenida
+            ocupado={ocupadoCopia}
+            aviso={nodoAviso}
+            onRecuperar={gestor ? () => void activarCopia(true) : undefined}
+            onEmpezar={() => {
+              setVista({ nombre: 'perfil', primeraVez: true })
+            }}
+          />
+        )
+      case 'perfil':
+        return (
+          <PantallaPerfil
+            perfil={perfil ?? perfilInicial()}
+            primeraVez={vista.primeraVez}
+            guardando={guardando}
+            error={errorGuardado}
+            aviso={nodoAviso}
+            copia={
+              gestor && (
+                <SeccionCopia
+                  estado={estadoNube}
+                  ocupado={ocupadoCopia}
+                  ahora={new Date()}
+                  onActivar={() => void activarCopia(false)}
+                  onCopiarAhora={() => void gestor.subirAhora()}
+                  onDesconectar={() => void desconectarCopia()}
+                  onBorrar={() => void borrarCopiaNube()}
+                />
+              )
+            }
+            onGuardar={(nuevo) => void guardarPerfil(nuevo)}
+            onVolver={volver}
+          />
+        )
+      case 'hoy':
+        return (
+          <Hoy
+            fecha={fecha}
+            perfil={perfil ?? perfilInicial()}
+            comidas={comidas}
+            total={totales(comidas.map((c) => c.total))}
+            uso={usoDeHoy}
+            comidaNueva={aviso?.comidaNueva}
+            aviso={nodoAviso}
+            onAnadir={() => {
+              setVista({ nombre: 'camara' })
+            }}
+            onEscribir={() => {
+              setVista({ nombre: 'texto' })
+            }}
+            onPerfil={() => {
+              setVista({ nombre: 'perfil', primeraVez: false })
+            }}
+            onAbrir={(comida) => {
+              abrirComida(comida, { nombre: 'hoy' })
+            }}
+            onIr={irA}
+          />
+        )
+      case 'camara':
+        return (
+          <Camara
+            uso={usoDeHoy}
+            onCerrar={irAHoy}
+            onEscribir={() => {
+              setVista({ nombre: 'texto' })
+            }}
+            onFoto={aFoto}
+          />
+        )
+      case 'texto':
+        return (
+          <Texto
+            recientes={recientes}
+            favoritos={favoritos}
+            onAnadirFavorito={pedirRepetir}
+            uso={usoDeHoy}
+            onVolver={irAHoy}
+            onFoto={() => {
+              setVista({ nombre: 'camara' })
+            }}
+            onAnalizar={(texto) => void analizar({ tipo: 'texto', texto })}
+          />
+        )
+      case 'analizando':
+        return <Analizando entrada={vista.entrada} onCancelar={irAHoy} />
+      case 'error':
+        return (
+          <ErrorAnalisis
+            codigo={vista.codigo}
+            entrada={vista.entrada}
+            onReintentar={() => void analizar(vista.entrada)}
+            onVolverHoy={irAHoy}
+            onEscribir={() => {
+              setVista({ nombre: 'texto' })
+            }}
+          />
+        )
+      case 'resultado': {
+        const { borrador } = vista
+        return (
+          <Resultado
+            borrador={borrador}
+            guardando={guardando}
+            error={errorGuardado}
+            onDescartar={irAHoy}
+            onCorregir={() => {
+              setVista({ nombre: 'correccion', borrador })
+            }}
+            onGuardar={() => void guardarComida(borrador)}
+            onCambiarCuando={(cuando) => {
+              setVista({ nombre: 'resultado', borrador: { ...borrador, ...cuando } })
+            }}
+          />
+        )
+      }
+      case 'correccion': {
+        const { borrador } = vista
+        return (
+          <Correccion
+            alimentos={borrador.alimentos}
+            guardando={guardando}
+            error={errorGuardado}
+            onCambiar={(alimentos) => {
+              setVista({ nombre: 'correccion', borrador: { ...borrador, alimentos } })
+            }}
+            onRestablecer={() => {
+              setVista({ nombre: 'correccion', borrador: restablecer(borrador) })
+            }}
+            onVolver={() => {
+              setVista({ nombre: 'resultado', borrador })
+            }}
+            onGuardar={() => void guardarComida(borrador)}
+            onEstimar={(descripcion) => pedirAnalisis({ texto: descripcion })}
+          />
+        )
+      }
+      case 'historial':
+        return (
+          <Historial
+            hoy={fecha}
+            lunes={fechaDeClave(lunesHistorial)}
+            comidas={semanaHistorial}
+            perfil={perfil ?? perfilInicial()}
+            aviso={nodoAviso}
+            onSemana={(desplazamiento) => {
+              setLunesHistorial(
+                claveDia(sumarDias(fechaDeClave(lunesHistorial), desplazamiento * 7)),
+              )
+            }}
+            onVerDia={(dia) => {
+              setVista({ nombre: 'dia', dia, desde: { nombre: 'historial' } })
+            }}
+            onProgreso={() => {
+              abrirProgreso('semana', fechaDeClave(lunesHistorial))
+            }}
+            onAbrir={(comida) => {
+              abrirComida(comida, { nombre: 'historial' })
+            }}
+            onRepetir={pedirRepetir}
+            onIr={irA}
+          />
+        )
+      case 'dia': {
+        const { dia, desde } = vista
+        return (
+          <Dia
+            dia={dia}
+            hoy={fecha}
+            comidas={comidasDia}
+            perfil={perfil ?? perfilInicial()}
+            aviso={nodoAviso}
+            etiquetaVolver={
+              desde.nombre === 'progreso' ? textos.dia.volverProgreso : textos.dia.volver
+            }
+            onVolver={() => {
+              volverDeDia(dia, desde)
+            }}
+            onCambiarDia={(desplazamiento) => {
+              setVista({
+                nombre: 'dia',
+                dia: claveDia(sumarDias(fechaDeClave(dia), desplazamiento)),
+                desde,
+              })
+            }}
+            onAbrir={(comida) => {
+              abrirComida(comida, { nombre: 'dia', dia, desde })
+            }}
+            onRepetir={pedirRepetir}
+          />
+        )
+      }
+      case 'progreso': {
+        const { periodo, inicio } = vista
+        const rango = rangoProgreso ?? rangoDe(periodo, fechaDeClave(inicio))
+        return (
+          <Progreso
+            periodo={periodo}
+            rango={rango}
+            hoy={fecha}
+            comidas={comidasProgreso}
+            perfil={perfil ?? perfilInicial()}
+            aviso={nodoAviso}
+            onVolver={() => {
+              setVista({ nombre: 'historial' })
+            }}
+            onPeriodo={(nuevo) => {
+              // Al cambiar de semana a mes (o al revés) se queda en el periodo que contiene
+              // el día de hoy si se estaba viendo el actual, o el inicio del que se veía
+              const referencia = rango.hasta >= claveDia(fecha) ? fecha : fechaDeClave(inicio)
+              abrirProgreso(nuevo, referencia)
+            }}
+            onDesplazar={(desplazamiento) => {
+              abrirProgreso(periodo, desplazarPeriodo(periodo, rango.desde, desplazamiento))
+            }}
+            onVerDia={(dia) => {
+              setVista({ nombre: 'dia', dia, desde: { nombre: 'progreso', periodo, inicio } })
+            }}
+            onIr={irA}
+          />
+        )
+      }
+      case 'favoritos':
+        return (
+          <Favoritos
+            favoritos={favoritos}
+            sugerencias={comidasParaSugerir && sugerencias(comidasParaSugerir, favoritos)}
+            ocupado={guardando}
+            aviso={nodoAviso}
+            onAnadir={pedirRepetir}
+            onQuitarFavorito={(favorito) => void alternarFavorito(favorito)}
+            onMarcarFavorito={(plantilla) => void alternarFavorito(plantilla)}
+            onIr={irA}
+          />
+        )
+      case 'detalle': {
+        const { comida, desde } = vista
+        return (
+          <DetalleComida
+            comida={comida}
+            favorita={favoritoDeComida(comida, favoritos) !== undefined}
+            ocupado={guardando}
+            error={errorGuardado}
+            aviso={nodoAviso}
+            onVolver={() => {
+              volverA(desde)
+            }}
+            onCambiarCuando={(cuando) => void cambiarCuando(comida, cuando, desde)}
+            onFavorita={() => void alternarFavorito(comida)}
+            onBorrar={() => void borrar(comida, desde)}
+            onCorregir={() => {
+              editar(comida, desde)
+            }}
+            onRepetir={() => {
+              pedirRepetir(comida)
+            }}
+          />
+        )
+      }
+      case 'editar': {
+        const { comida, desde } = vista
+        return (
+          <Correccion
+            alimentos={vista.alimentos}
+            guardando={guardando}
+            error={errorGuardado}
+            onCambiar={(alimentos) => {
+              setVista({ ...vista, alimentos })
+            }}
+            onRestablecer={() => {
+              editar(comida, desde)
+            }}
+            onVolver={() => {
+              setVista({ nombre: 'detalle', comida, desde })
+            }}
+            onGuardar={() => void guardarEdicion(comida, vista.alimentos, desde)}
+            onEstimar={(descripcion) => pedirAnalisis({ texto: descripcion })}
+          />
+        )
+      }
     }
   }
+
+  return (
+    <>
+      {pintarVista()}
+      {porRepetir && (
+        <ConfirmarRepetir
+          plantilla={porRepetir.plantilla}
+          ocupado={guardando}
+          error={porRepetir.error}
+          onCancelar={() => {
+            setPorRepetir(undefined)
+          }}
+          onAnadir={(cuando) => void repetir(porRepetir.plantilla, cuando)}
+        />
+      )}
+    </>
+  )
 }
