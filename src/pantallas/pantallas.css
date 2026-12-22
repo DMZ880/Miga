@@ -262,13 +262,6 @@
   padding-bottom: var(--miga-espacio-6);
 }
 
-.hoy__cabecera {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--miga-espacio-3);
-}
-
 .hoy__fecha {
   font-size: var(--miga-texto-pequeno-tamano);
   line-height: var(--miga-texto-pequeno-interlineado);

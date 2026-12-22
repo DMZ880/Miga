@@ -5,7 +5,6 @@ import { textos } from '../i18n/es.ts'
 import type { Sugerencia } from '../seguimiento/repetidas.ts'
 import { BotonIcono } from '../ui/Boton.tsx'
 import { Icono } from '../ui/Icono.tsx'
-import { MenuLateral, type Seccion } from '../ui/MenuLateral.tsx'
 import { Pantalla } from '../ui/Pantalla.tsx'
 
 const t = textos.favoritos
@@ -19,7 +18,6 @@ export interface PropsFavoritos {
   onAnadir: (plantilla: Plantilla) => void
   onQuitarFavorito: (favorito: Favorito) => void
   onMarcarFavorito: (plantilla: Plantilla) => void
-  onIr: (seccion: Seccion) => void
 }
 
 interface PropsFila {
@@ -80,15 +78,11 @@ export function Favoritos({
   onAnadir,
   onQuitarFavorito,
   onMarcarFavorito,
-  onIr,
 }: PropsFavoritos) {
   return (
     <Pantalla className="favoritos" aviso={aviso}>
       <header className="encabezado favoritos__cabecera">
-        <div className="titulo-con-menu">
-          <h1 className="titular texto-titulo-1">{t.titulo}</h1>
-          <MenuLateral activa="favoritos" onIr={onIr} />
-        </div>
+        <h1 className="titular texto-titulo-1 junto-a-pestana">{t.titulo}</h1>
         <p className="texto-secundario">{t.subtitulo}</p>
       </header>
 

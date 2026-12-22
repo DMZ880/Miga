@@ -11,7 +11,6 @@ import { BarraMacro } from '../ui/BarraMacro.tsx'
 import { BotonIcono } from '../ui/Boton.tsx'
 import { Cabecera } from '../ui/Cabecera.tsx'
 import { GraficoKcal } from '../ui/GraficoKcal.tsx'
-import { MenuLateral, type Seccion } from '../ui/MenuLateral.tsx'
 import { Pantalla } from '../ui/Pantalla.tsx'
 import { Selector } from '../ui/Selector.tsx'
 
@@ -29,7 +28,6 @@ export interface PropsProgreso {
   onPeriodo: (periodo: Periodo) => void
   onDesplazar: (desplazamiento: -1 | 1) => void
   onVerDia: (dia: string) => void
-  onIr: (seccion: Seccion) => void
 }
 
 function Cifra({ titulo, valor, detalle }: { titulo: string; valor: string; detalle?: string }) {
@@ -54,7 +52,6 @@ export function Progreso({
   onPeriodo,
   onDesplazar,
   onVerDia,
-  onIr,
 }: PropsProgreso) {
   const progreso = progresoDe(comidas ?? [], rango, perfil, hoy)
   const inicio = fechaDeClave(rango.desde)
@@ -65,13 +62,7 @@ export function Progreso({
     <Pantalla
       className="progreso"
       aviso={aviso}
-      cabecera={
-        <Cabecera
-          onVolver={onVolver}
-          etiquetaVolver={t.volver}
-          derecha={<MenuLateral activa="progreso" onIr={onIr} />}
-        />
-      }
+      cabecera={<Cabecera onVolver={onVolver} etiquetaVolver={t.volver} />}
     >
       <h1 className="titular texto-titulo-1">{t.titulo}</h1>
 

@@ -11,7 +11,6 @@ import { Boton, BotonIcono } from '../ui/Boton.tsx'
 import { FilaComida } from '../ui/FilaComida.tsx'
 import { GraficoKcal } from '../ui/GraficoKcal.tsx'
 import { Icono } from '../ui/Icono.tsx'
-import { MenuLateral, type Seccion } from '../ui/MenuLateral.tsx'
 import { Pantalla } from '../ui/Pantalla.tsx'
 
 const t = textos.historial
@@ -29,7 +28,6 @@ export interface PropsHistorial {
   onProgreso: () => void
   onAbrir: (comida: Comida) => void
   onRepetir: (comida: Comida) => void
-  onIr: (seccion: Seccion) => void
 }
 
 export function Historial({
@@ -43,7 +41,6 @@ export function Historial({
   onProgreso,
   onAbrir,
   onRepetir,
-  onIr,
 }: PropsHistorial) {
   const dias = diasDeSemana(lunes, hoy)
   const grupos = agruparPorDia(comidas ?? [])
@@ -58,10 +55,7 @@ export function Historial({
   return (
     <Pantalla className="historial" aviso={aviso}>
       <header className="historial__cabecera">
-        <div className="titulo-con-menu">
-          <h1 className="titular texto-titulo-1">{t.titulo}</h1>
-          <MenuLateral activa="historial" onIr={onIr} />
-        </div>
+        <h1 className="titular texto-titulo-1 junto-a-pestana">{t.titulo}</h1>
         <div className="historial__semana">
           <BotonIcono
             icono="volver"

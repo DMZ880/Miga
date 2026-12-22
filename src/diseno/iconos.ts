@@ -14,8 +14,8 @@ export const ICONOS = {
   recetas: ['M12 7c-2-1.4-5-2-8-2v13c3 0 6 .6 8 2 2-1.4 5-2 8-2V5c-3 0-6 .6-8 2z', 'M12 7v13'],
   perfil: [circulo(12, 8, 3.5), 'M5 20c1-4 4-6 7-6s6 2 7 6'],
   progreso: ['M5 20V11M10 20V5M15 20v-6M20 20H3', 'M20 9v11'],
-  /** Abre el menú lateral: la última raya más corta, como un corte de la hogaza. */
-  menu: ['M4 7h16M4 12h16M4 17h10'],
+  /** Pestaña del menú lateral: tirar hacia la izquierda. */
+  tirar: ['M12 5l-7 7 7 7M19 5l-7 7 7 7'],
 
   // Añadir comida
   camara: ['M4 8h3l2-3h6l2 3h3v11H4z', circulo(12, 13, 3.5)],

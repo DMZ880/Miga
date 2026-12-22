@@ -63,66 +63,142 @@
   gap: var(--miga-espacio-5);
 }
 
-/* Título de una sección principal con el botón del menú a la derecha */
+/* Pestaña del menú lateral: pegada al borde derecho, arriba, y se va con la pantalla al
+   desplazarla. Lo que se ve mide lo mismo que el margen lateral (20), así que nunca tapa el
+   contenido; la zona que se toca es más ancha */
 
-.titulo-con-menu {
+.pestana-menu {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + var(--miga-espacio-3));
+  right: 0;
+  z-index: 1;
+  width: calc(var(--miga-tactil-minimo) + env(safe-area-inset-right));
+  height: 56px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--miga-espacio-3);
+  justify-content: flex-end;
+  /* Arrastrar de lado es cosa del menú; hacia arriba y abajo se desplaza la pantalla */
+  touch-action: pan-y pinch-zoom;
 }
 
-/* Menú lateral: se despliega desde la derecha por encima de la pantalla */
+.pestana-menu:focus-visible {
+  outline-offset: -3px;
+}
+
+/* La lengüeta del panel ocupa su sitio mientras el menú está a la vista */
+:root:has(.menu-lateral[open]) .pestana-menu .lengueta {
+  visibility: hidden;
+}
+
+/* El filo de corteza del panel, ensanchado y cortado en diagonal arriba y abajo */
+.lengueta {
+  width: calc(var(--miga-espacio-5) + env(safe-area-inset-right));
+  height: 56px;
+  padding-left: 1px;
+  display: flex;
+  align-items: center;
+  background: var(--miga-color-primario);
+  color: var(--miga-color-sobre-primario);
+  clip-path: polygon(0 10px, 100% 0, 100% 100%, 0 calc(100% - 10px));
+}
+
+.lengueta svg {
+  flex: none;
+  transition: transform var(--miga-duracion-normal) var(--miga-curva);
+}
+
+.lengueta--abierta svg {
+  transform: scaleX(-1);
+}
+
+/* Títulos a la altura de la pestaña: no llegan a rozarla */
+.junto-a-pestana {
+  padding-right: var(--miga-espacio-3);
+}
+
+/* Menú lateral: sale desde la derecha por encima de la pantalla. El <dialog> es un marco
+   transparente a pantalla completa; el velo y el panel los mueve MenuLateral.tsx */
 
 .menu-lateral {
   position: fixed;
-  inset: 0 0 0 auto;
-  width: min(20rem, 86vw);
+  inset: 0;
+  width: 100%;
   max-width: none;
   height: 100dvh;
   max-height: none;
   margin: 0;
   padding: 0;
   border: 0;
-  border-left: 3px solid var(--miga-color-primario);
-  background: var(--miga-color-fondo);
+  background: transparent;
   color: var(--miga-color-texto);
+  overflow: hidden;
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
 }
 
-.menu-lateral[open] {
-  animation: menu-entrar var(--miga-duracion-normal) var(--miga-curva);
+.menu-lateral::backdrop {
+  background: transparent;
+}
+
+.menu-lateral__velo {
+  position: absolute;
+  inset: 0;
+  background: rgb(26 19 14 / 55%);
+  opacity: 0;
+}
+
+.menu-lateral__panel {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(20rem, 86vw);
+  border-left: 3px solid var(--miga-color-primario);
+  background: var(--miga-color-fondo);
+  transform: translateX(100%);
+}
+
+/* Asoma por fuera del panel: con el menú cerrado cae justo encima de la pestaña */
+.menu-lateral__lengueta {
+  position: absolute;
+  top: var(--pestana-arriba, 0);
+  right: 100%;
+  transition: opacity var(--miga-duracion-rapida) var(--miga-curva);
+}
+
+/* Al ir a una pantalla sin pestaña no se queda parada en el borde */
+.menu-lateral__lengueta--fuera {
+  opacity: 0;
 }
 
 /* ::backdrop no hereda las variables en todos los WebView: colores y tiempos literales */
-.menu-lateral::backdrop,
 .hoja::backdrop {
   background: rgb(26 19 14 / 55%);
-  animation: menu-fundido 250ms cubic-bezier(0.2, 0, 0, 1);
+  animation: velo-entrar 250ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .menu-lateral::backdrop,
   .hoja::backdrop {
     animation: none;
   }
 }
 
-@keyframes menu-entrar {
-  from {
-    transform: translateX(100%);
-  }
-}
-
-@keyframes menu-fundido {
+@keyframes velo-entrar {
   from {
     opacity: 0;
   }
 }
 
-.menu-lateral__panel {
-  min-height: 100%;
+.menu-lateral__contenido {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* No se hereda dentro de algo que se desplaza: sin esto no se puede arrastrar para cerrar */
+  touch-action: pan-y pinch-zoom;
   display: flex;
   flex-direction: column;
+  padding-right: env(safe-area-inset-right);
   padding-bottom: env(safe-area-inset-bottom);
 }
 
@@ -175,6 +251,10 @@
 /* «Recomendadas» con letra muy grande */
 .menu-lateral__opcion {
   overflow-wrap: anywhere;
+}
+
+.menu-lateral__opcion svg {
+  flex: none;
 }
 
 .menu-lateral__opcion:focus-visible {

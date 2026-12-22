@@ -8,7 +8,6 @@ import { saludo } from '../seguimiento/presentacion.ts'
 import { Boton } from '../ui/Boton.tsx'
 import { FilaComida } from '../ui/FilaComida.tsx'
 import { Icono } from '../ui/Icono.tsx'
-import { MenuLateral, type Seccion } from '../ui/MenuLateral.tsx'
 import { Pantalla } from '../ui/Pantalla.tsx'
 import { ResumenDia } from '../ui/ResumenDia.tsx'
 
@@ -28,7 +27,6 @@ export interface PropsHoy {
   onEscribir: () => void
   onPerfil: () => void
   onAbrir: (comida: Comida) => void
-  onIr: (seccion: Seccion) => void
 }
 
 export function Hoy({
@@ -43,7 +41,6 @@ export function Hoy({
   onEscribir,
   onPerfil,
   onAbrir,
-  onIr,
 }: PropsHoy) {
   // Sin objetivo por falta de datos se invita a completarlos; por otros motivos, no se insiste
   const sugerencia = sugerir(perfil.objetivo, perfil.datos, perfil.situaciones)
@@ -74,13 +71,10 @@ export function Hoy({
     >
       {/* Banda a todo lo ancho: cabecera y resumen del día, con un filo de corteza abajo */}
       <div className="banda hoy__banda">
-        <header className="hoy__cabecera">
-          <div>
-            <p className="hoy__saludo">{saludo(fecha, perfil.apodo)}</p>
-            <h1 className="titular texto-titulo-1">{t.titulo}</h1>
-            <p className="texto-secundario hoy__fecha">{formatoFechaLarga(fecha)}</p>
-          </div>
-          <MenuLateral activa="hoy" onIr={onIr} />
+        <header className="junto-a-pestana">
+          <p className="hoy__saludo">{saludo(fecha, perfil.apodo)}</p>
+          <h1 className="titular texto-titulo-1">{t.titulo}</h1>
+          <p className="texto-secundario hoy__fecha">{formatoFechaLarga(fecha)}</p>
         </header>
 
         <ResumenDia perfil={perfil} total={total} etiqueta={t.resumen} />

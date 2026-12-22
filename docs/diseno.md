@@ -103,7 +103,7 @@ Los tamaños están en px de referencia y en CSS van en `rem`.
 
 Trazo de 1,75 px, extremos y uniones redondeados, sin relleno, en `currentColor`, sobre una cuadrícula de 24. Los trazados están en `src/diseno/iconos.ts`. En la Fase 2 se pintan con un componente `<Icono nombre="camara" />` que crea un `<path>` por trazado.
 
-Iconos disponibles: `hoy`, `historial`, `progreso`, `favoritos`, `perfil`, `recetas`, `menu`, `camara`, `escribir`, `galeria`, `flash`, `analisis`, `comida`, `repetir`, `quitar`, `perder`, `mantener`, `ganar`, `volver`, `avanzar`, `desplegar`, `externo`, `cerrar`, `hecho` e `info`.
+Iconos disponibles: `hoy`, `historial`, `progreso`, `favoritos`, `perfil`, `recetas`, `tirar`, `camara`, `escribir`, `galeria`, `flash`, `analisis`, `comida`, `repetir`, `quitar`, `perder`, `mantener`, `ganar`, `volver`, `avanzar`, `desplegar`, `externo`, `cerrar`, `hecho` e `info`.
 
 Un botón que solo tiene icono lleva siempre `aria-label`.
 
@@ -119,7 +119,7 @@ Un botón que solo tiene icono lleva siempre `aria-label`.
 - **Resumen del día:** anillo de 112 px con trazo de 14 y extremos rectos (pista `borde`, progreso `primario`), el porcentaje dentro y, al lado, las kcal restantes en `cifraGrande`. Debajo, una **casilla por macro** (proteínas, hidratos, grasas y fibra) sobre `fondo`, radio 4, con lo consumido y el límite («86 / 120 g»; sin meta, solo los gramos) y un filo de 4 px arriba que se llena con el color del macro según la meta (entero si no hay meta). Van de dos en dos y, con letra grande, en una columna. Si faltan datos para calcular los límites, debajo se dice cuáles, con el botón «Completar mi perfil».
 - **Botón principal:** 56 de alto, radio 8, fondo `primario`, texto `sobrePrimario`. Uno por pantalla. Al pulsarlo baja 1 px y se oscurece.
 - **Botón secundario:** mismo tamaño y radio, fondo `superficie2`, sin borde. En «Hoy», «Escribir» es un secundario con icono y texto al lado de «Añadir comida».
-- **Botón de icono:** 48 × 48, radio 8. La variante `tarjeta` (el botón del menú) va sobre `superficie2`, o sobre `fondo` dentro de una banda.
+- **Botón de icono:** 48 × 48, radio 8. La variante `tarjeta` (cerrar el menú) va sobre `superficie2`, o sobre `fondo` dentro de una banda.
 - **Fila de comida:** sobre el fondo, sin caja, con una línea `borde` debajo. Miniatura o icono en un cuadrado de 44 con radio 4, momento y hora en `pequeno`, plato en `cuerpo` 600 y las kcal a la derecha con cifras tabulares. Si no lleva el botón de repetir, una flecha indica que se abre. La recién guardada se tiñe de `primarioSuave` de lado a lado.
 - **Fila de receta:** como la de comida, sin miniatura. Título completo en `cuerpo` 600 (no se corta), tipo y kcal por ración, y la web de origen, con la etiqueta «En inglés» si hace falta. Toda la fila es un enlace y el icono `externo` en `primario` indica que sale de la app; el lector de pantalla añade «Se abre en el navegador».
 - **Tarjeta:** solo para agrupar formularios (Perfil): `superficie`, borde de 1 px, radio 8.
@@ -137,18 +137,22 @@ Un botón que solo tiene icono lleva siempre `aria-label`.
 
 ## Navegación: menú lateral
 
-Ya no hay barra inferior. Las secciones (Hoy, Historial, Progreso, Favoritos, Recetas recomendadas y Perfil) están en un **menú lateral** que se abre con el botón de menú (icono `menu`, arriba a la derecha de Hoy, Historial, Favoritos, Recetas recomendadas y Progreso). Al Perfil se llega solo desde aquí (y desde «Añade tus datos» en «Hoy» si faltan datos).
+Ya no hay barra inferior ni botón de tres rayas. Las secciones (Hoy, Historial, Progreso, Favoritos, Recetas recomendadas y Perfil) están en un **menú lateral** que sale con una **pestaña** pegada al borde derecho, arriba, en Hoy, Historial, Progreso, Favoritos y Recetas recomendadas. Las demás pantallas llevan «volver». Al Perfil se llega solo desde el menú (y desde «Completar mi perfil» en «Hoy» si faltan datos).
 
-- Se despliega **desde la derecha y por encima** de la pantalla: no la desplaza ni la mueve. Ancho `min(20rem, 86vw)`, fondo `fondo`, filo izquierdo de 3 px en `primario`, cabecera `superficie2` con «Miga» y el botón de cerrar. Detrás, un velo oscuro al 55 %.
+- **Pestaña:** el filo de corteza del panel, ensanchado: `primario`, 20 de ancho por 56 de alto, cortada en diagonal arriba y abajo, con dos flechas (icono `tirar`) en `sobrePrimario`. Mide lo mismo que el margen lateral, así que nunca tapa el contenido. La zona que se toca es de 48 × 56. Va a 12 del borde superior y se desplaza con la pantalla: no flota sobre las listas. Los títulos que quedan a su altura llevan `.junto-a-pestana`.
+- **Panel:** se despliega **desde la derecha y por encima** de la pantalla, sin moverla, con la pestaña enganchada a su filo (las flechas se dan la vuelta). Ancho `min(20rem, 86vw)`, fondo `fondo`, filo izquierdo de 3 px en `primario`, cabecera `superficie2` con «Miga» y el botón de cerrar. Detrás, un velo oscuro al 55 %.
 - Cada sección es una fila de 56 de alto con icono y nombre; la actual va con fondo `primarioSuave`, texto `primario` y `aria-current="page"`. Perfil va separado por una línea.
-- Es un `<dialog>` modal (`src/ui/MenuLateral.tsx`): el foco queda atrapado dentro y el resto de la pantalla inerte; empieza en la sección actual y vuelve al botón al cerrar. Se cierra con Escape, tocando el velo, con el botón de cerrar o con el «atrás» de Android (`src/ui/atras.ts`: lo que esté abierto encima atiende el «atrás» antes de que la app cambie de pantalla). El botón de abrir lleva `aria-label`, `aria-haspopup="dialog"` y `aria-expanded`.
-- Entra deslizándose en 250 ms; con «reducir movimiento», sin animación.
+- **Abrir:** tocar la pestaña o arrastrarla hacia la izquierda. **Cerrar:** arrastrar hacia la derecha, tocar el velo o la pestaña, el botón de cerrar, Escape o el «atrás» de Android (`src/ui/atras.ts`: lo que esté abierto encima atiende el «atrás» antes de que la app cambie de pantalla).
+- **Arrastre** (`src/ui/arrastre.ts`, con tests): el panel y el velo siguen al dedo. Al soltar deprisa (0,4 px/ms o más) manda el sentido; despacio, cambia de estado si se ha recorrido al menos un 35 %. Un toque o un movimiento vertical no arrastran.
+- **Movimiento:** 250 ms al abrir y al cerrar, siempre (también al elegir una sección: la pantalla nueva aparece debajo mientras el panel se va); menos si ya está a medio camino. Con «reducir movimiento», sin animación, aunque sigue al dedo.
+- Es un `<dialog>` modal (`src/ui/MenuLateral.tsx`), uno solo para toda la app, puesto en `App.tsx`: el foco queda atrapado dentro y el resto de la pantalla inerte; empieza en la sección actual y vuelve a la pestaña al cerrar. La pestaña lleva `aria-label`, `aria-haspopup="dialog"` y `aria-expanded`.
+- **Gesto «atrás» de Android:** el borde derecho también es «atrás», así que se reserva solo el rectángulo de la pestaña (`src/ui/zona-gesto.ts` y `ZonaGestoPlugin.java`). En el resto del borde, con el menú abierto y en las pantallas sin pestaña, «atrás» funciona como siempre.
 
 ## Pantallas y flujo
 
 1. **Bienvenida:** qué hace la app, «Empezar», «Ya usaba Miga: recuperar mi copia» (solo si la copia está configurada; si la copia trae perfil, va directo a «Hoy») y el aviso de valores aproximados.
 2. **Perfil y objetivos:** perder, mantener o ganar peso (ajusta la sugerencia de kcal), calorías y proteína diarias. Después de «¿Cómo se calcula?», el modo claro u oscuro. Fuera de la primera vez, también la tarjeta «Copia en la nube»: «Activar con Google» o, ya conectada, la cuenta, la última copia, «Hacer copia ahora», «Desconectar» y «Borrar la copia de la nube» (en `error`, con confirmación en la propia tarjeta).
-3. **Hoy:** saludo, fecha y botón del menú; la banda con el anillo de kcal, las casillas de macros, el aviso si faltan datos en el perfil y los análisis con IA que quedan hoy; las comidas del día sobre el fondo; «Añadir comida» (cámara) y «Escribir».
+3. **Hoy:** saludo, fecha y pestaña del menú; la banda con el anillo de kcal, las casillas de macros, el aviso si faltan datos en el perfil y los análisis con IA que quedan hoy; las comidas del día sobre el fondo; «Añadir comida» (cámara) y «Escribir».
 4. **Cámara:** siempre oscura, guía de encuadre, cambio a «Escribir», galería y repetir favorito. Al disparar empieza el análisis.
 5. **Analizando:** estado automático, sin toques.
 6. **Describir con texto:** campo de texto, recientes y favoritos. Un favorito no gasta análisis y se confirma antes de añadirlo.
@@ -162,7 +166,7 @@ Ya no hay barra inferior. Las secciones (Hoy, Historial, Progreso, Favoritos, Re
 14. **Progreso** (Fase 4): se abre desde el menú lateral o desde el historial. «Semana» o «Mes» con ← →, el gráfico de kcal, tres cifras (media diaria de kcal, proteína media y días en el objetivo) y las barras de macros de media al día. Las medias cuentan los días ya terminados con comidas; si aún no hay ninguno, el de hoy.
 15. **Recetas recomendadas:** se abre desde el menú lateral. Filtro «Perder peso», «Mantener» y «Ganar peso», que empieza en el objetivo del perfil, y una lista de enlaces a la web de origen. Con una situación especial lleva un aviso encima del filtro; con TCA no hay «Perder peso» ni kcal (`docs/recetas.md`).
 
-Las secciones principales llevan el botón del menú lateral arriba a la derecha; el aviso emergente se coloca siempre justo encima del pie.
+Las secciones principales llevan la pestaña del menú lateral arriba a la derecha; el aviso emergente se coloca siempre justo encima del pie.
 
 El prototipo de la Fase 1 está en el lienzo «Miga · Identidad visual» y la propuesta elegida de este rediseño en «Miga · comparación de tipografías» (ambos privados del propietario).
 
