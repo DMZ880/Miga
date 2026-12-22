@@ -297,6 +297,7 @@
 
 .hoy__kcal {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--miga-espacio-5);
 }
@@ -307,7 +308,9 @@
   font-weight: 750;
 }
 
+/* Con letra grande pasa debajo del anillo */
 .hoy__restantes {
+  flex: 1 1 8rem;
   display: flex;
   flex-direction: column;
   gap: 2px;
