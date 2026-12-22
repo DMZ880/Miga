@@ -73,6 +73,7 @@ El primario se oscureció en este rediseño (antes `#A8401B` y `#F2905F`): los b
 
 - **Bricolage Grotesque** para todo, empaquetada con la app (`@fontsource-variable/bricolage-grotesque`, archivo `opsz.css`: ejes de peso y de tamaño óptico). Es libre (licencia OFL). Con `font-optical-sizing: auto`, a tamaños pequeños la letra se abre y gana contraste.
 - **Titulares** en 700–750 con tracking −0,015 em; **cifras** en 750–800 con `font-variant-numeric: tabular-nums`.
+- **Letra grande del sistema:** nada se sale de la pantalla a 320 px con la letra al 200 %. Los grupos de botones, los selectores y los avisos pasan de línea cuando no caben. Los anchos mínimos que dependen del texto llevan `ch` además de `rem`: el WebView de Android agranda la letra, pero no los `rem`.
 - **Legibilidad de lo pequeño:** nada baja de 13 px y todo lo que mide menos de 16 px va como mínimo en peso 450 (fechas, horas y unidades en 500). El test de tokens lo comprueba.
 - Se quitó el eje `SOFT` de Fraunces (`--miga-ajustes-titulares` ya no existe).
 

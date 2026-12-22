@@ -416,7 +416,11 @@
 
 .hoy__escribir {
   flex: 1 1 auto;
-  padding-inline: 18px;
+}
+
+/* Así «Añadir comida» cabe en una línea a 360 px */
+.hoy__acciones .boton {
+  padding-inline: 14px;
 }
 
 /* Las comidas van sobre el propio fondo, separadas por líneas finas, sin tarjetas */
