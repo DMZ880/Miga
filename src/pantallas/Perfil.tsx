@@ -4,22 +4,27 @@ import type { NombreIcono } from '../diseno/iconos.ts'
 import { formatoEntero, formatoKcal } from '../formato/numeros.ts'
 import { textos } from '../i18n/es.ts'
 import {
+  aBorrador,
+  aDatos,
+  camposFueraDeRango,
+  metrosACentimetros,
+  revisarCampo,
+  type BorradorDatos,
+} from '../nutricion/formulario-perfil.ts'
+import {
   ACTIVIDADES,
   ajustarAlLimite,
-  datosValidos,
+  CAMPOS_NUMERICOS,
   LIMITE_KCAL,
   LIMITE_PROTEINA,
   LONGITUD_APODO,
   OBJETIVOS,
-  RANGO_DATOS,
   SEXOS,
   SITUACIONES,
   sugerir,
-  type Actividad,
-  type DatosCorporales,
+  type CampoNumerico,
   type Objetivo,
   type Perfil,
-  type Sexo,
   type Situacion,
 } from '../nutricion/objetivos.ts'
 import { Boton } from '../ui/Boton.tsx'
@@ -37,38 +42,9 @@ const ICONO_OBJETIVO: Record<Objetivo, NombreIcono> = {
   ganar: 'ganar',
 }
 
-/** Datos corporales mientras se escriben (los campos pueden estar vacíos). */
-interface Borrador {
-  sexo: Sexo
-  edad: string
-  pesoKg: string
-  alturaCm: string
-  actividad: Actividad
-  fuerza: boolean
-}
-
-function aBorrador(datos: DatosCorporales | undefined): Borrador {
-  return {
-    sexo: datos?.sexo ?? 'mujer',
-    edad: datos ? String(datos.edad) : '',
-    pesoKg: datos ? String(datos.pesoKg) : '',
-    alturaCm: datos ? String(datos.alturaCm) : '',
-    actividad: datos?.actividad ?? 'ligera',
-    fuerza: datos?.fuerza ?? false,
-  }
-}
-
-function aDatos(borrador: Borrador): DatosCorporales | undefined {
-  const numero = (texto: string) => Number(texto.replace(',', '.'))
-  const datos: DatosCorporales = {
-    sexo: borrador.sexo,
-    edad: numero(borrador.edad),
-    pesoKg: numero(borrador.pesoKg),
-    alturaCm: numero(borrador.alturaCm),
-    actividad: borrador.actividad,
-    fuerza: borrador.fuerza,
-  }
-  return datosValidos(datos) ? datos : undefined
+interface MensajeCampo {
+  tipo: 'nota' | 'error'
+  texto: string
 }
 
 export interface PropsPerfil {
@@ -98,8 +74,13 @@ export function PantallaPerfil({
 }: PropsPerfil) {
   const [apodo, setApodo] = useState(perfil.apodo ?? '')
   const [objetivo, setObjetivo] = useState(perfil.objetivo)
-  const [borrador, setBorrador] = useState<Borrador>(() => aBorrador(perfil.datos))
+  const [borrador, setBorrador] = useState<BorradorDatos>(() => aBorrador(perfil.datos))
   const [situaciones, setSituaciones] = useState<readonly Situacion[]>(perfil.situaciones ?? [])
+  const [campoActivo, setCampoActivo] = useState<CampoNumerico | undefined>()
+  /** La altura tal como se escribió en metros, para explicar la conversión. */
+  const [alturaEnMetros, setAlturaEnMetros] = useState<string | undefined>()
+  /** Se ha pulsado «Guardar» con algún valor fuera de rango. */
+  const [intentado, setIntentado] = useState(false)
   const inicial = sugerir(perfil.objetivo, perfil.datos, perfil.situaciones)
   const [kcal, setKcal] = useState(
     perfil.kcalObjetivo ?? (inicial.tipo === 'calculada' ? inicial.kcal : LIMITE_KCAL.min),
@@ -108,7 +89,16 @@ export function PantallaPerfil({
     perfil.proteinaObjetivo ??
       (inicial.tipo === 'calculada' ? inicial.proteina : LIMITE_PROTEINA.min),
   )
-  const ids = { apodo: useId(), kcal: useId(), proteina: useId(), uso: useId(), actividad: useId() }
+  const ids = {
+    apodo: useId(),
+    edad: useId(),
+    pesoKg: useId(),
+    alturaCm: useId(),
+    kcal: useId(),
+    proteina: useId(),
+    uso: useId(),
+    actividad: useId(),
+  }
 
   const datos = aDatos(borrador)
   const sugerencia = sugerir(objetivo, datos, situaciones)
@@ -116,7 +106,7 @@ export function PantallaPerfil({
   // Cualquier cambio que afecte al cálculo aplica la sugerencia; luego se puede ajustar a mano
   const recalcular = (
     nuevoObjetivo: Objetivo,
-    nuevoBorrador: Borrador,
+    nuevoBorrador: BorradorDatos,
     nuevasSituaciones: readonly Situacion[],
   ) => {
     const nueva = sugerir(nuevoObjetivo, aDatos(nuevoBorrador), nuevasSituaciones)
@@ -125,7 +115,7 @@ export function PantallaPerfil({
     setProteina(nueva.proteina)
   }
 
-  const cambiarDato = <K extends keyof Borrador>(campo: K, valor: Borrador[K]) => {
+  const cambiarDato = <K extends keyof BorradorDatos>(campo: K, valor: BorradorDatos[K]) => {
     const siguiente = { ...borrador, [campo]: valor }
     setBorrador(siguiente)
     recalcular(objetivo, siguiente, situaciones)
@@ -139,12 +129,48 @@ export function PantallaPerfil({
     recalcular(objetivo, borrador, siguientes)
   }
 
+  const fueraDeRango = camposFueraDeRango(borrador)
+  const mensajeDe = (campo: CampoNumerico): MensajeCampo | undefined => {
+    const estado = revisarCampo(borrador, campo)
+    if (campo === 'alturaCm' && estado === 'bien') {
+      const cm = metrosACentimetros(borrador.alturaCm)
+      if (cm !== undefined) {
+        return { tipo: 'nota', texto: t.datos.enCentimetros(borrador.alturaCm, String(cm)) }
+      }
+      if (alturaEnMetros) {
+        return { tipo: 'nota', texto: t.datos.enCentimetros(alturaEnMetros, borrador.alturaCm) }
+      }
+    }
+    // Mientras se escribe no se corrige; al salir del campo o al intentar guardar, sí
+    if (estado === 'bien' || (campo === campoActivo && !intentado)) return undefined
+    if (estado === 'fueraDeRango') return { tipo: 'error', texto: t.datos.rangos[campo] }
+    const empezado = !primeraVez || CAMPOS_NUMERICOS.some((c) => borrador[c] !== '')
+    return empezado && sugerencia.tipo === 'ninguna' && sugerencia.motivo === 'faltanDatos'
+      ? { tipo: 'nota', texto: t.datos.falta }
+      : undefined
+  }
+
+  const salirDe = (campo: CampoNumerico) => {
+    setCampoActivo(undefined)
+    const cm = campo === 'alturaCm' ? metrosACentimetros(borrador.alturaCm) : undefined
+    if (cm === undefined) return
+    setAlturaEnMetros(borrador.alturaCm)
+    setBorrador({ ...borrador, alturaCm: String(cm) })
+  }
+
   const guardar = () => {
+    // Un valor fuera de rango no se guarda ni se descarta: se señala para corregirlo
+    const [primero] = fueraDeRango
+    if (primero) {
+      setIntentado(true)
+      document.getElementById(ids[primero])?.focus()
+      return
+    }
     const nombre = apodo.trim()
     onGuardar({
       objetivo,
       ...(nombre ? { apodo: nombre } : {}),
-      ...(datos ? { datos } : {}),
+      datos,
       ...(situaciones.length > 0 ? { situaciones } : {}),
       ...(sugerencia.tipo === 'calculada'
         ? {
@@ -161,6 +187,11 @@ export function PantallaPerfil({
       cabecera={<Cabecera onVolver={onVolver} etiquetaVolver={textos.comun.volver} />}
       pie={
         <>
+          {intentado && fueraDeRango.length > 0 && (
+            <p role="alert" className="mensaje-error">
+              {t.noGuardado} {fueraDeRango.map((campo) => t.datos.errores[campo]).join(' ')}
+            </p>
+          )}
           {error && (
             <p role="alert" className="mensaje-error">
               {error}
@@ -232,31 +263,26 @@ export function PantallaPerfil({
           opciones={SEXOS.map((valor) => ({ valor, contenido: t.datos.sexos[valor] }))}
         />
         <div className="perfil__numeros">
-          <CampoNumero
-            etiqueta={t.datos.edad}
-            valor={borrador.edad}
-            rango={RANGO_DATOS.edad}
-            onCambiar={(v) => {
-              cambiarDato('edad', v)
-            }}
-          />
-          <CampoNumero
-            etiqueta={t.datos.peso}
-            valor={borrador.pesoKg}
-            rango={RANGO_DATOS.pesoKg}
-            decimal
-            onCambiar={(v) => {
-              cambiarDato('pesoKg', v)
-            }}
-          />
-          <CampoNumero
-            etiqueta={t.datos.altura}
-            valor={borrador.alturaCm}
-            rango={RANGO_DATOS.alturaCm}
-            onCambiar={(v) => {
-              cambiarDato('alturaCm', v)
-            }}
-          />
+          {CAMPOS_NUMERICOS.map((campo) => (
+            <CampoNumero
+              key={campo}
+              id={ids[campo]}
+              etiqueta={t.datos[campo]}
+              valor={borrador[campo]}
+              decimal={campo !== 'edad'}
+              mensaje={mensajeDe(campo)}
+              onCambiar={(valor) => {
+                if (campo === 'alturaCm') setAlturaEnMetros(undefined)
+                cambiarDato(campo, valor)
+              }}
+              onEntrar={() => {
+                setCampoActivo(campo)
+              }}
+              onSalir={() => {
+                salirDe(campo)
+              }}
+            />
+          ))}
         </div>
         <label className="campo">
           <span className="campo__etiqueta">{t.datos.actividad}</span>
@@ -402,31 +428,51 @@ export function PantallaPerfil({
 }
 
 function CampoNumero({
+  id,
   etiqueta,
   valor,
-  rango,
-  decimal = false,
+  decimal,
+  mensaje,
   onCambiar,
+  onEntrar,
+  onSalir,
 }: {
+  id: string
   etiqueta: string
   valor: string
-  rango: { min: number; max: number }
-  decimal?: boolean
+  decimal: boolean
+  mensaje: MensajeCampo | undefined
   onCambiar: (valor: string) => void
+  onEntrar: () => void
+  onSalir: () => void
 }) {
+  const error = mensaje?.tipo === 'error'
   return (
-    <label className="campo">
-      <span className="campo__etiqueta">{etiqueta}</span>
+    <div className="campo">
+      <label className="campo__etiqueta" htmlFor={id}>
+        {etiqueta}
+      </label>
       <input
+        id={id}
         className="campo__control cifras"
         inputMode={decimal ? 'decimal' : 'numeric'}
         value={valor}
-        min={rango.min}
-        max={rango.max}
+        aria-invalid={error}
+        aria-describedby={`${id}-mensaje`}
+        onFocus={onEntrar}
+        onBlur={onSalir}
         onChange={(evento) => {
           onCambiar(evento.target.value.replace(/[^\d.,]/g, '').slice(0, 5))
         }}
       />
-    </label>
+      {/* Siempre presente: así los lectores de pantalla anuncian el mensaje al aparecer */}
+      <span
+        id={`${id}-mensaje`}
+        aria-live="polite"
+        className={error ? 'mensaje-error' : 'texto-pequeno texto-secundario'}
+      >
+        {mensaje?.texto}
+      </span>
+    </div>
   )
 }

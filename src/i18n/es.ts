@@ -3,13 +3,15 @@
 import type { Confianza, Nutrientes } from '../../worker/src/analisis/contrato.ts'
 import type { CodigoErrorCliente } from '../analisis/cliente.ts'
 import type { Momento } from '../nutricion/momentos.ts'
-import type {
-  Actividad,
-  AvisoObjetivo,
-  MotivoSinObjetivo,
-  Objetivo,
-  Sexo,
-  Situacion,
+import {
+  RANGO_DATOS,
+  type Actividad,
+  type AvisoObjetivo,
+  type CampoNumerico,
+  type MotivoSinObjetivo,
+  type Objetivo,
+  type Sexo,
+  type Situacion,
 } from '../nutricion/objetivos.ts'
 import type { Periodo } from '../seguimiento/progreso.ts'
 
@@ -97,8 +99,22 @@ export const es = {
       sexo: 'Sexo',
       sexos: { mujer: 'Mujer', hombre: 'Hombre' } satisfies Record<Sexo, string>,
       edad: 'Edad (años)',
-      peso: 'Peso (kg)',
-      altura: 'Altura (cm)',
+      pesoKg: 'Peso (kg)',
+      alturaCm: 'Altura (cm)',
+      falta: 'Falta este dato',
+      enCentimetros: (metros: string, cm: string) => `${metros} m son ${cm} cm`,
+      /** Debajo de cada campo, en poco espacio. */
+      rangos: {
+        edad: `Tiene que estar entre ${String(RANGO_DATOS.edad.min)} y ${String(RANGO_DATOS.edad.max)}`,
+        pesoKg: `Tiene que estar entre ${String(RANGO_DATOS.pesoKg.min)} y ${String(RANGO_DATOS.pesoKg.max)}`,
+        alturaCm: `Tiene que estar entre ${String(RANGO_DATOS.alturaCm.min)} y ${String(RANGO_DATOS.alturaCm.max)}`,
+      } satisfies Record<CampoNumerico, string>,
+      /** Junto al botón «Guardar». */
+      errores: {
+        edad: `La edad va de ${String(RANGO_DATOS.edad.min)} a ${String(RANGO_DATOS.edad.max)} años.`,
+        pesoKg: `El peso va de ${String(RANGO_DATOS.pesoKg.min)} a ${String(RANGO_DATOS.pesoKg.max)} kg.`,
+        alturaCm: `La altura va de ${String(RANGO_DATOS.alturaCm.min)} a ${String(RANGO_DATOS.alturaCm.max)} cm.`,
+      } satisfies Record<CampoNumerico, string>,
       actividad: 'Actividad en un día normal',
       actividades: {
         sedentaria: 'Sedentaria',
@@ -166,6 +182,7 @@ export const es = {
     analisis: 'Análisis con IA',
     analisisAyuda:
       'Cada foto o descripción analizada gasta uno. Repetir una comida o un favorito no gasta ninguno. El contador vuelve a empezar cada día.',
+    noGuardado: 'Aún no se ha guardado: corrige el dato marcado o déjalo vacío.',
     guardarEmpezar: 'Guardar y empezar',
     guardar: 'Guardar',
   },

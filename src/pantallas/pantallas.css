@@ -165,7 +165,8 @@
 
 .perfil__numeros {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Tres columnas; con letra grande pasan a dos o una */
+  grid-template-columns: repeat(auto-fit, minmax(5.25rem, 1fr));
   gap: var(--miga-espacio-2);
 }
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   ajustarAlLimite,
+  datosQueFaltan,
   datosValidos,
   gastoDiario,
   imc,
@@ -103,7 +104,10 @@ describe('sin objetivo', () => {
   })
 
   it('con alguna situación que debe pautar un profesional', () => {
-    expect(sugerir('perder', ANA, ['embarazo'])).toEqual({ tipo: 'ninguna', motivo: 'situacion' })
+    const sinObjetivo = { tipo: 'ninguna', motivo: 'situacion' }
+    expect(sugerir('perder', ANA, ['embarazo'])).toEqual(sinObjetivo)
+    // Aunque falten datos: no se piden si no se van a usar
+    expect(sugerir('perder', undefined, ['tca'])).toEqual(sinObjetivo)
   })
 
   it('en menores de 18 años', () => {
@@ -182,6 +186,20 @@ describe('perfiles guardados', () => {
       proteinaObjetivo: 100,
       datos: ANA,
     })
+  })
+
+  it('conserva dato a dato lo que haya, aunque falte o no valga alguno', () => {
+    const datos = { sexo: 'hombre', edad: 13, pesoKg: 79, alturaCm: null, actividad: 'volar' }
+    const perfil = { objetivo: 'perder', kcalObjetivo: 2000, datos } as unknown as Perfil
+    expect(normalizarPerfil(perfil)).toEqual({
+      objetivo: 'perder',
+      datos: { sexo: 'hombre', edad: 13, pesoKg: 79, fuerza: false },
+    })
+    expect(datosQueFaltan(normalizarPerfil(perfil).datos)).toEqual([
+      'edad',
+      'alturaCm',
+      'actividad',
+    ])
   })
 
   it('una situación especial quita las metas', () => {

@@ -711,6 +711,11 @@
   outline: 1px solid var(--miga-color-primario);
 }
 
+.campo__control[aria-invalid='true'] {
+  border-color: var(--miga-color-error);
+  outline: 1px solid var(--miga-color-error);
+}
+
 select.campo__control {
   appearance: none;
   padding-right: 40px;
