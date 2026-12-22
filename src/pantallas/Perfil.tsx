@@ -1,5 +1,4 @@
 import { useId, useState, type ReactNode } from 'react'
-import type { UsoDiario } from '../../worker/src/analisis/contrato.ts'
 import type { NombreIcono } from '../diseno/iconos.ts'
 import { formatoEntero, formatoKcal } from '../formato/numeros.ts'
 import { textos } from '../i18n/es.ts'
@@ -54,8 +53,6 @@ export interface PropsPerfil {
   onVolver: () => void
   guardando?: boolean
   error?: string | undefined
-  /** Análisis de hoy, si se conocen (no se muestran la primera vez). */
-  uso?: UsoDiario | undefined
   /** Sección de la copia en la nube (no se muestra la primera vez). */
   copia?: ReactNode
   aviso?: ReactNode
@@ -68,7 +65,6 @@ export function PantallaPerfil({
   onVolver,
   guardando = false,
   error,
-  uso,
   copia,
   aviso,
 }: PropsPerfil) {
@@ -96,7 +92,6 @@ export function PantallaPerfil({
     alturaCm: useId(),
     kcal: useId(),
     proteina: useId(),
-    uso: useId(),
     actividad: useId(),
   }
 
@@ -409,18 +404,6 @@ export function PantallaPerfil({
           <p className="texto-pequeno texto-secundario">{t.explicacion}</p>
         </details>
       </section>
-
-      {!primeraVez && uso && (
-        <Tarjeta como="section" aria-labelledby={ids.uso}>
-          <h2 id={ids.uso} className="perfil__leyenda">
-            {t.analisis}
-          </h2>
-          <p className="cifras perfil__uso">
-            {textos.comun.usosRestantes(formatoEntero(uso.restantes), formatoEntero(uso.limite))}
-          </p>
-          <span className="texto-pequeno texto-secundario">{t.analisisAyuda}</span>
-        </Tarjeta>
-      )}
 
       {!primeraVez && copia}
     </Pantalla>

@@ -141,8 +141,8 @@ Ya no hay barra inferior. Las secciones (Hoy, Historial, Progreso, Favoritos y P
 ## Pantallas y flujo
 
 1. **Bienvenida:** qué hace la app, «Empezar», «Ya usaba Miga: recuperar mi copia» (solo si la copia está configurada; si la copia trae perfil, va directo a «Hoy») y el aviso de valores aproximados.
-2. **Perfil y objetivos:** perder, mantener o ganar peso (ajusta la sugerencia de kcal), calorías y proteína diarias. Fuera de la primera vez, también cuántos análisis con IA quedan hoy y la tarjeta «Copia en la nube»: «Activar con Google» o, ya conectada, la cuenta, la última copia, «Hacer copia ahora», «Desconectar» y «Borrar la copia de la nube» (en `error`, con confirmación en la propia tarjeta).
-3. **Hoy:** saludo, fecha y botón del menú; la banda con el anillo de kcal y las casillas de macros; las comidas del día sobre el fondo; «Añadir comida» (cámara) y «Escribir».
+2. **Perfil y objetivos:** perder, mantener o ganar peso (ajusta la sugerencia de kcal), calorías y proteína diarias. Fuera de la primera vez, también la tarjeta «Copia en la nube»: «Activar con Google» o, ya conectada, la cuenta, la última copia, «Hacer copia ahora», «Desconectar» y «Borrar la copia de la nube» (en `error`, con confirmación en la propia tarjeta).
+3. **Hoy:** saludo, fecha y botón del menú; la banda con el anillo de kcal, las casillas de macros, el aviso si faltan datos en el perfil y los análisis con IA que quedan hoy; las comidas del día sobre el fondo; «Añadir comida» (cámara) y «Escribir».
 4. **Cámara:** siempre oscura, guía de encuadre, cambio a «Escribir», galería y repetir favorito. Al disparar empieza el análisis.
 5. **Analizando:** estado automático, sin toques.
 6. **Describir con texto:** campo de texto, recientes y favoritos. Un favorito no gasta análisis.

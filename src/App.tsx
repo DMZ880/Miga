@@ -749,7 +749,6 @@ function Miga({ servicios }: { servicios: Servicios }) {
           primeraVez={vista.primeraVez}
           guardando={guardando}
           error={errorGuardado}
-          uso={usoDeHoy}
           aviso={nodoAviso}
           copia={
             gestor && (
@@ -775,6 +774,7 @@ function Miga({ servicios }: { servicios: Servicios }) {
           perfil={perfil ?? perfilInicial()}
           comidas={comidas}
           total={totales(comidas.map((c) => c.total))}
+          uso={usoDeHoy}
           comidaNueva={aviso?.comidaNueva}
           aviso={nodoAviso}
           onAnadir={() => {

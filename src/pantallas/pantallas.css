@@ -264,6 +264,17 @@
   background: var(--miga-color-fondo);
 }
 
+.hoy__uso {
+  display: flex;
+  align-items: center;
+  gap: var(--miga-espacio-2);
+}
+
+.hoy__uso svg {
+  flex-shrink: 0;
+  color: var(--miga-color-primario);
+}
+
 .hoy__resumen {
   display: flex;
   flex-direction: column;
@@ -1303,11 +1314,6 @@
 
 .tarjeta > h2.perfil__leyenda {
   margin: 0;
-}
-
-.perfil__uso {
-  margin: 0;
-  font-weight: 600;
 }
 
 /* Progreso */

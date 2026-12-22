@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react'
-import type { Nutrientes } from '../../worker/src/analisis/contrato.ts'
+import type { Nutrientes, UsoDiario } from '../../worker/src/analisis/contrato.ts'
 import type { Comida } from '../datos/almacen.ts'
-import { formatoFechaLarga, formatoLista } from '../formato/numeros.ts'
+import { formatoEntero, formatoFechaLarga, formatoLista } from '../formato/numeros.ts'
 import { textos } from '../i18n/es.ts'
 import { datosQueFaltan, sugerir, type Perfil } from '../nutricion/objetivos.ts'
 import { saludo } from '../seguimiento/presentacion.ts'
 import { Boton } from '../ui/Boton.tsx'
 import { FilaComida } from '../ui/FilaComida.tsx'
+import { Icono } from '../ui/Icono.tsx'
 import { MenuLateral, type Seccion } from '../ui/MenuLateral.tsx'
 import { Pantalla } from '../ui/Pantalla.tsx'
 import { ResumenDia } from '../ui/ResumenDia.tsx'
@@ -18,6 +19,8 @@ export interface PropsHoy {
   perfil: Perfil
   comidas: readonly Comida[]
   total: Nutrientes
+  /** Análisis con IA de hoy, si se conocen. */
+  uso?: UsoDiario | undefined
   /** Comida recién guardada o repetida: se resalta. */
   comidaNueva?: string | undefined
   aviso?: ReactNode
@@ -33,6 +36,7 @@ export function Hoy({
   perfil,
   comidas,
   total,
+  uso,
   comidaNueva,
   aviso,
   onAnadir,
@@ -89,6 +93,12 @@ export function Hoy({
               {t.completarPerfil}
             </Boton>
           </div>
+        )}
+        {uso && (
+          <p className="hoy__uso texto-pequeno texto-secundario cifras">
+            <Icono nombre="analisis" tamano={20} />
+            {textos.comun.usosRestantes(formatoEntero(uso.restantes), formatoEntero(uso.limite))}
+          </p>
         )}
       </div>
 

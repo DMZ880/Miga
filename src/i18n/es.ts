@@ -30,7 +30,7 @@ export const es = {
       resto: ', estimados con IA. Revísalos si algo no cuadra.',
     },
     usosRestantes: (restantes: string, limite: string) =>
-      `Te quedan ${restantes} de ${limite} análisis hoy`,
+      `Te quedan ${restantes} de ${limite} análisis con IA hoy`,
   },
   nutrientes: {
     kcal: 'Calorías',
@@ -180,9 +180,6 @@ export const es = {
     comoSeCalcula: '¿Cómo se calcula?',
     explicacion:
       'Estimamos la energía que gastas en reposo con la ecuación de Mifflin-St Jeor y la multiplicamos según cómo te mueves en el día (FAO/OMS). Para perder restamos un 15 %, sin pasar de 500 kcal; para ganar sumamos un 5 % si entrenas fuerza. La proteína va de 1 a 1,6 g por kilo según tu objetivo, y las grasas son el 30 % de las calorías (EFSA). Es una cifra orientativa, no una pauta médica.',
-    analisis: 'Análisis con IA',
-    analisisAyuda:
-      'Cada foto o descripción analizada gasta uno. Repetir una comida o un favorito no gasta ninguno. El contador vuelve a empezar cada día.',
     noGuardado: 'Aún no se ha guardado: corrige el dato marcado o déjalo vacío.',
     guardarEmpezar: 'Guardar y empezar',
     guardar: 'Guardar',
