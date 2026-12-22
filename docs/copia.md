@@ -14,7 +14,7 @@ App ── selector de cuentas de Google (Credential Manager) ──► ID token
 - **Cuándo:** 10 segundos después del último cambio y al pasar la app a segundo plano. Si falla (por ejemplo, sin conexión), queda pendiente y se reintenta al volver a abrir la app. También se puede hacer a mano desde Perfil.
 - **Al entrar con Google:**
   - **Primera vez con esa cuenta:** la sesión anónima del móvil se vincula a Google. Mantiene el mismo usuario y se sube lo que hay en el móvil.
-  - **Cuenta que ya se usaba** (otro móvil o una reinstalación): se entra con su usuario, se baja su copia y **se junta con lo que haya en el móvil sin perder nada**. Si algo está en los dos lados, gana lo del móvil. Después se sube el resultado.
+  - **Cuenta que ya se usaba** (otro móvil o una reinstalación): se entra con su usuario, se baja su copia y **se junta con lo que haya en el móvil sin perder nada**. Si algo está en los dos lados, gana lo del móvil; el perfil también, salvo que en el móvil esté a medias y en la copia, completo. Después se sube el resultado.
   - Si no se puede leer la copia de la cuenta, se sale de Google para no pisarla con los datos del móvil.
 - **No es sincronización entre dos móviles a la vez.** Cada móvil sube todo lo que tiene; si usas dos a la vez, gana el último que suba. Sirve para tener una copia y para cambiar de móvil.
 - **Desconectar:** cierra la sesión de Google. La copia sigue en la nube y los datos siguen en el móvil.
