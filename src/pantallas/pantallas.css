@@ -1235,7 +1235,8 @@
 /* Historial */
 
 .historial .pantalla__contenido,
-.favoritos .pantalla__contenido {
+.favoritos .pantalla__contenido,
+.recetas .pantalla__contenido {
   padding-top: var(--miga-espacio-7);
 }
 
@@ -1427,6 +1428,47 @@
   align-items: center;
   font-size: var(--miga-texto-pequeno-tamano);
   font-weight: 700;
+}
+
+/* Recetas recomendadas: enlaces a la web de origen */
+
+/* «Perder peso» cabe en una línea a 360 px */
+.recetas .selector__opcion {
+  font-size: var(--miga-texto-cuerpo-compacto-tamano);
+}
+
+.recetas__enlace {
+  text-decoration: none;
+}
+
+.recetas__enlace .fila-comida__textos {
+  gap: 2px;
+}
+
+.recetas__titulo {
+  line-height: 1.375rem;
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
+
+.recetas__origen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--miga-espacio-2);
+}
+
+.recetas__idioma {
+  padding: 0 6px;
+  border-radius: var(--miga-radio-xs);
+  background: var(--miga-color-superficie-2);
+  color: var(--miga-color-texto);
+  font-weight: 600;
+}
+
+.recetas__externo {
+  flex: none;
+  color: var(--miga-color-primario);
 }
 
 .texto__estrella {

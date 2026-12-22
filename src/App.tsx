@@ -31,6 +31,7 @@ import { Historial } from './pantallas/Historial.tsx'
 import { Hoy } from './pantallas/Hoy.tsx'
 import { PantallaPerfil } from './pantallas/Perfil.tsx'
 import { Progreso } from './pantallas/Progreso.tsx'
+import { Recetas } from './pantallas/Recetas.tsx'
 import { Resultado } from './pantallas/Resultado.tsx'
 import { Texto } from './pantallas/Texto.tsx'
 import { fechaDeClave, lunesDe, sumarDias } from './seguimiento/dias.ts'
@@ -67,6 +68,7 @@ type Vista =
   | { nombre: 'correccion'; borrador: Borrador }
   | { nombre: 'historial' }
   | { nombre: 'favoritos' }
+  | { nombre: 'recetas' }
   | { nombre: 'dia'; dia: string; desde: VueltaDia }
   | { nombre: 'progreso'; periodo: Periodo; inicio: string }
   | { nombre: 'detalle'; comida: Comida; desde: Vuelta }
@@ -668,6 +670,9 @@ function Miga({ servicios }: { servicios: Servicios }) {
         setVista({ nombre: 'favoritos' })
         datosCambiados()
         return
+      case 'recetas':
+        setVista({ nombre: 'recetas' })
+        return
       case 'perfil':
         setVista({ nombre: 'perfil', primeraVez: false })
         return
@@ -693,6 +698,7 @@ function Miga({ servicios }: { servicios: Servicios }) {
         return
       case 'historial':
       case 'favoritos':
+      case 'recetas':
         irAHoy()
         return
       case 'dia':
@@ -993,6 +999,8 @@ function Miga({ servicios }: { servicios: Servicios }) {
             onIr={irA}
           />
         )
+      case 'recetas':
+        return <Recetas perfil={perfil ?? perfilInicial()} aviso={nodoAviso} onIr={irA} />
       case 'detalle': {
         const { comida, desde } = vista
         return (

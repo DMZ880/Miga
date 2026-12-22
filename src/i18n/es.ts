@@ -14,6 +14,8 @@ import {
   type Sexo,
   type Situacion,
 } from '../nutricion/objetivos.ts'
+import type { AvisoRecetas } from '../recetas/presentacion.ts'
+import type { TipoReceta } from '../recetas/recetas.ts'
 import type { Periodo } from '../seguimiento/progreso.ts'
 
 export const es = {
@@ -222,6 +224,7 @@ export const es = {
     historial: 'Historial',
     progreso: 'Progreso',
     favoritos: 'Favoritos',
+    recetas: 'Recetas recomendadas',
     perfil: 'Perfil',
   },
   /** Resumen de un día frente al objetivo de kcal (Historial). */
@@ -322,6 +325,26 @@ export const es = {
     anadirA: (plato: string) => `Añadir ${plato}`,
     marcar: (plato: string) => `Guardar ${plato} en favoritos`,
     quitar: (plato: string) => `Quitar ${plato} de favoritos`,
+  },
+  recetas: {
+    titulo: 'Recetas recomendadas',
+    subtitulo: 'Al tocar una, se abre en su web original, fuera de Miga.',
+    filtro: 'Objetivo de las recetas',
+    lista: (para: string) => `Recetas para ${para}`,
+    tipos: {
+      desayuno: 'Desayuno',
+      comida: 'Comida',
+      cena: 'Cena',
+      tentempie: 'Tentempié',
+    } satisfies Record<TipoReceta, string>,
+    kcalPorRacion: (kcal: string) => `${kcal} kcal por ración`,
+    enIngles: 'En inglés',
+    seAbreFuera: 'Se abre en el navegador',
+    avisos: {
+      profesional:
+        'En tu caso, consulta con un profesional sanitario qué alimentación te conviene antes de seguir estas recetas.',
+      tca: 'Consulta con el profesional que te acompaña qué recetas te convienen. Aquí no mostramos calorías, pero las webs de origen pueden mostrarlas.',
+    } satisfies Record<AvisoRecetas, string>,
   },
   copia: {
     titulo: 'Copia en la nube',
