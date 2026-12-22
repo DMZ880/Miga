@@ -119,14 +119,18 @@ Un botón que solo tiene icono lleva siempre `aria-label`.
 - **Botón principal:** 56 de alto, radio 8, fondo `primario`, texto `sobrePrimario`. Uno por pantalla. Al pulsarlo baja 1 px y se oscurece.
 - **Botón secundario:** mismo tamaño y radio, fondo `superficie2`, sin borde. En «Hoy», «Escribir» es un secundario con icono y texto al lado de «Añadir comida».
 - **Botón de icono:** 48 × 48, radio 8. La variante `tarjeta` (el botón del menú) va sobre `superficie2`, o sobre `fondo` dentro de una banda.
-- **Fila de comida:** sobre el fondo, sin caja, con una línea `borde` debajo. Miniatura o icono en un cuadrado de 44 con radio 4, momento y hora en `pequeno`, plato en `cuerpo` 600 y las kcal a la derecha con cifras tabulares. La recién guardada se tiñe de `primarioSuave` de lado a lado.
+- **Fila de comida:** sobre el fondo, sin caja, con una línea `borde` debajo. Miniatura o icono en un cuadrado de 44 con radio 4, momento y hora en `pequeno`, plato en `cuerpo` 600 y las kcal a la derecha con cifras tabulares. Si no lleva el botón de repetir, una flecha indica que se abre. La recién guardada se tiñe de `primarioSuave` de lado a lado.
 - **Tarjeta:** solo para agrupar formularios (Perfil): `superficie`, borde de 1 px, radio 8.
 - **Barra de macro** (Progreso): 6 de alto, radio 2, pista `superficie2`, nombre y «valor / objetivo g».
 - **Aviso «Valores aproximados»:** bloque `superficie2` con el icono `info` en primario. Va siempre en el resultado del análisis.
 - **Confianza:** chip de radio 2 con un punto cuadrado `exito`, `aviso` o `error` y el texto «Confianza alta», «media» o «baja».
 - **Selector (objetivo, modo Foto/Escribir):** opción seleccionada con fondo `primarioSuave` y borde `primario` de 2 px, radio 6.
+- **Hoja** (`src/ui/Hoja.tsx`): panel que sube desde abajo, como mucho de 36 rem, sobre `fondo`, con filo de corteza de 3 px arriba, título, botón de cerrar y botones fijos abajo. Sirve para menús y confirmaciones en lugar de los del sistema. Es un `<dialog>` modal como el menú lateral: se cierra con Escape, tocando el velo, con el botón de cerrar o con el «atrás» de Android, y devuelve el foco a quien la abrió.
+- **Menú de opciones** (`src/ui/Desplegable.tsx`): campo con flecha que abre una hoja con filas de 56 de alto (nombre y explicación); la elegida va en `primarioSuave` con una marca. Nunca se usa `<select>`.
+- **Cuándo se comió** (`SelectorCuando` y `EditorCuando`): fila «Comida · Hoy · 14:05 · Cambiar» que abre una hoja con el día («Hoy», «Ayer» u «Otro día», que despliega un calendario propio), la hora (− y + de hora en hora y de 5 en 5 minutos, o escrita) y el tipo. Una hora de hoy que aún no ha llegado no se puede guardar: se avisa y se ofrece «Fue ayer».
+- **Eliminar:** botón de texto con icono en `error`; en la confirmación, relleno `error` con texto `sobrePrimario`, y el foco empieza en «Cancelar».
 - **Paso a paso (−/+):** botones de 44–52 px con radio 8. Las cantidades cambian de 10 en 10 g (5 g en aceites).
-- **Aviso emergente:** fondo `texto`, texto `fondo`, radio 6 y la acción «Deshacer» en `miel` (en claro) o `primario` (en oscuro).
+- **Aviso emergente:** fondo `texto`, texto `fondo`, radio 6 y la acción «Deshacer» en `miel` (en claro) o `primario` (en oscuro). Si la comida queda en otro día, lo dice («Guardado en Comida de ayer»).
 - **Gráfico de kcal por día** (Fase 4): barras `primario` de 9 rem de alto, con la línea del objetivo discontinua en `texto2` y su cifra encima. Los días sin comidas son una raya de 3 px en `borde` y los que aún no han llegado no se dibujan. El eje llega a 1,25 veces el objetivo o al día más alto, redondeado a centenas. En la semana, cada barra es un botón que abre el resumen de ese día y debajo van la inicial y el número del día; en el mes las barras no se tocan (son demasiado estrechas) y solo se rotulan el 1, el 8, el 15, el 22 y el 29. Hoy va en negrita.
 
 ## Navegación: menú lateral
@@ -145,14 +149,14 @@ Ya no hay barra inferior. Las secciones (Hoy, Historial, Progreso, Favoritos y P
 3. **Hoy:** saludo, fecha y botón del menú; la banda con el anillo de kcal, las casillas de macros, el aviso si faltan datos en el perfil y los análisis con IA que quedan hoy; las comidas del día sobre el fondo; «Añadir comida» (cámara) y «Escribir».
 4. **Cámara:** siempre oscura, guía de encuadre, cambio a «Escribir», galería y repetir favorito. Al disparar empieza el análisis.
 5. **Analizando:** estado automático, sin toques.
-6. **Describir con texto:** campo de texto, recientes y favoritos. Un favorito no gasta análisis.
-7. **Resultado:** plato, confianza, momento del día, aviso, kcal, proteínas, carbohidratos, grasas, fibra y azúcares, alimentos con su cantidad, «Corregir» y «Guardar».
+6. **Describir con texto:** campo de texto, recientes y favoritos. Un favorito no gasta análisis y se confirma antes de añadirlo.
+7. **Resultado:** plato, confianza, cuándo se comió (día, hora y tipo), aviso, kcal, proteínas, carbohidratos, grasas, fibra y azúcares, alimentos con su cantidad, «Corregir» y «Guardar».
 8. **Corrección manual:** cambiar gramos, quitar alimentos y añadir ingredientes, con los totales al momento.
 9. **Hoy tras guardar:** la comida nueva y el aviso «Guardado en Comida · Deshacer».
 10. **Historial:** semanas con ← →, el gráfico de kcal de la semana con «Ver progreso», días desplegables (kcal frente al objetivo, número de comidas y «quedan X kcal», «objetivo cumplido» si queda a menos de un 5 %, o «X kcal por debajo / por encima») y «Repetir» en cada comida.
 11. **Día:** el mismo resumen que «Hoy» (anillo y macros) para cualquier día, con ← → para cambiar de día. Se abre con «Ver el resumen del día».
-12. **Detalle de una comida:** se abre al tocarla en «Hoy», el historial o un día. Cambiar el momento, «Corregir» (la misma corrección manual), estrella de favorita, «Repetir hoy» y borrar con «Deshacer».
-13. **Favoritos:** tus favoritos y sugerencias (las más repetidas y luego las más recientes). Un toque la añade a hoy sin gastar análisis; la estrella la guarda o la quita. Los favoritos también salen en «Describir con texto».
+12. **Detalle de una comida:** se abre al tocarla en «Hoy», el historial o un día. Cambiar el día, la hora y el tipo, «Corregir» (la misma corrección manual), estrella de favorita, «Repetir» y «Eliminar» (con confirmación y «Deshacer»).
+13. **Favoritos:** tus favoritos y sugerencias (las más repetidas y luego las más recientes). Al tocar una se confirman el plato, sus kcal y cuándo se comió, y se añade sin gastar análisis; la estrella la guarda o la quita. Los favoritos también salen en «Describir con texto».
 14. **Progreso** (Fase 4): se abre desde el menú lateral o desde el historial. «Semana» o «Mes» con ← →, el gráfico de kcal, tres cifras (media diaria de kcal, proteína media y días en el objetivo) y las barras de macros de media al día. Las medias cuentan los días ya terminados con comidas; si aún no hay ninguno, el de hoy.
 
 Las secciones principales llevan el botón del menú lateral arriba a la derecha; el aviso emergente se coloca siempre justo encima del pie.
