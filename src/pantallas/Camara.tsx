@@ -1,4 +1,3 @@
-import { SystemBars, SystemBarsStyle } from '@capacitor/core'
 import { useEffect, useRef, useState } from 'react'
 import type { UsoDiario } from '../../worker/src/analisis/contrato.ts'
 import { elegirDeGaleria, hacerFotoConElSistema } from '../camara/fotos.ts'
@@ -11,6 +10,7 @@ import {
   tieneLinterna,
   type ProblemaCamara,
 } from '../camara/visor.ts'
+import { aplicarBarras, leerTema } from '../diseno/tema.ts'
 import { formatoEntero } from '../formato/numeros.ts'
 import { textos } from '../i18n/es.ts'
 import { Boton, BotonIcono } from '../ui/Boton.tsx'
@@ -41,9 +41,9 @@ export function Camara({ uso, onCerrar, onEscribir, onFoto }: PropsCamara) {
 
   // La cámara es oscura también en modo claro: iconos claros en la barra de estado
   useEffect(() => {
-    void SystemBars.setStyle({ style: SystemBarsStyle.Dark }).catch(() => undefined)
+    aplicarBarras('oscuro')
     return () => {
-      void SystemBars.setStyle({ style: SystemBarsStyle.Default }).catch(() => undefined)
+      aplicarBarras(leerTema())
     }
   }, [])
 

@@ -217,6 +217,11 @@ export const es = {
     guardarEmpezar: 'Guardar y empezar',
     guardar: 'Guardar',
   },
+  apariencia: {
+    titulo: 'Modo claro u oscuro',
+    opciones: { sistema: 'Automático', claro: 'Claro', oscuro: 'Oscuro' },
+    ayuda: 'Se aplica al momento. «Automático» usa el mismo modo que tu móvil.',
+  },
   navegacion: {
     etiqueta: 'Principal',
     menu: 'Menú',

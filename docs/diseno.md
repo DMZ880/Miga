@@ -36,7 +36,7 @@ Si cambias un token, cámbialo en `tokens.ts` y en `tokens.css`. El test falla s
 
 ## Color
 
-Modo claro por defecto. El oscuro se activa según el sistema y se puede forzar con `data-tema="oscuro"` (o `"claro"`) en `<html>`.
+Modo claro por defecto. El oscuro se activa según el sistema y se puede forzar con `data-tema="oscuro"` (o `"claro"`) en `<html>`. La persona lo elige en Perfil › «Modo claro u oscuro» (Automático, Claro u Oscuro): se aplica al momento, también a los iconos de las barras de Android, y se recuerda en ese móvil (`src/diseno/tema.ts`); no va en la copia en la nube.
 
 | Token | Claro | Oscuro | Uso |
 |---|---|---|---|
@@ -147,7 +147,7 @@ Ya no hay barra inferior. Las secciones (Hoy, Historial, Progreso, Favoritos, Re
 ## Pantallas y flujo
 
 1. **Bienvenida:** qué hace la app, «Empezar», «Ya usaba Miga: recuperar mi copia» (solo si la copia está configurada; si la copia trae perfil, va directo a «Hoy») y el aviso de valores aproximados.
-2. **Perfil y objetivos:** perder, mantener o ganar peso (ajusta la sugerencia de kcal), calorías y proteína diarias. Fuera de la primera vez, también la tarjeta «Copia en la nube»: «Activar con Google» o, ya conectada, la cuenta, la última copia, «Hacer copia ahora», «Desconectar» y «Borrar la copia de la nube» (en `error`, con confirmación en la propia tarjeta).
+2. **Perfil y objetivos:** perder, mantener o ganar peso (ajusta la sugerencia de kcal), calorías y proteína diarias. Después de «¿Cómo se calcula?», el modo claro u oscuro. Fuera de la primera vez, también la tarjeta «Copia en la nube»: «Activar con Google» o, ya conectada, la cuenta, la última copia, «Hacer copia ahora», «Desconectar» y «Borrar la copia de la nube» (en `error`, con confirmación en la propia tarjeta).
 3. **Hoy:** saludo, fecha y botón del menú; la banda con el anillo de kcal, las casillas de macros, el aviso si faltan datos en el perfil y los análisis con IA que quedan hoy; las comidas del día sobre el fondo; «Añadir comida» (cámara) y «Escribir».
 4. **Cámara:** siempre oscura, guía de encuadre, cambio a «Escribir», galería y repetir favorito. Al disparar empieza el análisis.
 5. **Analizando:** estado automático, sin toques.

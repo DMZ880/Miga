@@ -33,6 +33,7 @@ import { Icono } from '../ui/Icono.tsx'
 import { PasoAPaso } from '../ui/PasoAPaso.tsx'
 import { Pantalla } from '../ui/Pantalla.tsx'
 import { Selector } from '../ui/Selector.tsx'
+import { SelectorTema } from '../ui/SelectorTema.tsx'
 import { Tarjeta } from '../ui/Tarjeta.tsx'
 
 const t = textos.perfil
@@ -435,6 +436,8 @@ export function PantallaPerfil({
           <p className="texto-pequeno texto-secundario">{t.explicacion}</p>
         </details>
       </section>
+
+      <SelectorTema />
 
       {!primeraVez && copia}
     </Pantalla>
