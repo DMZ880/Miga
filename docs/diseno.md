@@ -102,7 +102,7 @@ Los tamaños están en px de referencia y en CSS van en `rem`.
 
 Trazo de 1,75 px, extremos y uniones redondeados, sin relleno, en `currentColor`, sobre una cuadrícula de 24. Los trazados están en `src/diseno/iconos.ts`. En la Fase 2 se pintan con un componente `<Icono nombre="camara" />` que crea un `<path>` por trazado.
 
-Iconos disponibles: `hoy`, `historial`, `progreso`, `favoritos`, `perfil`, `menu`, `camara`, `escribir`, `galeria`, `flash`, `analisis`, `comida`, `repetir`, `quitar`, `perder`, `mantener`, `ganar`, `volver`, `avanzar`, `desplegar`, `cerrar`, `hecho` e `info`.
+Iconos disponibles: `hoy`, `historial`, `progreso`, `favoritos`, `perfil`, `recetas`, `menu`, `camara`, `escribir`, `galeria`, `flash`, `analisis`, `comida`, `repetir`, `quitar`, `perder`, `mantener`, `ganar`, `volver`, `avanzar`, `desplegar`, `externo`, `cerrar`, `hecho` e `info`.
 
 Un botón que solo tiene icono lleva siempre `aria-label`.
 
@@ -120,6 +120,7 @@ Un botón que solo tiene icono lleva siempre `aria-label`.
 - **Botón secundario:** mismo tamaño y radio, fondo `superficie2`, sin borde. En «Hoy», «Escribir» es un secundario con icono y texto al lado de «Añadir comida».
 - **Botón de icono:** 48 × 48, radio 8. La variante `tarjeta` (el botón del menú) va sobre `superficie2`, o sobre `fondo` dentro de una banda.
 - **Fila de comida:** sobre el fondo, sin caja, con una línea `borde` debajo. Miniatura o icono en un cuadrado de 44 con radio 4, momento y hora en `pequeno`, plato en `cuerpo` 600 y las kcal a la derecha con cifras tabulares. Si no lleva el botón de repetir, una flecha indica que se abre. La recién guardada se tiñe de `primarioSuave` de lado a lado.
+- **Fila de receta:** como la de comida, sin miniatura. Título completo en `cuerpo` 600 (no se corta), tipo y kcal por ración, y la web de origen, con la etiqueta «En inglés» si hace falta. Toda la fila es un enlace y el icono `externo` en `primario` indica que sale de la app; el lector de pantalla añade «Se abre en el navegador».
 - **Tarjeta:** solo para agrupar formularios (Perfil): `superficie`, borde de 1 px, radio 8.
 - **Barra de macro** (Progreso): 6 de alto, radio 2, pista `superficie2`, nombre y «valor / objetivo g».
 - **Aviso «Valores aproximados»:** bloque `superficie2` con el icono `info` en primario. Va siempre en el resultado del análisis.
@@ -135,7 +136,7 @@ Un botón que solo tiene icono lleva siempre `aria-label`.
 
 ## Navegación: menú lateral
 
-Ya no hay barra inferior. Las secciones (Hoy, Historial, Progreso, Favoritos y Perfil) están en un **menú lateral** que se abre con el botón de menú (icono `menu`, arriba a la derecha de Hoy, Historial, Favoritos y Progreso). Al Perfil se llega solo desde aquí (y desde «Añade tus datos» en «Hoy» si faltan datos).
+Ya no hay barra inferior. Las secciones (Hoy, Historial, Progreso, Favoritos, Recetas recomendadas y Perfil) están en un **menú lateral** que se abre con el botón de menú (icono `menu`, arriba a la derecha de Hoy, Historial, Favoritos, Recetas recomendadas y Progreso). Al Perfil se llega solo desde aquí (y desde «Añade tus datos» en «Hoy» si faltan datos).
 
 - Se despliega **desde la derecha y por encima** de la pantalla: no la desplaza ni la mueve. Ancho `min(20rem, 86vw)`, fondo `fondo`, filo izquierdo de 3 px en `primario`, cabecera `superficie2` con «Miga» y el botón de cerrar. Detrás, un velo oscuro al 55 %.
 - Cada sección es una fila de 56 de alto con icono y nombre; la actual va con fondo `primarioSuave`, texto `primario` y `aria-current="page"`. Perfil va separado por una línea.
@@ -158,6 +159,7 @@ Ya no hay barra inferior. Las secciones (Hoy, Historial, Progreso, Favoritos y P
 12. **Detalle de una comida:** se abre al tocarla en «Hoy», el historial o un día. Cambiar el día, la hora y el tipo, «Corregir» (la misma corrección manual), estrella de favorita, «Repetir» y «Eliminar» (con confirmación y «Deshacer»).
 13. **Favoritos:** tus favoritos y sugerencias (las más repetidas y luego las más recientes). Al tocar una se confirman el plato, sus kcal y cuándo se comió, y se añade sin gastar análisis; la estrella la guarda o la quita. Los favoritos también salen en «Describir con texto».
 14. **Progreso** (Fase 4): se abre desde el menú lateral o desde el historial. «Semana» o «Mes» con ← →, el gráfico de kcal, tres cifras (media diaria de kcal, proteína media y días en el objetivo) y las barras de macros de media al día. Las medias cuentan los días ya terminados con comidas; si aún no hay ninguno, el de hoy.
+15. **Recetas recomendadas:** se abre desde el menú lateral. Filtro «Perder peso», «Mantener» y «Ganar peso», que empieza en el objetivo del perfil, y una lista de enlaces a la web de origen. Con una situación especial lleva un aviso encima del filtro; con TCA no hay «Perder peso» ni kcal (`docs/recetas.md`).
 
 Las secciones principales llevan el botón del menú lateral arriba a la derecha; el aviso emergente se coloca siempre justo encima del pie.
 
