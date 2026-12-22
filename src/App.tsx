@@ -299,6 +299,8 @@ function Miga({ servicios }: { servicios: Servicios }) {
     usoConsultado.current = dia
     void servicios.consultarUso().then((actual) => {
       if (actual && claveDia(new Date()) === dia) registrarUso(actual)
+      // Sin conexión no se sabe: se vuelve a preguntar al cambiar de pantalla
+      if (!actual) usoConsultado.current = null
     })
   }, [fecha, vista.nombre, servicios, registrarUso])
 
@@ -729,6 +731,19 @@ function Miga({ servicios }: { servicios: Servicios }) {
     }
   }, [])
 
+  // La app puede volver al día siguiente sin haberse cerrado: «Hoy» pasa a ser el día nuevo
+  const alVolver = useEffectEvent(() => {
+    if (claveDia(new Date()) !== claveDia(fecha)) datosCambiados()
+  })
+  useEffect(() => {
+    const escucha = AppNativa.addListener('resume', () => {
+      alVolver()
+    })
+    return () => {
+      void escucha.then((e) => e.remove())
+    }
+  }, [])
+
   const usoDeHoy = uso?.dia === claveDia(fecha) ? uso : undefined
   const reversion = aviso?.deshacer
   const nodoAviso = aviso && (
@@ -776,6 +791,8 @@ function Miga({ servicios }: { servicios: Servicios }) {
       case 'perfil':
         return (
           <PantallaPerfil
+            // Si al activar la copia llega otro perfil, el formulario empieza con él
+            key={JSON.stringify(perfil)}
             perfil={perfil ?? perfilInicial()}
             primeraVez={vista.primeraVez}
             guardando={guardando}

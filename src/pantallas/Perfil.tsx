@@ -183,8 +183,9 @@ export function PantallaPerfil({
       ...(situaciones.length > 0 ? { situaciones } : {}),
       ...(sugerencia.tipo === 'calculada'
         ? {
-            kcalObjetivo: ajustarAlLimite(kcal, LIMITE_KCAL),
-            proteinaObjetivo: ajustarAlLimite(proteina, LIMITE_PROTEINA),
+            // Tal como se ve: una cifra escrita a mano no se redondea al paso de − y +
+            kcalObjetivo: ajustarAlLimite(kcal, { ...LIMITE_KCAL, paso: 1 }),
+            proteinaObjetivo: ajustarAlLimite(proteina, { ...LIMITE_PROTEINA, paso: 1 }),
           }
         : {}),
     })
