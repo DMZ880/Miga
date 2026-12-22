@@ -14,7 +14,7 @@ const t = textos.cuando
 export interface PropsSelectorCuando {
   cuando: Cuando
   onCambiar: (cuando: Cuando) => void
-  /** Botón que aplica el cambio: «Listo» antes de guardar, «Guardar cambios» después. */
+  /** Botón que aplica el cambio: «Listo» antes de guardar, «Guardar» después. */
   aceptar: string
   ocupado?: boolean
 }

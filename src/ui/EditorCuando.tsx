@@ -13,6 +13,7 @@ import { formatoHora } from '../formato/numeros.ts'
 import { textos } from '../i18n/es.ts'
 import { MOMENTOS } from '../nutricion/momentos.ts'
 import { sumarDias } from '../seguimiento/dias.ts'
+import { nombreDiaCompleto } from '../seguimiento/presentacion.ts'
 import { Boton } from './Boton.tsx'
 import { Calendario } from './Calendario.tsx'
 import { PasoAPaso } from './PasoAPaso.tsx'
@@ -47,7 +48,11 @@ export function EditorCuando({ cuando, onCambiar, ahora }: PropsEditorCuando) {
   return (
     <>
       <div className="campo">
-        <span className="campo__etiqueta">{t.dia}</span>
+        <span className="campo__etiqueta">
+          {t.dia}
+          {/* Al pasar de mes, el día elegido puede no verse en el calendario */}
+          {conCalendario && <span aria-live="polite">: {nombreDiaCompleto(dia, ahora)}</span>}
+        </span>
         <Selector
           etiqueta={t.dia}
           seleccionado={conCalendario ? 'otro' : dia === hoy ? 'hoy' : 'ayer'}
@@ -77,6 +82,7 @@ export function EditorCuando({ cuando, onCambiar, ahora }: PropsEditorCuando) {
           <PasoAPaso
             valor={fecha.getHours()}
             cifras={2}
+            alMomento
             unidad={t.unidadHoras}
             etiqueta={t.horas}
             etiquetaMenos={t.menosHoras}
@@ -94,6 +100,7 @@ export function EditorCuando({ cuando, onCambiar, ahora }: PropsEditorCuando) {
           <PasoAPaso
             valor={fecha.getMinutes()}
             cifras={2}
+            alMomento
             unidad={t.unidadMinutos}
             etiqueta={t.minutos}
             etiquetaMenos={t.menosMinutos}
