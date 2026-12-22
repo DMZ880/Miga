@@ -254,10 +254,14 @@
   color: var(--miga-color-primario);
 }
 
-.hoy__completar {
-  align-self: flex-start;
-  margin: calc(-1 * var(--miga-espacio-3)) calc(-1 * var(--miga-espacio-3)) 0;
-  text-align: left;
+.hoy__faltan {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--miga-espacio-3);
+  padding: var(--miga-espacio-3);
+  border-radius: var(--miga-radio-s);
+  background: var(--miga-color-fondo);
 }
 
 .hoy__resumen {
@@ -291,13 +295,14 @@
   font-weight: 600;
 }
 
-/* Una casilla por macro; en pantallas estrechas o con letra grande pasan a dos filas */
+/* Una casilla por macro, de dos en dos para que quepa «186 / 320 g»; con letra grande, en
+   una columna */
 .hoy__macros {
   margin: 0;
   padding: 0;
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(max(8.5rem, 40%), 1fr));
   gap: 6px;
 }
 
@@ -346,14 +351,13 @@
   font-size: 1.125rem;
   line-height: 1.5rem;
   font-weight: 750;
-  white-space: nowrap;
 }
 
+/* Si no cabe en una línea, se parte antes de la barra y nunca entre la cifra y la unidad */
 .resumen-macro__meta {
-  font-size: var(--miga-texto-mini-tamano);
-  line-height: var(--miga-texto-mini-interlineado);
-  font-weight: var(--miga-texto-mini-peso);
+  font-weight: 600;
   color: var(--miga-color-texto-2);
+  white-space: nowrap;
 }
 
 .hoy__comidas {

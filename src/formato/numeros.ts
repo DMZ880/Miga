@@ -14,6 +14,7 @@ const fechaLarga = new Intl.DateTimeFormat(LOCALE, {
 const diaSemana = new Intl.DateTimeFormat(LOCALE, { weekday: 'long' })
 const diaMes = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'long' })
 const mes = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric' })
+const lista = new Intl.ListFormat(LOCALE, { type: 'conjunction' })
 const hora = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit' })
 
 /** Kilocalorías: siempre enteras. */
@@ -34,6 +35,11 @@ export function formatoEntero(valor: number): string {
 /** Proporción (0,41) como porcentaje con espacio: «41 %». */
 export function formatoPorcentaje(proporcion: number): string {
   return porcentaje.format(proporcion)
+}
+
+/** «edad, peso y altura». */
+export function formatoLista(elementos: readonly string[]): string {
+  return lista.format(elementos)
 }
 
 /** «Sábado, 19 de diciembre». */

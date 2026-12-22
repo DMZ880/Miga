@@ -16,7 +16,8 @@ export interface PropsResumenDia {
 
 /**
  * Resumen del día, dentro de la banda de «Hoy»: anillo de kcal frente al objetivo, kcal
- * restantes y una casilla por macro con su filo de color, que se llena según la meta.
+ * restantes y una casilla por macro («86 / 120 g») con su filo de color, que se llena según
+ * la meta.
  * Sin objetivo, solo lo consumido: kcal grandes y los gramos de cada macro.
  */
 export function ResumenDia({ perfil, total, etiqueta }: PropsResumenDia) {
@@ -92,11 +93,15 @@ function CasillaMacro({
       <span aria-hidden="true" className="resumen-macro__textos">
         <span className="resumen-macro__nombre">{textos.nutrientesCortos[macro]}</span>
         <span className="resumen-macro__valor cifras">
-          {formatoGramos(valor)} {textos.comun.g}
+          {meta === undefined ? (
+            `${formatoGramos(valor)} ${textos.comun.g}`
+          ) : (
+            <>
+              <span>{formatoGramos(valor)}</span>{' '}
+              <span className="resumen-macro__meta">{t.deMeta(formatoGramos(meta))}</span>
+            </>
+          )}
         </span>
-        {meta !== undefined && (
-          <span className="resumen-macro__meta cifras">{t.deMeta(formatoGramos(meta))}</span>
-        )}
       </span>
     </li>
   )

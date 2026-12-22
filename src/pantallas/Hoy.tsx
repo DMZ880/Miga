@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
 import type { Nutrientes } from '../../worker/src/analisis/contrato.ts'
 import type { Comida } from '../datos/almacen.ts'
-import { formatoFechaLarga } from '../formato/numeros.ts'
+import { formatoFechaLarga, formatoLista } from '../formato/numeros.ts'
 import { textos } from '../i18n/es.ts'
-import { metasDe, sugerir, type Perfil } from '../nutricion/objetivos.ts'
+import { datosQueFaltan, sugerir, type Perfil } from '../nutricion/objetivos.ts'
 import { saludo } from '../seguimiento/presentacion.ts'
 import { Boton } from '../ui/Boton.tsx'
 import { FilaComida } from '../ui/FilaComida.tsx'
@@ -43,8 +43,10 @@ export function Hoy({
 }: PropsHoy) {
   // Sin objetivo por falta de datos se invita a completarlos; por otros motivos, no se insiste
   const sugerencia = sugerir(perfil.objetivo, perfil.datos, perfil.situaciones)
-  const faltanDatos =
-    !metasDe(perfil) && (sugerencia.tipo === 'calculada' || sugerencia.motivo === 'faltanDatos')
+  const faltan =
+    sugerencia.tipo === 'ninguna' && sugerencia.motivo === 'faltanDatos'
+      ? datosQueFaltan(perfil.datos)
+      : []
   return (
     <Pantalla
       className="hoy"
@@ -78,10 +80,15 @@ export function Hoy({
         </header>
 
         <ResumenDia perfil={perfil} total={total} etiqueta={t.resumen} />
-        {faltanDatos && (
-          <Boton variante="texto" className="hoy__completar" onClick={onPerfil}>
-            {t.completarPerfil}
-          </Boton>
+        {faltan.length > 0 && (
+          <div className="hoy__faltan">
+            <p className="texto-compacto">
+              {t.faltanDatos(formatoLista(faltan.map((dato) => t.datosPerfil[dato])))}
+            </p>
+            <Boton variante="secundario" onClick={onPerfil}>
+              {t.completarPerfil}
+            </Boton>
+          </div>
         )}
       </div>
 
