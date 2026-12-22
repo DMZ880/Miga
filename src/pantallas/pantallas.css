@@ -509,13 +509,19 @@
   text-overflow: ellipsis;
 }
 
+.fila-comida__flecha {
+  flex: none;
+  margin-left: calc(-1 * var(--miga-espacio-2));
+  color: var(--miga-color-primario);
+}
+
 .fila-comida__kcal {
   font-size: var(--miga-texto-cuerpo-tamano);
   font-weight: 700;
   white-space: nowrap;
 }
 
-/* El plato que se va a añadir o eliminar, en su hoja de confirmación */
+/* El plato que se va a añadir, en su hoja de confirmación */
 
 .plato-resumen {
   display: flex;

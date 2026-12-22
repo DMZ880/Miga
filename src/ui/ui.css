@@ -347,6 +347,20 @@
   font-size: var(--miga-texto-cuerpo-compacto-tamano);
 }
 
+.boton--peligro {
+  color: var(--miga-color-error);
+}
+
+/* Confirmar que se elimina algo: relleno con el color de error */
+.boton--eliminar {
+  background: var(--miga-color-error);
+  color: var(--miga-color-sobre-primario);
+}
+
+.boton--eliminar:active:not(:disabled) {
+  background: color-mix(in srgb, var(--miga-color-error) 85%, var(--miga-color-texto));
+}
+
 .boton-icono {
   width: var(--miga-tactil-minimo);
   height: var(--miga-tactil-minimo);

@@ -587,13 +587,13 @@ function Miga({ servicios }: { servicios: Servicios }) {
     }
   }
 
-  const borrar = async (comida: Comida, desde: Vuelta) => {
+  const eliminar = async (comida: Comida, desde: Vuelta) => {
     setGuardando(true)
     setErrorGuardado(undefined)
     try {
       await almacen.borrarComida(comida.id)
       mostrarAviso({
-        mensaje: textos.avisos.borrada,
+        mensaje: textos.avisos.eliminada,
         deshacer: { tipo: 'restaurarComida', comida },
       })
       volverA(desde)
@@ -1007,7 +1007,7 @@ function Miga({ servicios }: { servicios: Servicios }) {
             }}
             onCambiarCuando={(cuando) => void cambiarCuando(comida, cuando, desde)}
             onFavorita={() => void alternarFavorito(comida)}
-            onBorrar={() => void borrar(comida, desde)}
+            onEliminar={() => void eliminar(comida, desde)}
             onCorregir={() => {
               editar(comida, desde)
             }}

@@ -103,9 +103,12 @@ export function Hoy({
       </div>
 
       <section aria-labelledby="titulo-comidas" className="hoy__comidas">
-        <h2 id="titulo-comidas" className="titular texto-titulo-3">
-          {t.comidas}
-        </h2>
+        <div>
+          <h2 id="titulo-comidas" className="titular texto-titulo-3">
+            {t.comidas}
+          </h2>
+          {comidas.length > 0 && <p className="texto-pequeno texto-secundario">{t.comidasAyuda}</p>}
+        </div>
         {comidas.length === 0 ? (
           <p className="hoy__vacio texto-secundario">{t.vacio}</p>
         ) : (

@@ -72,7 +72,7 @@ export const es = {
     resumen: (dia: string, hora: string) => `${dia} · ${hora}`,
     cambiar: 'Cambiar',
     listo: 'Listo',
-    guardar: 'Guardar cambios',
+    guardar: 'Guardar',
     dia: 'Día',
     dias: { hoy: 'Hoy', ayer: 'Ayer', otro: 'Otro día' },
     calendario: 'Elegir el día',
@@ -293,10 +293,15 @@ export const es = {
   detalle: {
     volver: 'Volver',
     favorita: 'Favorita',
-    borrar: 'Borrar comida',
     alimentos: (n: string) => `Alimentos (${n})`,
     corregir: 'Corregir',
     repetir: 'Repetir',
+    eliminar: 'Eliminar',
+    confirmar: {
+      titulo: '¿Eliminar esta comida?',
+      texto: (kcal: string, esHoy: boolean) =>
+        `Sus ${kcal} kcal y sus nutrientes se restarán de los totales de ${esHoy ? 'hoy' : 'ese día'}.`,
+    },
   },
   /** Confirmación antes de volver a añadir una comida o un favorito. */
   repetir: {
@@ -358,7 +363,7 @@ export const es = {
   },
   avisos: {
     anadidoA: (lugar: string) => `Añadido a ${lugar}`,
-    borrada: 'Comida borrada',
+    eliminada: 'Comida eliminada',
     favorito: 'Guardada en favoritos',
     quitadoFavorito: 'Quitada de favoritos',
     cambios: 'Cambios guardados',
@@ -391,6 +396,7 @@ export const es = {
     } satisfies Record<CampoNecesario, string>,
     completarPerfil: 'Completar mi perfil',
     comidas: 'Comidas de hoy',
+    comidasAyuda: 'Toca una comida para cambiarla o eliminarla.',
     vacio: 'Aún no has añadido nada hoy. Haz una foto a tu plato para empezar.',
     anadir: 'Añadir comida',
     escribir: 'Escribir',
@@ -518,7 +524,7 @@ export const es = {
   } satisfies Record<CodigoErrorCliente | 'configuracion', string>,
   datos: {
     noGuardado: 'No se ha podido guardar. Inténtalo de nuevo.',
-    noBorrado: 'No se ha podido borrar. Inténtalo de nuevo.',
+    noBorrado: 'No se ha podido eliminar. Inténtalo de nuevo.',
     noLeido: 'No se han podido leer tus datos guardados. Cierra y vuelve a abrir la app.',
   },
 } as const
