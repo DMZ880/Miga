@@ -43,12 +43,13 @@ export const es = {
     fibra: 'Fibra',
     azucares: 'Azúcares',
   } satisfies Record<keyof Nutrientes, string>,
-  /** Nombres cortos para las casillas estrechas del resumen de «Hoy». */
+  /** Nombres cortos para las casillas estrechas de «Hoy» y de los totales de un plato. */
   nutrientesCortos: {
     proteinas: 'Proteínas',
     carbohidratos: 'Hidratos',
     grasas: 'Grasas',
     fibra: 'Fibra',
+    azucares: 'Azúcares',
   },
   /** Iniciales para el resumen compacto de la corrección: «P 40 · C 80 · G 12 g». */
   iniciales: {

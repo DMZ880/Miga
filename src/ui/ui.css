@@ -172,6 +172,11 @@
   text-align: left;
 }
 
+/* «Recomendadas» con letra muy grande */
+.menu-lateral__opcion {
+  overflow-wrap: anywhere;
+}
+
 .menu-lateral__opcion:focus-visible {
   outline-offset: -3px;
 }
@@ -297,6 +302,11 @@
   transition:
     background-color var(--miga-duracion-rapida) var(--miga-curva),
     transform var(--miga-duracion-rapida) var(--miga-curva);
+}
+
+.boton svg,
+.aviso-emergente__mensaje svg {
+  flex: none;
 }
 
 .boton:active:not(:disabled) {
@@ -478,6 +488,24 @@
   opacity: 0.4;
 }
 
+/* Con letra muy grande el número pasa a su propia línea, encima de − y + */
+.paso-a-paso--grande {
+  container-type: inline-size;
+  flex-wrap: wrap;
+}
+
+.paso-a-paso--grande .paso-a-paso__valor {
+  flex: 1 1 0;
+}
+
+@container (max-width: 22ch) {
+  .paso-a-paso--grande .paso-a-paso__valor {
+    order: -1;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+  }
+}
+
 .paso-a-paso--grande .paso-a-paso__boton {
   width: 52px;
   height: 52px;
@@ -535,14 +563,15 @@
 
 /* Selector */
 
+/* Todas igual de anchas; si con letra grande no caben, pasan a otra línea */
 .selector {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
 .selector__opcion {
+  flex: 1 1 0;
   min-height: var(--miga-tactil-minimo);
   border-radius: var(--miga-radio-m);
   border: 1px solid var(--miga-color-borde);
@@ -561,15 +590,15 @@
 
 /* Muchas opciones cortas: tantas por fila como quepan */
 .selector--varias-filas {
-  grid-auto-flow: row;
-  grid-template-columns: repeat(auto-fill, minmax(5.75rem, 1fr));
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(5.75rem, 9ch)), 1fr));
 }
 
 /* Hora: horas y minutos, uno al lado del otro (uno debajo del otro con letra grande) */
 
 .hora {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(9rem, 14ch)), 1fr));
   gap: var(--miga-espacio-3) var(--miga-espacio-2);
 }
 
@@ -715,9 +744,10 @@
   background: var(--miga-color-texto);
   color: var(--miga-color-fondo);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--miga-espacio-3);
+  justify-content: flex-end;
+  gap: 0 var(--miga-espacio-3);
   padding: 4px 8px 4px 16px;
   box-shadow: 0 10px 30px color-mix(in srgb, var(--miga-color-camara) 25%, transparent);
   font-size: var(--miga-texto-cuerpo-compacto-tamano);
@@ -726,6 +756,7 @@
 }
 
 .aviso-emergente__mensaje {
+  flex: 1 1 0;
   display: flex;
   align-items: center;
   gap: 10px;

@@ -41,8 +41,10 @@
   line-height: 1.625rem;
 }
 
+/* Con letra muy grande los botones pasan a dos líneas (también en «Hoy») */
 .pie-doble {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
@@ -314,7 +316,6 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  min-width: 0;
 }
 
 .hoy__restantes-texto {
@@ -404,15 +405,17 @@
 
 .hoy__acciones {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--miga-espacio-2);
 }
 
+/* «Añadir comida» se lleva todo el ancho que sobra; en su propia línea, «Escribir» también */
 .hoy__anadir {
-  flex: 1 1 auto;
+  flex: 1000 1 0;
 }
 
 .hoy__escribir {
-  flex: none;
+  flex: 1 1 auto;
   padding-inline: 18px;
 }
 
@@ -525,12 +528,13 @@
 
 .plato-resumen {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--miga-espacio-3);
 }
 
 .plato-resumen__nombre {
-  flex: 1 1 auto;
+  flex: 1 1 8ch;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -1000,7 +1004,7 @@
 .casillas-macros {
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(6rem, 9ch)), 1fr));
   gap: var(--miga-espacio-2);
 }
 
@@ -1204,6 +1208,7 @@
 
 .anadir-ingrediente__botones {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--miga-espacio-2);
 }
