@@ -13,7 +13,12 @@ import {
 } from './datos/almacen.ts'
 import { GestorCopia, observarCambios, type EstadoNube } from './copia/gestor.ts'
 import { claveDia } from './datos/fechas.ts'
-import { borradorDeAnalisis, comidaDeBorrador, restablecer } from './flujo/borrador.ts'
+import {
+  borradorDeAnalisis,
+  comidaDeBorrador,
+  peticionDeEntrada,
+  restablecer,
+} from './flujo/borrador.ts'
 import { moverComida, type Cuando } from './flujo/cuando.ts'
 import type { Borrador, Entrada } from './flujo/tipos.ts'
 import { textos } from './i18n/es.ts'
@@ -343,9 +348,7 @@ function Miga({ servicios }: { servicios: Servicios }) {
       analisisEnCurso.current = control
       const momento = new Date()
       setVista({ nombre: 'analizando', entrada })
-      const peticion: PeticionAnalisis =
-        entrada.tipo === 'texto' ? { texto: entrada.texto } : { imagen: entrada.foto.imagen }
-      const resultado = await pedirAnalisis(peticion, control.signal)
+      const resultado = await pedirAnalisis(peticionDeEntrada(entrada), control.signal)
       if (control.signal.aborted) return
       analisisEnCurso.current = null
       if (!resultado.ok) {
@@ -785,7 +788,8 @@ function Miga({ servicios }: { servicios: Servicios }) {
       }}
     />
   )
-  const aFoto = (foto: FotoPreparada) => void analizar({ tipo: 'foto', foto })
+  const aFoto = (foto: FotoPreparada, nota: string) =>
+    void analizar({ tipo: 'foto', foto, ...(nota ? { nota } : {}) })
 
   const pintarVista = () => {
     switch (vista.nombre) {

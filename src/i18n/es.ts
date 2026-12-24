@@ -456,6 +456,16 @@ export const es = {
     camaraSistema: 'Usar la cámara del sistema',
     reintentar: 'Volver a intentarlo',
     fotoNoValida: 'No se ha podido leer esa foto. Prueba con otra.',
+    nota: {
+      anadir: 'Añadir una nota a la foto',
+      cambiar: 'Cambiar la nota de la foto',
+      titulo: 'Nota para la foto',
+      etiqueta: '¿Qué no se ve en la foto?',
+      ejemplo: 'Por ejemplo: con dos cucharadas de aceite',
+      ayuda: 'Aceite, salsas, ingredientes o cantidades. Es opcional.',
+      listo: 'Listo',
+      puesta: (nota: string) => `Nota: ${nota}`,
+    },
   },
   analizando: {
     tituloFoto: 'Analizando tu plato…',
@@ -479,6 +489,7 @@ export const es = {
     totales: 'Totales',
     alimentos: (n: string) => `Alimentos detectados (${n})`,
     aproximadamente: (gramos: string) => `≈ ${gramos} g`,
+    revisar: 'Revísalo: sus cifras no cuadraban',
     platoSinNombre: 'Comida',
     fotoDelPlato: 'Foto del plato',
     sinAlimentos: {

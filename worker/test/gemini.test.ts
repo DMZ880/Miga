@@ -79,6 +79,18 @@ describe('ProveedorGemini', () => {
     })
   })
 
+  it('añade la nota de la persona a la petición de la foto', async () => {
+    const { fetch, proveedor } = proveedorCon(Response.json(interaccion(JSON.stringify(ANALISIS))))
+
+    await proveedor.analizarImagen({ tipo: 'image/jpeg', datos: '/9j/4AAQ' }, 'con 20 g de aceite')
+
+    const cuerpo = JSON.parse(fetch.mock.calls[0]?.[1]?.body as string) as {
+      input: { text?: string }[]
+    }
+    expect(cuerpo.input[0]?.text).toContain(PETICION_FOTO)
+    expect(cuerpo.input[0]?.text).toContain('«con 20 g de aceite»')
+  })
+
   it('la clave no viaja en la URL', async () => {
     const { fetch, proveedor } = proveedorCon(Response.json(interaccion(JSON.stringify(ANALISIS))))
     await proveedor.analizarTexto('pan')

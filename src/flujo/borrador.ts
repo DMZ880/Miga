@@ -1,8 +1,15 @@
-import type { Analisis } from '../../worker/src/analisis/contrato.ts'
+import type { Analisis, PeticionAnalisis } from '../../worker/src/analisis/contrato.ts'
 import type { Comida } from '../datos/almacen.ts'
 import { aGuardar, crearBorrador, totales } from '../nutricion/correccion.ts'
 import { camposCuando, cuandoAhora } from './cuando.ts'
 import type { Borrador, Entrada } from './tipos.ts'
+
+/** Lo que se envía al Worker para analizar una entrada. */
+export function peticionDeEntrada(entrada: Entrada): PeticionAnalisis {
+  if (entrada.tipo === 'texto') return { texto: entrada.texto }
+  const { foto, nota } = entrada
+  return { imagen: foto.imagen, ...(nota ? { nota } : {}) }
+}
 
 /** Borrador nuevo a partir de la respuesta de la IA. */
 export function borradorDeAnalisis(entrada: Entrada, analisis: Analisis, fecha: Date): Borrador {

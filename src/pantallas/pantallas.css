@@ -626,8 +626,14 @@
   justify-content: center;
 }
 
-.camara__lateral--vacio {
-  visibility: hidden;
+.camara__nota {
+  max-width: 24rem;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  text-align: center;
 }
 
 .camara__disparador {
@@ -701,6 +707,11 @@
   font-size: 1.25rem;
   line-height: 1.75rem;
   font-weight: 500;
+}
+
+/* La nota de la foto: la imagen se come el hueco de debajo */
+.analizando__foto + .analizando__texto {
+  margin-top: var(--miga-espacio-5);
 }
 
 .analizando__progreso {
@@ -903,6 +914,11 @@
 .lista-alimentos__nombre {
   font-size: var(--miga-texto-cuerpo-compacto-tamano);
   line-height: var(--miga-texto-cuerpo-compacto-interlineado);
+  font-weight: 600;
+}
+
+.alimento-dudoso {
+  color: var(--miga-color-error);
   font-weight: 600;
 }
 

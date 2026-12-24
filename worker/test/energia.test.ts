@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { kcalDesdeMacros } from './energia.ts'
+import { kcalDesdeMacros } from '../src/analisis/energia.ts'
 
 describe('kcalDesdeMacros', () => {
   it('aplica 4 kcal/g a proteínas y carbohidratos y 9 kcal/g a grasas', () => {

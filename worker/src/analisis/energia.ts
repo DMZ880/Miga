@@ -17,7 +17,8 @@ export const KCAL_POR_GRAMO = {
  * Sirve para contrastar las calorías que estime la IA con sus propios macros.
  */
 export function kcalDesdeMacros(macros: Macros): number {
-  for (const [nombre, gramos] of Object.entries(macros)) {
+  for (const nombre of ['proteinas', 'carbohidratos', 'grasas'] as const) {
+    const gramos = macros[nombre]
     if (!Number.isFinite(gramos) || gramos < 0) {
       throw new RangeError(`Cantidad no válida de ${nombre}: ${String(gramos)}`)
     }

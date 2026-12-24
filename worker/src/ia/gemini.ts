@@ -4,7 +4,7 @@ import {
   IANoDisponibleError,
   IASaturadaError,
   INSTRUCCIONES_NUTRICION,
-  PETICION_FOTO,
+  peticionFoto,
   type ProveedorIA,
 } from './proveedor.ts'
 
@@ -70,9 +70,9 @@ export class ProveedorGemini implements ProveedorIA {
     return this.interactuar(descripcion)
   }
 
-  analizarImagen({ tipo, datos }: ImagenComida): Promise<Analisis> {
+  analizarImagen({ tipo, datos }: ImagenComida, nota?: string): Promise<Analisis> {
     return this.interactuar([
-      { type: 'text', text: PETICION_FOTO },
+      { type: 'text', text: peticionFoto(nota) },
       { type: 'image', mime_type: tipo, data: datos },
     ])
   }

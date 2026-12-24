@@ -208,10 +208,10 @@ En Historial y Progreso, al cambiar de periodo el contenido **se desliza hacia e
 1. **Bienvenida:** el logo, qué hace la app, «Empezar», «Ya usaba Miga: recuperar mi copia» (solo si la copia está configurada; si la copia trae perfil, va directo a «Hoy») y el aviso de valores aproximados.
 2. **Perfil y objetivos:** perder, mantener o ganar peso (ajusta la sugerencia de kcal), calorías y proteína diarias. Después de «¿Cómo se calcula?», el modo claro u oscuro. Fuera de la primera vez, también la sección «Copia en la nube»: «Activar con Google» o, ya conectada, la cuenta, la última copia, «Hacer copia ahora», «Desconectar» y «Borrar la copia de la nube» (en `error`, con confirmación en la propia sección).
 3. **Hoy:** saludo, fecha y pestaña del menú; la banda con el anillo de kcal, los macros, el aviso si faltan datos en el perfil y los análisis con IA que quedan hoy; las comidas del día sobre el fondo; «Añadir comida» (cámara) y «Escribir».
-4. **Cámara:** siempre oscura, guía de encuadre, cambio a «Escribir», galería y repetir favorito. Al disparar empieza el análisis.
+4. **Cámara:** siempre oscura, guía de encuadre, cambio a «Escribir», galería y una nota opcional (lápiz a la derecha del disparador) para contar lo que no se ve, como el aceite. Al disparar empieza el análisis.
 5. **Analizando:** estado automático, sin toques.
 6. **Describir con texto:** campo de texto, recientes y favoritos. Un favorito no gasta análisis y se confirma antes de añadirlo.
-7. **Resultado:** plato, confianza, cuándo se comió (día, hora y tipo), aviso, kcal, proteínas, carbohidratos, grasas, fibra y azúcares, alimentos con su cantidad, «Corregir» y «Guardar».
+7. **Resultado:** plato, confianza, cuándo se comió (día, hora y tipo), aviso, kcal, proteínas, carbohidratos, grasas, fibra y azúcares, alimentos con su cantidad (en `error`, «Revísalo: sus cifras no cuadraban» si el servidor lo ha marcado), «Corregir» y «Guardar».
 8. **Corrección manual:** cambiar gramos, quitar alimentos y añadir ingredientes, con los totales al momento.
 9. **Hoy tras guardar:** la comida nueva y el aviso «Guardado en Comida · Deshacer».
 10. **Historial:** semanas con ← → o deslizando, el gráfico de kcal de la semana con «Ver progreso», días desplegables (kcal frente al objetivo, número de comidas y «quedan X kcal», «objetivo cumplido» si queda a menos de un 5 %, o «X kcal por debajo / por encima») y «Repetir» en cada comida.

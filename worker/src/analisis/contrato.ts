@@ -21,6 +21,8 @@ export interface Alimento extends Nutrientes {
   cantidad: string
   /** Peso estimado en gramos. */
   gramos: number
+  /** Sus cifras no cuadraban entre sí. Lo pone el Worker, no la IA, y no se guarda. */
+  revisar?: true
 }
 
 /** Lo que devuelve el proveedor de IA, ya validado. */
@@ -102,5 +104,8 @@ export interface ImagenComida {
   datos: string
 }
 
-/** Cuerpo de POST /analizar: una descripción escrita o una foto. */
-export type PeticionAnalisis = { texto: string } | { imagen: ImagenComida }
+/** Longitud máxima de la nota que puede acompañar a una foto. */
+export const NOTA_MAX = 200
+
+/** Cuerpo de POST /analizar: una descripción escrita o una foto, con una nota opcional. */
+export type PeticionAnalisis = { texto: string } | { imagen: ImagenComida; nota?: string }

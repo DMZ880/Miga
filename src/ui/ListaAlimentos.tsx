@@ -27,6 +27,9 @@ export function ListaAlimentos({ titulo, alimentos }: PropsListaAlimentos) {
                   ? ` · ${alimento.cantidad}`
                   : ''}
               </span>
+              {alimento.revisar && (
+                <span className="texto-pequeno alimento-dudoso">{t.revisar}</span>
+              )}
             </span>
             <span className="lista-alimentos__kcal cifras">
               {formatoKcal(alimento.kcal)} {textos.comun.kcal}

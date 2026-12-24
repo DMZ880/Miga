@@ -13,7 +13,10 @@ export function Analizando({ entrada, onCancelar }: { entrada: Entrada; onCancel
     >
       <div className="analizando" role="status" aria-live="polite">
         {entrada.tipo === 'foto' ? (
-          <img src={entrada.foto.vistaPrevia} alt="" className="analizando__foto" />
+          <>
+            <img src={entrada.foto.vistaPrevia} alt="" className="analizando__foto" />
+            {entrada.nota && <blockquote className="analizando__texto">{entrada.nota}</blockquote>}
+          </>
         ) : (
           <blockquote className="analizando__texto">{entrada.texto}</blockquote>
         )}

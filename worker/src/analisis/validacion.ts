@@ -1,3 +1,4 @@
+import { comprobarCoherencia } from './coherencia.ts'
 import {
   NIVELES_CONFIANZA,
   type Alimento,
@@ -110,7 +111,7 @@ function validarAlimento(valor: unknown, indice: number): Alimento {
   const gramos = cantidad(valor, 'gramos', ruta, MAX_GRAMOS)
   const kcal = cantidad(valor, 'kcal', ruta, MAX_KCAL)
   const macro = (campo: string) => redondear(cantidad(valor, campo, ruta, MAX_GRAMOS), 1)
-  return {
+  return comprobarCoherencia({
     nombre: texto(valor, 'nombre', ruta),
     cantidad: texto(valor, 'cantidad', ruta),
     gramos: redondear(gramos, 0),
@@ -120,7 +121,7 @@ function validarAlimento(valor: unknown, indice: number): Alimento {
     grasas: macro('grasas'),
     fibra: macro('fibra'),
     azucares: macro('azucares'),
-  }
+  })
 }
 
 function esConfianza(valor: unknown): valor is Confianza {
@@ -138,7 +139,8 @@ function platoDeAlimentos(alimentos: readonly Alimento[]): string {
 
 /**
  * Comprueba que un valor desconocido (el JSON de la IA) cumple el contrato y lo normaliza:
- * recorta textos, redondea cifras y descarta campos de más.
+ * recorta textos, redondea cifras, descarta campos de más y contrasta las cifras entre sí.
+ * Si las de algún alimento no cuadran, la confianza pasa a ser baja diga lo que diga la IA.
  */
 export function validarAnalisis(valor: unknown): Analisis {
   if (!esObjeto(valor)) {
@@ -161,7 +163,8 @@ export function validarAnalisis(valor: unknown): Analisis {
       : typeof plato === 'string' && plato.trim() !== ''
         ? plato.trim().slice(0, MAX_TEXTO)
         : platoDeAlimentos(validados)
-  return { plato: nombre, alimentos: validados, confianza }
+  const dudoso = validados.some((alimento) => alimento.revisar)
+  return { plato: nombre, alimentos: validados, confianza: dudoso ? 'baja' : confianza }
 }
 
 /** Suma los nutrientes de todos los alimentos. */

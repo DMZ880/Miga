@@ -107,6 +107,9 @@ export function Correccion({
                     }}
                   />
                 </div>
+                {alimento.revisar && (
+                  <span className="texto-pequeno alimento-dudoso">{textos.resultado.revisar}</span>
+                )}
                 <div className="fila-correccion__gramos">
                   <PasoAPaso
                     valor={alimento.gramos}
