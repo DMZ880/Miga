@@ -10,6 +10,7 @@ import { Cabecera } from '../ui/Cabecera.tsx'
 import { FilaComida } from '../ui/FilaComida.tsx'
 import { Pantalla } from '../ui/Pantalla.tsx'
 import { ResumenDia } from '../ui/ResumenDia.tsx'
+import { Seccion } from '../ui/Seccion.tsx'
 
 const t = textos.dia
 
@@ -45,7 +46,6 @@ export function Dia({
   const esHoy = dia >= claveDia(hoy)
   return (
     <Pantalla
-      className="dia"
       aviso={aviso}
       cabecera={
         <Cabecera
@@ -73,16 +73,15 @@ export function Dia({
         />
       }
     >
-      <h1 className="titular texto-titulo-1" aria-live="polite">
+      <h1 className="titular texto-titulo-1 encabezado" aria-live="polite">
         {formatoFechaLarga(fechaDeClave(dia))}
       </h1>
-      <ResumenDia perfil={perfil} total={totalDelDia(lista)} etiqueta={t.resumen} />
-      <section aria-labelledby="titulo-comidas-dia" className="hoy__comidas" aria-busy={!comidas}>
-        <h2 id="titulo-comidas-dia" className="titular texto-titulo-3">
-          {t.comidas}
-        </h2>
+      <div className="banda">
+        <ResumenDia perfil={perfil} total={totalDelDia(lista)} etiqueta={t.resumen} />
+      </div>
+      <Seccion titulo={t.comidas} cargando={!comidas}>
         {comidas && lista.length === 0 ? (
-          <p className="hoy__vacio texto-secundario">{t.vacio}</p>
+          <p className="texto-secundario">{t.vacio}</p>
         ) : (
           <ul className="lista-comidas">
             {lista.map((comida) => (
@@ -103,7 +102,7 @@ export function Dia({
             ))}
           </ul>
         )}
-      </section>
+      </Seccion>
     </Pantalla>
   )
 }

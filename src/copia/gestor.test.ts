@@ -150,17 +150,19 @@ describe('gestor de la copia', () => {
 
     estado.fallarSubida = true
     await observado.guardarComida(comidaDePrueba('a', '2026-12-20T09:00:00Z'))
-    await esperar()
-    expect(g.actual).toMatchObject({ fase: 'error' })
+    await vi.waitFor(() => {
+      expect(g.actual).toMatchObject({ fase: 'error' })
+    })
     expect((await almacen.leerEstadoCopia()).pendiente).toBe(true)
 
     // Al volver a abrir la app se sube lo pendiente
     estado.fallarSubida = false
     const { g: otraVez } = gestor(servicios, almacen)
     await otraVez.iniciar()
-    await esperar()
+    await vi.waitFor(() => {
+      expect(otraVez.actual).toMatchObject({ fase: 'al-dia' })
+    })
     expect(subidas).toHaveLength(1)
-    expect(otraVez.actual).toMatchObject({ fase: 'al-dia' })
     expect((await almacen.leerEstadoCopia()).pendiente).toBe(false)
   })
 

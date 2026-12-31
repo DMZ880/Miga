@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useState, type CSSProperties } from 'react'
 import { formatoEntero } from '../formato/numeros.ts'
 
 export interface PropsPasoAPaso {
@@ -21,7 +21,7 @@ export interface PropsPasoAPaso {
   max?: number
 }
 
-/** − valor + con botones redondos. Escribir el número a mano es opcional. */
+/** La cifra sobre su línea y, a la derecha, − y +. Escribirla a mano es opcional. */
 export function PasoAPaso({
   valor,
   unidad,
@@ -46,8 +46,44 @@ export function PasoAPaso({
     if (texto.trim() !== '' && Number.isFinite(numero)) onCambiar?.(numero)
   }
 
+  const texto = escrito ?? String(valor).padStart(cifras, '0')
+  const numero = onCambiar ? (
+    <span className="paso-a-paso__valor">
+      <input
+        id={id}
+        className="paso-a-paso__campo cifras"
+        inputMode="numeric"
+        aria-label={etiqueta}
+        value={texto}
+        onChange={(evento) => {
+          setEscrito(evento.target.value)
+          if (alMomento) aplicar(evento.target.value)
+        }}
+        onBlur={() => {
+          if (escrito !== null && !alMomento) aplicar(escrito)
+          setEscrito(null)
+        }}
+        onKeyDown={(evento) => {
+          if (evento.key === 'Enter') evento.currentTarget.blur()
+        }}
+        onFocus={(evento) => {
+          evento.currentTarget.select()
+        }}
+        style={{ '--cifras': texto.length } as CSSProperties}
+        {...(min !== undefined ? { min } : {})}
+        {...(max !== undefined ? { max } : {})}
+      />
+      <span className="paso-a-paso__unidad">{unidad}</span>
+    </span>
+  ) : (
+    <output className="paso-a-paso__valor cifras" aria-label={etiqueta}>
+      {formatoEntero(valor)} <span className="paso-a-paso__unidad">{unidad}</span>
+    </output>
+  )
+
   return (
     <div className={`paso-a-paso paso-a-paso--${tamano}`}>
+      {numero}
       <button
         type="button"
         className="paso-a-paso__boton"
@@ -57,38 +93,6 @@ export function PasoAPaso({
       >
         −
       </button>
-      {onCambiar ? (
-        <span className="paso-a-paso__valor">
-          <input
-            id={id}
-            className="paso-a-paso__campo cifras"
-            inputMode="numeric"
-            aria-label={etiqueta}
-            value={escrito ?? String(valor).padStart(cifras, '0')}
-            onChange={(evento) => {
-              setEscrito(evento.target.value)
-              if (alMomento) aplicar(evento.target.value)
-            }}
-            onBlur={() => {
-              if (escrito !== null && !alMomento) aplicar(escrito)
-              setEscrito(null)
-            }}
-            onKeyDown={(evento) => {
-              if (evento.key === 'Enter') evento.currentTarget.blur()
-            }}
-            onFocus={(evento) => {
-              evento.currentTarget.select()
-            }}
-            {...(min !== undefined ? { min } : {})}
-            {...(max !== undefined ? { max } : {})}
-          />
-          <span className="paso-a-paso__unidad">{unidad}</span>
-        </span>
-      ) : (
-        <output className="paso-a-paso__valor cifras" aria-label={etiqueta}>
-          {formatoEntero(valor)} <span className="paso-a-paso__unidad">{unidad}</span>
-        </output>
-      )}
       <button
         type="button"
         className="paso-a-paso__boton"

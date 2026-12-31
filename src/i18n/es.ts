@@ -43,7 +43,7 @@ export const es = {
     fibra: 'Fibra',
     azucares: 'Azúcares',
   } satisfies Record<keyof Nutrientes, string>,
-  /** Nombres cortos para las casillas estrechas de «Hoy» y de los totales de un plato. */
+  /** Nombres cortos para las columnas estrechas de «Hoy» y de los totales de un plato. */
   nutrientesCortos: {
     proteinas: 'Proteínas',
     carbohidratos: 'Hidratos',
@@ -216,6 +216,11 @@ export const es = {
     noGuardado: 'Aún no se ha guardado: corrige el dato marcado o déjalo vacío.',
     guardarEmpezar: 'Guardar y empezar',
     guardar: 'Guardar',
+  },
+  apariencia: {
+    titulo: 'Modo claro u oscuro',
+    opciones: { sistema: 'Automático', claro: 'Claro', oscuro: 'Oscuro' },
+    ayuda: 'Se aplica al momento. «Automático» usa el mismo modo que tu móvil.',
   },
   navegacion: {
     etiqueta: 'Principal',
@@ -451,6 +456,16 @@ export const es = {
     camaraSistema: 'Usar la cámara del sistema',
     reintentar: 'Volver a intentarlo',
     fotoNoValida: 'No se ha podido leer esa foto. Prueba con otra.',
+    nota: {
+      anadir: 'Añadir una nota a la foto',
+      cambiar: 'Cambiar la nota de la foto',
+      titulo: 'Nota para la foto',
+      etiqueta: '¿Qué no se ve en la foto?',
+      ejemplo: 'Por ejemplo: con dos cucharadas de aceite',
+      ayuda: 'Aceite, salsas, ingredientes o cantidades. Es opcional.',
+      listo: 'Listo',
+      puesta: (nota: string) => `Nota: ${nota}`,
+    },
   },
   analizando: {
     tituloFoto: 'Analizando tu plato…',
@@ -474,6 +489,7 @@ export const es = {
     totales: 'Totales',
     alimentos: (n: string) => `Alimentos detectados (${n})`,
     aproximadamente: (gramos: string) => `≈ ${gramos} g`,
+    revisar: 'Revísalo: sus cifras no cuadraban',
     platoSinNombre: 'Comida',
     fotoDelPlato: 'Foto del plato',
     sinAlimentos: {

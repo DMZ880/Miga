@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest'
 import { claveDia } from '../datos/fechas.ts'
 import type { Perfil } from '../nutricion/objetivos.ts'
 import { fechaDeClave } from './dias.ts'
-import { desplazarPeriodo, progresoDe, rangoDe, techoGrafico } from './progreso.ts'
+import {
+  desplazarPeriodo,
+  periodoDeClave,
+  progresoDe,
+  rangoDe,
+  techoGrafico,
+  ventanaDe,
+} from './progreso.ts'
 import { comidaDePrueba } from './prueba.ts'
 
 const perfil: Perfil = { objetivo: 'mantener', kcalObjetivo: 2000, proteinaObjetivo: 150 }
@@ -133,5 +140,36 @@ describe('escala del gráfico', () => {
     expect(techoGrafico([3120], 2000)).toBe(3200)
     expect(techoGrafico([], 0)).toBe(100)
     expect(techoGrafico([1830])).toBe(1900)
+  })
+})
+
+describe('periodo que se ve y sus vecinos', () => {
+  const hoy = fechaDeClave('2026-12-22')
+
+  it('tiene anterior y siguiente, también al cambiar de año', () => {
+    expect(ventanaDe('semana', '2026-12-07', hoy)).toEqual({
+      anterior: 'semana:2026-11-30',
+      actual: 'semana:2026-12-07',
+      siguiente: 'semana:2026-12-14',
+    })
+    expect(ventanaDe('mes', '2026-01-01', hoy)).toEqual({
+      anterior: 'mes:2025-12-01',
+      actual: 'mes:2026-01-01',
+      siguiente: 'mes:2026-02-01',
+    })
+  })
+
+  it('no pasa de la semana ni del mes actual', () => {
+    expect(ventanaDe('semana', '2026-12-21', hoy).siguiente).toBeUndefined()
+    expect(ventanaDe('semana', '2026-12-14', hoy).siguiente).toBe('semana:2026-12-21')
+    expect(ventanaDe('mes', '2026-12-01', hoy).siguiente).toBeUndefined()
+  })
+
+  it('de la clave se saca el periodo entero', () => {
+    expect(periodoDeClave('mes:2026-02-01')).toEqual({
+      periodo: 'mes',
+      rango: rangoDe('mes', fechaDeClave('2026-02-10')),
+    })
+    expect(periodoDeClave('semana:2026-12-14').rango.hasta).toBe('2026-12-20')
   })
 })

@@ -34,6 +34,36 @@ export function desplazarPeriodo(periodo: Periodo, desde: string, desplazamiento
     : new Date(fecha.getFullYear(), fecha.getMonth() + desplazamiento, 1, 12)
 }
 
+/** Identifica un periodo: «semana:2026-12-14». Dentro del mismo tipo, el orden es el del tiempo. */
+export function clavePeriodo(periodo: Periodo, inicio: string): string {
+  return `${periodo}:${inicio}`
+}
+
+export function periodoDeClave(clave: string): { periodo: Periodo; rango: Rango } {
+  const [tipo, inicio = ''] = clave.split(':')
+  const periodo = tipo === 'mes' ? 'mes' : 'semana'
+  return { periodo, rango: rangoDe(periodo, fechaDeClave(inicio)) }
+}
+
+export interface Ventana {
+  anterior: string
+  actual: string
+  /** Sin él, el periodo que se ve es el actual: más allá no hay nada. */
+  siguiente: string | undefined
+}
+
+/** Claves del periodo que se ve y de sus vecinos, a los que se puede pasar. */
+export function ventanaDe(periodo: Periodo, inicio: string, hoy: Date): Ventana {
+  const vecino = (desplazamiento: number) =>
+    clavePeriodo(periodo, claveDia(desplazarPeriodo(periodo, inicio, desplazamiento)))
+  const esActual = rangoDe(periodo, fechaDeClave(inicio)).hasta >= claveDia(hoy)
+  return {
+    anterior: vecino(-1),
+    actual: clavePeriodo(periodo, inicio),
+    siguiente: esActual ? undefined : vecino(1),
+  }
+}
+
 export interface DiaProgreso {
   dia: string
   kcal: number

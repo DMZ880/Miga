@@ -37,7 +37,7 @@ export function FilaComida({
             {comida.miniatura ? (
               <img src={comida.miniatura} alt="" className="fila-comida__miniatura" />
             ) : (
-              <Icono nombre="comida" tamano={20} />
+              <Icono nombre="comida" tamano={28} />
             )}
           </span>
         )}

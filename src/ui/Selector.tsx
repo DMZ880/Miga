@@ -14,7 +14,7 @@ export interface PropsSelector<T extends string> {
   className?: string
 }
 
-/** Opciones excluyentes: la elegida va con fondo primario suave y borde primario de 2 px. */
+/** Opciones excluyentes sobre una línea: la elegida lleva debajo un filo de corteza. */
 export function Selector<T extends string>({
   opciones,
   seleccionado,

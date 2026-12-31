@@ -5,8 +5,8 @@ import { textos } from '../i18n/es.ts'
 import type { Sugerencia } from '../seguimiento/repetidas.ts'
 import { BotonIcono } from '../ui/Boton.tsx'
 import { Icono } from '../ui/Icono.tsx'
-import { MenuLateral, type Seccion } from '../ui/MenuLateral.tsx'
 import { Pantalla } from '../ui/Pantalla.tsx'
+import { Seccion } from '../ui/Seccion.tsx'
 
 const t = textos.favoritos
 
@@ -19,7 +19,6 @@ export interface PropsFavoritos {
   onAnadir: (plantilla: Plantilla) => void
   onQuitarFavorito: (favorito: Favorito) => void
   onMarcarFavorito: (plantilla: Plantilla) => void
-  onIr: (seccion: Seccion) => void
 }
 
 interface PropsFila {
@@ -46,7 +45,7 @@ function FilaRepetible({ plantilla, detalle, favorita, ocupado, onAnadir, onFavo
           {plantilla.miniatura ? (
             <img src={plantilla.miniatura} alt="" className="fila-comida__miniatura" />
           ) : (
-            <Icono nombre="comida" tamano={20} />
+            <Icono nombre="comida" tamano={28} />
           )}
         </span>
         <span className="fila-comida__textos">
@@ -63,7 +62,7 @@ function FilaRepetible({ plantilla, detalle, favorita, ocupado, onAnadir, onFavo
       <BotonIcono
         icono="favoritos"
         relleno={favorita}
-        className={favorita ? 'detalle__favorita detalle__favorita--activa' : 'detalle__favorita'}
+        className={favorita ? 'favorita--activa' : ''}
         aria-label={favorita ? t.quitar(plantilla.plato) : t.marcar(plantilla.plato)}
         disabled={ocupado}
         onClick={onFavorita}
@@ -80,24 +79,17 @@ export function Favoritos({
   onAnadir,
   onQuitarFavorito,
   onMarcarFavorito,
-  onIr,
 }: PropsFavoritos) {
   return (
     <Pantalla className="favoritos" aviso={aviso}>
-      <header className="encabezado favoritos__cabecera">
-        <div className="titulo-con-menu">
-          <h1 className="titular texto-titulo-1">{t.titulo}</h1>
-          <MenuLateral activa="favoritos" onIr={onIr} />
-        </div>
+      <header className="encabezado">
+        <h1 className="titular texto-titulo-1 junto-a-pestana">{t.titulo}</h1>
         <p className="texto-secundario">{t.subtitulo}</p>
       </header>
 
-      <section aria-labelledby="titulo-favoritos" className="hoy__comidas">
-        <h2 id="titulo-favoritos" className="titular texto-titulo-3">
-          {t.tuyos}
-        </h2>
+      <Seccion titulo={t.tuyos}>
         {favoritos.length === 0 ? (
-          <p className="hoy__vacio texto-secundario">{t.vacio}</p>
+          <p className="texto-secundario">{t.vacio}</p>
         ) : (
           <ul className="lista-comidas">
             {favoritos.map((favorito) => (
@@ -116,21 +108,11 @@ export function Favoritos({
             ))}
           </ul>
         )}
-      </section>
+      </Seccion>
 
-      <section
-        aria-labelledby="titulo-sugerencias"
-        className="hoy__comidas"
-        aria-busy={!sugerencias}
-      >
-        <div>
-          <h2 id="titulo-sugerencias" className="titular texto-titulo-3">
-            {t.sugerencias}
-          </h2>
-          <p className="texto-pequeno texto-secundario">{t.sugerenciasAyuda}</p>
-        </div>
+      <Seccion titulo={t.sugerencias} ayuda={t.sugerenciasAyuda} cargando={!sugerencias}>
         {sugerencias?.length === 0 ? (
-          <p className="hoy__vacio texto-secundario">{t.sinSugerencias}</p>
+          <p className="texto-secundario">{t.sinSugerencias}</p>
         ) : (
           <ul className="lista-comidas">
             {(sugerencias ?? []).map(({ comida, veces }) => (
@@ -150,7 +132,7 @@ export function Favoritos({
             ))}
           </ul>
         )}
-      </section>
+      </Seccion>
     </Pantalla>
   )
 }

@@ -5,8 +5,9 @@ import { formatoEntero } from '../formato/numeros.ts'
 import { textos } from '../i18n/es.ts'
 import { Boton } from '../ui/Boton.tsx'
 import { Cabecera } from '../ui/Cabecera.tsx'
-import { Icono } from '../ui/Icono.tsx'
 import { Pantalla } from '../ui/Pantalla.tsx'
+import { Seccion } from '../ui/Seccion.tsx'
+import { SelectorModo } from '../ui/SelectorModo.tsx'
 
 const t = textos.texto
 
@@ -48,16 +49,7 @@ export function Texto({
         <Cabecera
           onVolver={onVolver}
           etiquetaVolver={textos.comun.volver}
-          derecha={
-            <div role="group" aria-label={textos.camara.modo} className="modo">
-              <button type="button" className="modo__opcion" onClick={onFoto}>
-                {textos.camara.foto}
-              </button>
-              <span className="modo__opcion" aria-current="true">
-                {textos.camara.escribir}
-              </span>
-            </div>
-          }
+          derecha={<SelectorModo modo="escribir" onCambiar={onFoto} />}
         />
       }
       pie={
@@ -74,13 +66,13 @@ export function Texto({
       }
     >
       <form id={ids.formulario} className="texto" onSubmit={enviar}>
-        <label htmlFor={ids.campo} className="titular texto-titulo-1 texto__etiqueta">
+        <label htmlFor={ids.campo} className="titular texto__etiqueta">
           {t.etiqueta}
         </label>
         <div className="campo">
           <textarea
             id={ids.campo}
-            className="texto__campo"
+            className="campo__control texto__campo"
             rows={4}
             value={texto}
             maxLength={TEXTO_MAX}
@@ -99,51 +91,43 @@ export function Texto({
         </div>
       </form>
       {favoritos.length > 0 && onAnadirFavorito && (
-        <section aria-labelledby="titulo-favoritos-texto" className="texto__recientes">
-          <div>
-            <h2 id="titulo-favoritos-texto" className="texto__subtitulo">
-              {t.favoritos}
-            </h2>
-            <p className="texto-pequeno texto-secundario">{t.favoritosAyuda}</p>
-          </div>
-          <div className="texto__chips">
+        <Seccion titulo={t.favoritos} ayuda={t.favoritosAyuda}>
+          <div className="acciones">
             {favoritos.map((favorito) => (
-              <button
+              <Boton
                 key={favorito.id}
-                type="button"
-                className="chip chip--boton"
+                variante="fila"
+                icono="favoritos"
+                className="texto__fila"
                 aria-label={t.anadirFavorito(favorito.plato)}
                 onClick={() => {
                   onAnadirFavorito(favorito)
                 }}
               >
-                <Icono nombre="favoritos" tamano={16} relleno className="texto__estrella" />
                 {favorito.plato}
-              </button>
+              </Boton>
             ))}
           </div>
-        </section>
+        </Seccion>
       )}
       {recientes.length > 0 && (
-        <section aria-labelledby="titulo-recientes" className="texto__recientes">
-          <h2 id="titulo-recientes" className="texto__subtitulo">
-            {t.recientes}
-          </h2>
-          <div className="texto__chips">
+        <Seccion titulo={t.recientes}>
+          <div className="acciones">
             {recientes.map((reciente) => (
-              <button
+              <Boton
                 key={reciente}
-                type="button"
-                className="chip chip--boton"
+                variante="fila"
+                icono="historial"
+                className="texto__fila"
                 onClick={() => {
                   setTexto(reciente)
                 }}
               >
                 {reciente}
-              </button>
+              </Boton>
             ))}
           </div>
-        </section>
+        </Seccion>
       )}
     </Pantalla>
   )

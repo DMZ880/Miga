@@ -14,10 +14,14 @@ POST /analizar  { "texto": "arroz con pollo casero" }
   ├─ Verifica el ID token: firma RS256 con las claves públicas de Google, aud, iss, exp, iat, auth_time
   ├─ Límite diario por usuario en D1 (sentencia atómica; si la IA falla, se devuelve el uso)
   ├─ ProveedorIA → Gemini (Interactions API v1, salida JSON con esquema, store: false)
-  └─ Valida el JSON de la IA y suma el total
+  └─ Valida el JSON de la IA, contrasta sus cifras y suma el total
 ```
 
-La foto solo vive en memoria mientras dura la petición: el Worker no la guarda en ningún sitio y a Gemini se le pide `store: false`. Acepta JPEG, PNG o WebP de hasta 1,5 MB (`IMAGEN_MAX_BYTES`) y comprueba la firma de los primeros bytes; la app ya la envía reducida a 1280 px y en JPEG (unos 200–400 KB).
+La foto solo vive en memoria mientras dura la petición: el Worker no la guarda en ningún sitio y a Gemini se le pide `store: false`. Acepta JPEG, PNG o WebP de hasta 1,5 MB (`IMAGEN_MAX_BYTES`) y comprueba la firma de los primeros bytes; la app ya la envía reducida a 1280 px y en JPEG (unos 200–400 KB). Puede ir con una `nota` de hasta 200 caracteres (`NOTA_MAX`) sobre lo que no se ve.
+
+### Contraste de las cifras
+
+[`src/analisis/coherencia.ts`](src/analisis/coherencia.ts) comprueba cada alimento: que las kcal salgan de sus macros (4/4/9, con un margen de 30 kcal o el 25 %, y contando la fibra y el alcohol), que los macros no pesen más que el alimento y que los azúcares no superen los carbohidratos. Si las kcal no cuadran, se recalculan con los macros; lo demás no se toca. En ambos casos el alimento lleva `revisar: true` y la confianza pasa a `baja`. Detecta cifras contradictorias, no una ración mal estimada. Un licor con grasa o azúcar (crema de whisky) puede marcarse de más, porque las kcal del alcohol no figuran entre los macros.
 
 ## Respuestas
 

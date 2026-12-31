@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Analisis } from '../../worker/src/analisis/contrato.ts'
 import { alimentoManual, cambiarGramos, quitarAlimento } from '../nutricion/correccion.ts'
-import { borradorDeAnalisis, comidaDeBorrador, restablecer } from './borrador.ts'
+import { borradorDeAnalisis, comidaDeBorrador, peticionDeEntrada, restablecer } from './borrador.ts'
 import type { Entrada } from './tipos.ts'
 
 const ANALISIS: Analisis = {
@@ -42,6 +42,18 @@ const FOTO: Entrada = {
 }
 const A_LAS_DOS = new Date(2026, 11, 19, 14, 15)
 const opciones = { id: 'c1', platoPorDefecto: 'Comida' }
+
+describe('peticionDeEntrada', () => {
+  it('manda la nota solo si la foto la lleva', () => {
+    const imagen = { tipo: 'image/jpeg', datos: '/9j/' }
+    expect(peticionDeEntrada(FOTO)).toEqual({ imagen })
+    expect(peticionDeEntrada({ ...FOTO, nota: 'con aceite' })).toEqual({
+      imagen,
+      nota: 'con aceite',
+    })
+    expect(peticionDeEntrada({ tipo: 'texto', texto: 'pan' })).toEqual({ texto: 'pan' })
+  })
+})
 
 describe('borrador del análisis', () => {
   it('propone el momento según la hora y copia plato y confianza', () => {

@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import type { NombreIcono } from '../diseno/iconos.ts'
 import { Icono } from './Icono.tsx'
 
-export type VarianteBoton = 'principal' | 'secundario' | 'contorno' | 'texto'
+export type VarianteBoton = 'principal' | 'secundario' | 'texto' | 'fila'
 
 export interface PropsBoton extends ButtonHTMLAttributes<HTMLButtonElement> {
   variante?: VarianteBoton
@@ -12,7 +12,10 @@ export interface PropsBoton extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ReactNode
 }
 
-/** Botón de la app: principal (uno por pantalla), secundario, contorno o solo texto. */
+/**
+ * Botón de la app. Solo el principal (uno por pantalla) va relleno; el secundario lo acompaña en
+ * el pie, `texto` va suelto y `fila` ocupa una línea de `.acciones`.
+ */
 export function Boton({
   variante = 'principal',
   icono,
@@ -35,12 +38,12 @@ export interface PropsBotonIcono extends ButtonHTMLAttributes<HTMLButtonElement>
   icono: NombreIcono
   /** Obligatorio: es lo único que oye un lector de pantalla. */
   'aria-label': string
-  variante?: 'plano' | 'tarjeta' | 'camara'
+  variante?: 'plano' | 'camara'
   /** Icono relleno (por ejemplo, la estrella de una favorita). */
   relleno?: boolean
 }
 
-/** Botón redondo que solo tiene icono (48 × 48, zona táctil mínima). */
+/** Botón que solo tiene icono (48 × 48, zona táctil mínima). */
 export function BotonIcono({
   icono,
   variante = 'plano',

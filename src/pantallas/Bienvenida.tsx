@@ -3,8 +3,8 @@ import type { NombreIcono } from '../diseno/iconos.ts'
 import { textos } from '../i18n/es.ts'
 import { Boton } from '../ui/Boton.tsx'
 import { Icono } from '../ui/Icono.tsx'
+import { Logo } from '../ui/Logo.tsx'
 import { Pantalla } from '../ui/Pantalla.tsx'
-import { Logo } from './Logo.tsx'
 
 const t = textos.bienvenida
 const ICONOS_PASOS: readonly NombreIcono[] = ['camara', 'analisis', 'hecho']
@@ -42,9 +42,7 @@ export function Bienvenida({ onEmpezar, onRecuperar, ocupado = false, aviso }: P
       <ol className="bienvenida__pasos">
         {t.pasos.map((paso, i) => (
           <li key={paso} className="bienvenida__paso">
-            <span className="bienvenida__icono">
-              <Icono nombre={ICONOS_PASOS[i] ?? 'hecho'} tamano={22} />
-            </span>
+            <Icono nombre={ICONOS_PASOS[i] ?? 'hecho'} tamano={28} />
             {paso}
           </li>
         ))}

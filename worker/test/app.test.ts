@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
   IMAGEN_MAX_BYTES,
+  NOTA_MAX,
   type Analisis,
   type RespuestaAnalisis,
   type RespuestaError,
@@ -189,7 +190,7 @@ describe('POST /analizar con foto', () => {
 
     expect(respuesta.status).toBe(200)
     expect(((await respuesta.json()) as RespuestaAnalisis).analisis.plato).toBe('Manzana')
-    expect(ia.analizarImagen).toHaveBeenCalledWith({ tipo, datos })
+    expect(ia.analizarImagen).toHaveBeenCalledWith({ tipo, datos }, undefined)
     expect(ia.analizarTexto).not.toHaveBeenCalled()
     expect((await limite.consultar('ana', '2026-12-19')).usados).toBe(1)
   })
@@ -208,6 +209,31 @@ describe('POST /analizar con foto', () => {
 
     expect(respuesta.status).toBe(400)
     expect(await codigo(respuesta)).toBe('peticion_no_valida')
+    expect(ia.analizarImagen).not.toHaveBeenCalled()
+    expect((await limite.consultar('ana', '2026-12-19')).usados).toBe(0)
+  })
+
+  it.each([
+    ['limpia', '  con   mucho aceite ', 'con mucho aceite'],
+    ['en blanco, como si no hubiera', '   ', undefined],
+  ])('pasa a la IA la nota %s', async (_caso, nota, esperada) => {
+    const { manejar, ia } = montar()
+    const imagen = { tipo: 'image/jpeg', datos: JPEG }
+
+    expect((await manejar(peticion({ imagen, nota }))).status).toBe(200)
+
+    expect(ia.analizarImagen).toHaveBeenCalledWith(imagen, esperada)
+  })
+
+  it.each([
+    ['demasiado larga', 'a'.repeat(NOTA_MAX + 1)],
+    ['que no es texto', 42],
+  ])('rechaza con 400 una nota %s sin gastar uso', async (_caso, nota) => {
+    const { manejar, ia, limite } = montar()
+
+    const respuesta = await manejar(peticion({ imagen: { tipo: 'image/jpeg', datos: JPEG }, nota }))
+
+    expect(respuesta.status).toBe(400)
     expect(ia.analizarImagen).not.toHaveBeenCalled()
     expect((await limite.consultar('ana', '2026-12-19')).usados).toBe(0)
   })

@@ -118,11 +118,17 @@ export function serviciosFalsos(): Servicios {
             ? [{ ...PIMIENTO, nombre: texto, gramos: 100 }]
             : texto.includes('nada')
               ? []
-              : [ARROZ, POLLO, ACEITE, PIMIENTO]
+              : texto.includes('dudoso')
+                ? [ARROZ, { ...POLLO, revisar: true as const }]
+                : [ARROZ, POLLO, ACEITE, PIMIENTO]
           resolver({
             ok: true,
             datos: {
-              analisis: { plato: 'Arroz con pollo casero', alimentos, confianza: 'media' },
+              analisis: {
+                plato: 'Arroz con pollo casero',
+                alimentos,
+                confianza: texto.includes('dudoso') ? 'baja' : 'media',
+              },
               total: sumarNutrientes(alimentos),
               uso: { usados, limite, restantes: limite - usados },
             },

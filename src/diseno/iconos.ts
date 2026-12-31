@@ -14,8 +14,8 @@ export const ICONOS = {
   recetas: ['M12 7c-2-1.4-5-2-8-2v13c3 0 6 .6 8 2 2-1.4 5-2 8-2V5c-3 0-6 .6-8 2z', 'M12 7v13'],
   perfil: [circulo(12, 8, 3.5), 'M5 20c1-4 4-6 7-6s6 2 7 6'],
   progreso: ['M5 20V11M10 20V5M15 20v-6M20 20H3', 'M20 9v11'],
-  /** Abre el menú lateral: la última raya más corta, como un corte de la hogaza. */
-  menu: ['M4 7h16M4 12h16M4 17h10'],
+  /** Pestaña del menú lateral: tirar hacia la izquierda. */
+  tirar: ['M12 5l-7 7 7 7M19 5l-7 7 7 7'],
 
   // Añadir comida
   camara: ['M4 8h3l2-3h6l2 3h3v11H4z', circulo(12, 13, 3.5)],
@@ -31,6 +31,7 @@ export const ICONOS = {
   ],
   comida: ['M4 12h16a8 8 0 0 1-16 0z', 'M9 8c0-1.5 1-2 1-3.5M13 8c0-1.5 1-2 1-3.5'],
   repetir: ['M4 12a8 8 0 0 1 14-5.3M20 4v4h-4', 'M20 12a8 8 0 0 1-14 5.3M4 20v-4h4'],
+  anadir: ['M12 5v14M5 12h14'],
   quitar: ['M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12'],
 
   // Objetivos

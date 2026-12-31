@@ -1,43 +1,51 @@
 import type { ReactNode } from 'react'
 import type { Comida } from '../datos/almacen.ts'
-import { claveDia } from '../datos/fechas.ts'
 import { formatoEntero, formatoGramos, formatoKcal } from '../formato/numeros.ts'
 import { textos } from '../i18n/es.ts'
 import type { Perfil } from '../nutricion/objetivos.ts'
-import { fechaDeClave } from '../seguimiento/dias.ts'
-import { nombreMes, nombreSemana } from '../seguimiento/presentacion.ts'
-import { PERIODOS, progresoDe, type Periodo, type Rango } from '../seguimiento/progreso.ts'
+import {
+  PERIODOS,
+  periodoDeClave,
+  progresoDe,
+  type Periodo,
+  type Rango,
+  type Ventana,
+} from '../seguimiento/progreso.ts'
 import { BarraMacro } from '../ui/BarraMacro.tsx'
-import { BotonIcono } from '../ui/Boton.tsx'
 import { Cabecera } from '../ui/Cabecera.tsx'
 import { GraficoKcal } from '../ui/GraficoKcal.tsx'
-import { MenuLateral, type Seccion } from '../ui/MenuLateral.tsx'
+import { NavegadorPeriodo } from '../ui/NavegadorPeriodo.tsx'
 import { Pantalla } from '../ui/Pantalla.tsx'
+import { Pista } from '../ui/Pista.tsx'
+import { Seccion } from '../ui/Seccion.tsx'
 import { Selector } from '../ui/Selector.tsx'
+import { useDeslizar } from '../ui/useDeslizar.ts'
 
 const t = textos.progreso
 
 export interface PropsProgreso {
   periodo: Periodo
-  rango: Rango
+  /** El periodo que se ve y sus vecinos. */
+  ventana: Ventana
   hoy: Date
-  /** Comidas del periodo (`undefined` mientras se leen). */
-  comidas: readonly Comida[] | undefined
+  /** Comidas de un periodo (`undefined` mientras se leen). */
+  comidasDe: (clave: string) => readonly Comida[] | null | undefined
   perfil: Perfil
   aviso?: ReactNode
   onVolver: () => void
   onPeriodo: (periodo: Periodo) => void
   onDesplazar: (desplazamiento: -1 | 1) => void
   onVerDia: (dia: string) => void
-  onIr: (seccion: Seccion) => void
 }
 
 function Cifra({ titulo, valor, detalle }: { titulo: string; valor: string; detalle?: string }) {
   return (
     <div className="progreso__cifra">
-      <span className="texto-pequeno texto-secundario">{titulo}</span>
-      <strong className="texto-cifra cifras">{valor}</strong>
-      {detalle && <span className="texto-pequeno texto-secundario cifras">{detalle}</span>}
+      <dt>{titulo}</dt>
+      <dd>
+        <strong className="texto-cifra">{valor}</strong>
+        {detalle && <span className="texto-pequeno texto-secundario cifras">{detalle}</span>}
+      </dd>
     </div>
   )
 }
@@ -45,65 +53,76 @@ function Cifra({ titulo, valor, detalle }: { titulo: string; valor: string; deta
 /** Gráfico de kcal por día y medias de la semana o del mes frente al objetivo. */
 export function Progreso({
   periodo,
-  rango,
+  ventana,
   hoy,
-  comidas,
+  comidasDe,
   perfil,
   aviso,
   onVolver,
   onPeriodo,
   onDesplazar,
   onVerDia,
-  onIr,
 }: PropsProgreso) {
-  const progreso = progresoDe(comidas ?? [], rango, perfil, hoy)
-  const inicio = fechaDeClave(rango.desde)
-  const esActual = rango.hasta >= claveDia(hoy)
-  const { media, objetivos } = progreso
+  const deslizamiento = useDeslizar({
+    ventana,
+    lista: comidasDe(ventana.actual) !== undefined,
+    onDesplazar,
+  })
 
   return (
     <Pantalla
       className="progreso"
       aviso={aviso}
-      cabecera={
-        <Cabecera
-          onVolver={onVolver}
-          etiquetaVolver={t.volver}
-          derecha={<MenuLateral activa="progreso" onIr={onIr} />}
-        />
-      }
+      cabecera={<Cabecera onVolver={onVolver} etiquetaVolver={t.volver} />}
     >
-      <h1 className="titular texto-titulo-1">{t.titulo}</h1>
+      <div className="progreso__cabecera">
+        <h1 className="titular texto-titulo-1">{t.titulo}</h1>
 
-      <Selector
-        etiqueta={t.periodo}
-        seleccionado={periodo}
-        onCambiar={onPeriodo}
-        className="progreso__periodo"
-        opciones={PERIODOS.map((p) => ({ valor: p, contenido: t.periodos[p] }))}
-      />
-
-      <div className="historial__semana">
-        <BotonIcono
-          icono="volver"
-          aria-label={t.anterior[periodo]}
-          onClick={() => {
-            onDesplazar(-1)
-          }}
+        <Selector
+          etiqueta={t.periodo}
+          seleccionado={periodo}
+          onCambiar={onPeriodo}
+          opciones={PERIODOS.map((p) => ({ valor: p, contenido: t.periodos[p] }))}
         />
-        <span className="historial__nombre-semana" aria-live="polite">
-          {periodo === 'semana' ? nombreSemana(inicio) : nombreMes(inicio)}
-        </span>
-        <BotonIcono
-          icono="avanzar"
-          aria-label={t.siguiente[periodo]}
-          disabled={esActual}
-          onClick={() => {
-            onDesplazar(1)
-          }}
+
+        <NavegadorPeriodo
+          deslizamiento={deslizamiento}
+          etiquetaAnterior={t.anterior[periodo]}
+          etiquetaSiguiente={t.siguiente[periodo]}
+          haySiguiente={ventana.siguiente !== undefined}
+          onDesplazar={onDesplazar}
         />
       </div>
 
+      <Pista
+        deslizamiento={deslizamiento}
+        className="pista--pantalla"
+        pintar={(clave) => (
+          <PeriodoProgreso
+            {...periodoDeClave(clave)}
+            hoy={hoy}
+            comidas={comidasDe(clave) ?? undefined}
+            perfil={perfil}
+            onVerDia={onVerDia}
+          />
+        )}
+      />
+    </Pantalla>
+  )
+}
+
+interface PropsPeriodo extends Pick<PropsProgreso, 'periodo' | 'hoy' | 'perfil' | 'onVerDia'> {
+  rango: Rango
+  comidas: readonly Comida[] | undefined
+}
+
+/** Gráfico, cifras y macros de una semana o de un mes. */
+function PeriodoProgreso({ periodo, rango, hoy, comidas, perfil, onVerDia }: PropsPeriodo) {
+  const progreso = progresoDe(comidas ?? [], rango, perfil, hoy)
+  const { media, objetivos } = progreso
+
+  return (
+    <>
       <div className="banda progreso__grafico" aria-busy={comidas === undefined}>
         <GraficoKcal
           dias={progreso.dias}
@@ -119,30 +138,29 @@ export function Progreso({
 
       {progreso.diasConComidas > 0 && (
         <>
-          <div className="progreso__cifras">
-            <Cifra
-              titulo={t.mediaKcal}
-              valor={formatoKcal(media.kcal)}
-              {...(objetivos ? { detalle: t.deKcal(formatoKcal(objetivos.kcal)) } : {})}
-            />
-            <Cifra
-              titulo={t.mediaProteina}
-              valor={`${formatoGramos(media.proteinas)} ${textos.comun.g}`}
-              {...(objetivos ? { detalle: t.deGramos(formatoGramos(objetivos.proteinas)) } : {})}
-            />
-            {objetivos && (
+          <Seccion className="progreso__resumen">
+            <dl className="progreso__cifras">
               <Cifra
-                titulo={t.diasObjetivo}
-                valor={formatoEntero(progreso.cumplidos)}
-                detalle={t.deDias(formatoEntero(progreso.diasCerrados))}
+                titulo={t.mediaKcal}
+                valor={formatoKcal(media.kcal)}
+                {...(objetivos ? { detalle: t.deKcal(formatoKcal(objetivos.kcal)) } : {})}
               />
-            )}
-          </div>
+              <Cifra
+                titulo={t.mediaProteina}
+                valor={`${formatoGramos(media.proteinas)} ${textos.comun.g}`}
+                {...(objetivos ? { detalle: t.deGramos(formatoGramos(objetivos.proteinas)) } : {})}
+              />
+              {objetivos && (
+                <Cifra
+                  titulo={t.diasObjetivo}
+                  valor={formatoEntero(progreso.cumplidos)}
+                  detalle={t.deDias(formatoEntero(progreso.diasCerrados))}
+                />
+              )}
+            </dl>
+          </Seccion>
 
-          <section aria-labelledby="titulo-macros-media" className="progreso__macros">
-            <h2 id="titulo-macros-media" className="titular texto-titulo-3">
-              {t.macros}
-            </h2>
+          <Seccion titulo={t.macros}>
             <BarraMacro macro="proteinas" valor={media.proteinas} meta={objetivos?.proteinas} />
             <BarraMacro
               macro="carbohidratos"
@@ -150,13 +168,12 @@ export function Progreso({
               meta={objetivos?.carbohidratos}
             />
             <BarraMacro macro="grasas" valor={media.grasas} meta={objetivos?.grasas} />
-          </section>
-
-          <p className="texto-pequeno texto-secundario">
-            {objetivos ? t.ayuda : t.ayudaSinObjetivo}
-          </p>
+            <p className="texto-pequeno texto-secundario">
+              {objetivos ? t.ayuda : t.ayudaSinObjetivo}
+            </p>
+          </Seccion>
         </>
       )}
-    </Pantalla>
+    </>
   )
 }

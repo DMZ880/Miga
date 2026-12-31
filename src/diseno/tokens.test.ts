@@ -95,27 +95,24 @@ describe.each(temas)('contraste WCAG AA en modo %s', (tema) => {
 
   it.each([
     ['texto', 'fondo'],
-    ['texto', 'superficie'],
     ['texto', 'superficie2'],
     ['texto', 'primarioSuave'],
     ['texto2', 'fondo'],
-    ['texto2', 'superficie'],
     ['texto2', 'superficie2'],
     ['primario', 'fondo'],
-    ['primario', 'superficie'],
+    ['primario', 'superficie2'],
     ['primario', 'primarioSuave'],
     ['sobrePrimario', 'primario'],
     ['sobrePrimario', 'error'],
-    ['exito', 'superficie'],
+    ['exito', 'fondo'],
     ['error', 'fondo'],
-    ['error', 'superficie'],
   ] as const)('texto %s sobre %s ≥ 4,5:1', (texto, fondo) => {
     expect(contraste(c[texto], c[fondo])).toBeGreaterThanOrEqual(MINIMO_TEXTO)
   })
 
-  it('macros y avisos ≥ 3:1 sobre la superficie y el fondo (gráficos)', () => {
+  it('macros y avisos ≥ 3:1 sobre la banda y el fondo (gráficos)', () => {
     for (const color of [...entradas(c.macros).map(([, v]) => v), c.aviso]) {
-      expect(contraste(color, c.superficie), color).toBeGreaterThanOrEqual(MINIMO_GRAFICO)
+      expect(contraste(color, c.superficie2), color).toBeGreaterThanOrEqual(MINIMO_GRAFICO)
       expect(contraste(color, c.fondo), color).toBeGreaterThanOrEqual(MINIMO_GRAFICO)
     }
   })

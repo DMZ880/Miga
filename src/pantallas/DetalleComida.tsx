@@ -6,11 +6,12 @@ import { formatoKcal } from '../formato/numeros.ts'
 import { textos } from '../i18n/es.ts'
 import { Boton, BotonIcono } from '../ui/Boton.tsx'
 import { Cabecera } from '../ui/Cabecera.tsx'
-import { ChipConfianza } from '../ui/ChipConfianza.tsx'
 import { Icono } from '../ui/Icono.tsx'
 import { Hoja } from '../ui/Hoja.tsx'
 import { ListaAlimentos } from '../ui/ListaAlimentos.tsx'
+import { NivelConfianza } from '../ui/NivelConfianza.tsx'
 import { Pantalla } from '../ui/Pantalla.tsx'
+import { Seccion } from '../ui/Seccion.tsx'
 import { SelectorCuando } from '../ui/SelectorCuando.tsx'
 import { TotalesComida } from '../ui/TotalesComida.tsx'
 
@@ -59,9 +60,7 @@ export function DetalleComida({
             <BotonIcono
               icono="favoritos"
               relleno={favorita}
-              className={
-                favorita ? 'detalle__favorita detalle__favorita--activa' : 'detalle__favorita'
-              }
+              className={favorita ? 'favorita--activa' : ''}
               aria-label={t.favorita}
               aria-pressed={favorita}
               disabled={ocupado}
@@ -105,27 +104,27 @@ export function DetalleComida({
         </>
       }
     >
-      <div className="resultado__plato">
-        <div className="resultado__imagen">
-          {comida.miniatura ? (
-            <img src={comida.miniatura} alt={textos.resultado.fotoDelPlato} />
-          ) : (
-            <Icono nombre="comida" tamano={32} />
-          )}
-        </div>
-        <div className="resultado__titulo">
-          <h1 className="titular texto-titulo-2">{comida.plato}</h1>
-          <div className="resultado__chips">
-            <ChipConfianza confianza={comida.confianza} />
+      <Seccion className="resultado__cabecera">
+        <div className="resultado__plato">
+          <div className="resultado__imagen">
+            {comida.miniatura ? (
+              <img src={comida.miniatura} alt={textos.resultado.fotoDelPlato} />
+            ) : (
+              <Icono nombre="comida" tamano={56} trazo={1.25} />
+            )}
+          </div>
+          <div className="resultado__titulo">
+            <h1 className="titular texto-titulo-2">{comida.plato}</h1>
+            <NivelConfianza confianza={comida.confianza} />
           </div>
         </div>
-      </div>
-      <SelectorCuando
-        cuando={cuandoDe(comida)}
-        aceptar={textos.cuando.guardar}
-        ocupado={ocupado}
-        onCambiar={onCambiarCuando}
-      />
+        <SelectorCuando
+          cuando={cuandoDe(comida)}
+          aceptar={textos.cuando.guardar}
+          ocupado={ocupado}
+          onCambiar={onCambiarCuando}
+        />
+      </Seccion>
       <TotalesComida total={comida.total} />
       <ListaAlimentos
         titulo={t.alimentos(String(comida.alimentos.length))}

@@ -8,7 +8,6 @@
 :root {
   color-scheme: light;
   --miga-color-fondo: #fbf6ee;
-  --miga-color-superficie: #ffffff;
   --miga-color-superficie-2: #f3e8d8;
   --miga-color-borde: #e6d8c4;
   --miga-color-texto: #2b1d14;
@@ -80,11 +79,7 @@
   --miga-espacio-16: 64px;
 
   --miga-radio-xs: 2px;
-  --miga-radio-s: 4px;
-  --miga-radio-campo: 6px;
-  --miga-radio-m: 6px;
   --miga-radio-boton: 8px;
-  --miga-radio-l: 8px;
   --miga-radio-circulo: 9999px;
 
   --miga-tactil-minimo: 48px;
@@ -101,7 +96,6 @@
   :root:not([data-tema='claro']) {
     color-scheme: dark;
     --miga-color-fondo: #1a130e;
-    --miga-color-superficie: #251b14;
     --miga-color-superficie-2: #33271e;
     --miga-color-borde: #3d3026;
     --miga-color-texto: #f6ede2;
@@ -124,7 +118,6 @@
 :root[data-tema='oscuro'] {
   color-scheme: dark;
   --miga-color-fondo: #1a130e;
-  --miga-color-superficie: #251b14;
   --miga-color-superficie-2: #33271e;
   --miga-color-borde: #3d3026;
   --miga-color-texto: #f6ede2;

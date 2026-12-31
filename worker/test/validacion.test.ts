@@ -68,6 +68,17 @@ describe('validarAnalisis', () => {
     })
   })
 
+  it('si las cifras de un alimento no cuadran, lo marca y baja la confianza', () => {
+    const resultado = validarAnalisis({
+      plato: 'Arroz con pollo',
+      alimentos: [ARROZ, { ...POLLO, kcal: 5000 }],
+      confianza: 'alta',
+    })
+    expect(resultado.confianza).toBe('baja')
+    // 37,2·4 + 4,3·9 = 187,5
+    expect(resultado.alimentos).toEqual([ARROZ, { ...POLLO, kcal: 188, revisar: true }])
+  })
+
   it.each([
     ['no es un objeto', 'texto'],
     ['es null', null],

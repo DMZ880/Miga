@@ -8,9 +8,7 @@ export type NombreTema = 'claro' | 'oscuro'
 export interface ColoresTema {
   /** Fondo de la pantalla (harina en claro, corteza tostada en oscuro). */
   fondo: string
-  /** Campos, menú lateral y las pocas tarjetas que quedan. */
-  superficie: string
-  /** Bandas a todo lo ancho (resumen del día), pistas de barras, chips y avisos. */
+  /** Bandas a todo lo ancho (resumen del día), barras entre secciones y pistas. */
   superficie2: string
   borde: string
   texto: string
@@ -22,7 +20,7 @@ export interface ColoresTema {
   sobrePrimario: string
   /** Fondo de una opción seleccionada. */
   primarioSuave: string
-  /** Detalles decorativos (migas del icono). Nunca para texto. */
+  /** Fondo del icono de la app y acción del aviso emergente. Nunca para texto sobre fondo claro. */
   miel: string
   exito: string
   /** Solo para puntos y gráficos (no llega a 4,5:1 como texto en claro). */
@@ -42,7 +40,6 @@ export interface ColoresMacros {
 export const colores = {
   claro: {
     fondo: '#FBF6EE',
-    superficie: '#FFFFFF',
     superficie2: '#F3E8D8',
     borde: '#E6D8C4',
     texto: '#2B1D14',
@@ -64,7 +61,6 @@ export const colores = {
   },
   oscuro: {
     fondo: '#1A130E',
-    superficie: '#251B14',
     superficie2: '#33271E',
     borde: '#3D3026',
     texto: '#F6EDE2',
@@ -151,16 +147,12 @@ export const espacios = {
 } as const
 
 /**
- * Radios de esquina en px: pequeños a propósito. Nada de pastillas ni tarjetas muy
- * redondeadas; `circulo` solo para lo que es redondo de verdad (disparador, puntos).
+ * Radios de esquina en px. No hay cajas que redondear: solo barras y casillas (`xs`), el botón
+ * relleno (`boton`) y lo que es redondo de verdad (`circulo`, el disparador).
  */
 export const radios = {
   xs: 2,
-  s: 4,
-  campo: 6,
-  m: 6,
   boton: 8,
-  l: 8,
   circulo: 9999,
 } as const
 

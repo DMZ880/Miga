@@ -1,5 +1,6 @@
 import {
   IMAGEN_MAX_BYTES,
+  NOTA_MAX,
   TEXTO_MAX,
   TEXTO_MIN,
   TIPOS_IMAGEN,
@@ -76,7 +77,9 @@ function esRuta(ruta: string): ruta is Ruta {
 }
 
 /** Lo que se pide analizar, ya comprobado. */
-export type Peticion = { tipo: 'texto'; texto: string } | { tipo: 'imagen'; imagen: ImagenComida }
+export type Peticion =
+  | { tipo: 'texto'; texto: string }
+  | { tipo: 'imagen'; imagen: ImagenComida; nota: string | undefined }
 
 const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/
 
@@ -109,15 +112,26 @@ function leerImagen(valor: unknown): ImagenComida | null {
   return coincideFirma(formato, cabecera) ? { tipo: formato, datos } : null
 }
 
+const limpiar = (texto: string) => texto.replace(/\s+/g, ' ').trim()
+
 function leerTexto(valor: unknown): string | null {
   if (typeof valor !== 'string') return null
-  const limpio = valor.replace(/\s+/g, ' ').trim()
+  const limpio = limpiar(valor)
   return limpio.length >= TEXTO_MIN && limpio.length <= TEXTO_MAX ? limpio : null
 }
 
+/** La nota de una foto: `undefined` si no hay o está en blanco, `null` si no es válida. */
+function leerNota(valor: unknown): string | undefined | null {
+  if (valor === undefined) return undefined
+  if (typeof valor !== 'string') return null
+  const limpia = limpiar(valor)
+  if (limpia.length > NOTA_MAX) return null
+  return limpia || undefined
+}
+
 /**
- * Lee `{ "texto": "..." }` o `{ "imagen": { "tipo", "datos" } }` y lo devuelve limpio,
- * o `null` si no es válido. La foto solo vive en memoria durante la petición.
+ * Lee `{ "texto": "..." }` o `{ "imagen": { "tipo", "datos" }, "nota"?: "..." }` y lo devuelve
+ * limpio, o `null` si no es válido. La foto solo vive en memoria durante la petición.
  */
 async function leerPeticion(peticion: Request): Promise<Peticion | null> {
   if (!(peticion.headers.get('content-type') ?? '').toLowerCase().includes('application/json')) {
@@ -136,7 +150,8 @@ async function leerPeticion(peticion: Request): Promise<Peticion | null> {
   if (typeof cuerpo !== 'object' || cuerpo === null) return null
   if ('imagen' in cuerpo) {
     const imagen = leerImagen(cuerpo.imagen)
-    return imagen ? { tipo: 'imagen', imagen } : null
+    const nota = leerNota('nota' in cuerpo ? cuerpo.nota : undefined)
+    return imagen && nota !== null ? { tipo: 'imagen', imagen, nota } : null
   }
   if ('texto' in cuerpo) {
     const texto = leerTexto(cuerpo.texto)
@@ -249,7 +264,7 @@ export function crearManejador(deps: Dependencias): (peticion: Request) => Promi
       const analisis =
         pedido.tipo === 'texto'
           ? await deps.ia.analizarTexto(pedido.texto)
-          : await deps.ia.analizarImagen(pedido.imagen)
+          : await deps.ia.analizarImagen(pedido.imagen, pedido.nota)
       const respuesta: RespuestaAnalisis = {
         analisis,
         total: sumarNutrientes(analisis.alimentos),

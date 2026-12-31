@@ -1,4 +1,3 @@
-import { SystemBars, SystemBarsStyle } from '@capacitor/core'
 import { useEffect, useRef, useState } from 'react'
 import type { UsoDiario } from '../../worker/src/analisis/contrato.ts'
 import { elegirDeGaleria, hacerFotoConElSistema } from '../camara/fotos.ts'
@@ -11,10 +10,13 @@ import {
   tieneLinterna,
   type ProblemaCamara,
 } from '../camara/visor.ts'
+import { oscurecerBarras } from '../diseno/tema.ts'
 import { formatoEntero } from '../formato/numeros.ts'
 import { textos } from '../i18n/es.ts'
 import { Boton, BotonIcono } from '../ui/Boton.tsx'
 import { Icono } from '../ui/Icono.tsx'
+import { HojaNota } from '../ui/HojaNota.tsx'
+import { SelectorModo } from '../ui/SelectorModo.tsx'
 
 const t = textos.camara
 
@@ -27,7 +29,8 @@ export interface PropsCamara {
   uso?: UsoDiario | undefined
   onCerrar: () => void
   onEscribir: () => void
-  onFoto: (foto: FotoPreparada) => void
+  /** `nota` va vacía si no se ha escrito ninguna. */
+  onFoto: (foto: FotoPreparada, nota: string) => void
 }
 
 export function Camara({ uso, onCerrar, onEscribir, onFoto }: PropsCamara) {
@@ -38,14 +41,10 @@ export function Camara({ uso, onCerrar, onEscribir, onFoto }: PropsCamara) {
   const [linternaEncendida, setLinternaEncendida] = useState(false)
   const [ocupada, setOcupada] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [nota, setNota] = useState('')
+  const [editandoNota, setEditandoNota] = useState(false)
 
-  // La cámara es oscura también en modo claro: iconos claros en la barra de estado
-  useEffect(() => {
-    void SystemBars.setStyle({ style: SystemBarsStyle.Dark }).catch(() => undefined)
-    return () => {
-      void SystemBars.setStyle({ style: SystemBarsStyle.Default }).catch(() => undefined)
-    }
-  }, [])
+  useEffect(oscurecerBarras, [])
 
   useEffect(() => {
     let vigente = true
@@ -82,7 +81,7 @@ export function Camara({ uso, onCerrar, onEscribir, onFoto }: PropsCamara) {
     setError(null)
     try {
       const foto = await obtener()
-      if (foto) onFoto(foto)
+      if (foto) onFoto(foto, nota)
     } catch (causa) {
       console.error(causa)
       setError(t.fotoNoValida)
@@ -100,122 +99,142 @@ export function Camara({ uso, onCerrar, onEscribir, onFoto }: PropsCamara) {
   const lista = estado.fase === 'lista'
 
   return (
-    <div className="pantalla pantalla--oscura camara">
-      <main className="camara__visor" aria-label={t.guia}>
-        <video
-          ref={video}
-          className="camara__video"
-          playsInline
-          muted
-          autoPlay
-          aria-hidden="true"
-          hidden={!lista}
-        />
-        {lista && (
-          <div className="camara__guia" aria-hidden="true">
-            <span className="camara__esquina camara__esquina--1" />
-            <span className="camara__esquina camara__esquina--2" />
-            <span className="camara__esquina camara__esquina--3" />
-            <span className="camara__esquina camara__esquina--4" />
+    <>
+      <div className="pantalla pantalla--oscura camara">
+        <main className="camara__visor" aria-label={t.guia}>
+          <video
+            ref={video}
+            className="camara__video"
+            playsInline
+            muted
+            autoPlay
+            aria-hidden="true"
+            hidden={!lista}
+          />
+          {lista && (
+            <div className="camara__guia" aria-hidden="true">
+              <span className="camara__esquina camara__esquina--1" />
+              <span className="camara__esquina camara__esquina--2" />
+              <span className="camara__esquina camara__esquina--3" />
+              <span className="camara__esquina camara__esquina--4" />
+            </div>
+          )}
+          {estado.fase === 'abriendo' && (
+            <p className="camara__estado" role="status">
+              {t.abriendo}
+            </p>
+          )}
+          {estado.fase === 'problema' && (
+            <div className="camara__problema" role="alert">
+              <Icono nombre="camara" tamano={40} />
+              <h1 className="titular texto-titulo-3">{t[estado.problema].titulo}</h1>
+              <p className="texto-compacto">{t[estado.problema].texto}</p>
+              <Boton
+                className="camara__sistema"
+                disabled={ocupada}
+                onClick={() => void usarFoto(hacerFotoConElSistema)}
+              >
+                {t.camaraSistema}
+              </Boton>
+              <Boton
+                variante="texto"
+                className="camara__reintentar"
+                onClick={() => {
+                  setEstado({ fase: 'abriendo' })
+                  setIntento((n) => n + 1)
+                }}
+              >
+                {t.reintentar}
+              </Boton>
+            </div>
+          )}
+          <div className="camara__barra">
+            <BotonIcono icono="cerrar" variante="camara" aria-label={t.cerrar} onClick={onCerrar} />
+            {lista && <span className="camara__indicacion">{t.guia}</span>}
+            {estado.fase === 'lista' && estado.linterna ? (
+              <BotonIcono
+                icono="flash"
+                variante="camara"
+                aria-label={t.linterna}
+                relleno={linternaEncendida}
+                aria-pressed={linternaEncendida}
+                onClick={() => {
+                  const encender = !linternaEncendida
+                  const abierto = flujo.current
+                  if (!abierto) return
+                  cambiarLinterna(abierto, encender)
+                    .then(() => {
+                      setLinternaEncendida(encender)
+                    })
+                    .catch(() => undefined)
+                }}
+              />
+            ) : (
+              <span className="camara__hueco" />
+            )}
           </div>
-        )}
-        {estado.fase === 'abriendo' && (
-          <p className="camara__estado" role="status">
-            {t.abriendo}
-          </p>
-        )}
-        {estado.fase === 'problema' && (
-          <div className="camara__problema" role="alert">
-            <Icono nombre="camara" tamano={40} />
-            <h1 className="titular texto-titulo-3">{t[estado.problema].titulo}</h1>
-            <p className="texto-compacto">{t[estado.problema].texto}</p>
-            <Boton
-              variante="secundario"
-              className="camara__boton-problema"
+        </main>
+
+        <div className="camara__mandos">
+          <SelectorModo modo="foto" onCambiar={onEscribir} />
+          <div className="camara__fila">
+            <button
+              type="button"
+              className="camara__lateral"
+              aria-label={t.galeria}
               disabled={ocupada}
-              onClick={() => void usarFoto(hacerFotoConElSistema)}
+              onClick={() => void usarFoto(elegirDeGaleria)}
             >
-              {t.camaraSistema}
-            </Boton>
-            <Boton
-              variante="texto"
-              className="camara__reintentar"
+              <Icono nombre="galeria" />
+            </button>
+            <button
+              type="button"
+              className="camara__disparador"
+              aria-label={t.disparar}
+              disabled={!lista || ocupada}
+              onClick={disparar}
+            >
+              <span className="camara__disparador-centro" />
+            </button>
+            <button
+              type="button"
+              className="camara__lateral"
+              aria-label={nota ? t.nota.cambiar : t.nota.anadir}
+              aria-haspopup="dialog"
+              disabled={ocupada}
               onClick={() => {
-                setEstado({ fase: 'abriendo' })
-                setIntento((n) => n + 1)
+                setEditandoNota(true)
               }}
             >
-              {t.reintentar}
-            </Boton>
+              <Icono nombre="escribir" />
+            </button>
           </div>
-        )}
-        <div className="camara__barra">
-          <BotonIcono icono="cerrar" variante="camara" aria-label={t.cerrar} onClick={onCerrar} />
-          {lista && <span className="camara__pastilla">{t.guia}</span>}
-          {estado.fase === 'lista' && estado.linterna ? (
-            <BotonIcono
-              icono="flash"
-              variante="camara"
-              aria-label={t.linterna}
-              aria-pressed={linternaEncendida}
-              onClick={() => {
-                const encender = !linternaEncendida
-                const abierto = flujo.current
-                if (!abierto) return
-                cambiarLinterna(abierto, encender)
-                  .then(() => {
-                    setLinternaEncendida(encender)
-                  })
-                  .catch(() => undefined)
-              }}
-            />
-          ) : (
-            <span className="camara__hueco" />
+          {nota && <p className="camara__nota texto-pequeno">{t.nota.puesta(nota)}</p>}
+          {error && (
+            <p role="alert" className="camara__error texto-pequeno">
+              {error}
+            </p>
+          )}
+          {uso && (
+            <p className="camara__uso texto-pequeno cifras">
+              {textos.comun.usosRestantes(formatoEntero(uso.restantes), formatoEntero(uso.limite))}
+            </p>
           )}
         </div>
-      </main>
-
-      <div className="camara__mandos">
-        <div role="group" aria-label={t.modo} className="modo modo--camara">
-          <span className="modo__opcion" aria-current="true">
-            {t.foto}
-          </span>
-          <button type="button" className="modo__opcion" onClick={onEscribir}>
-            {t.escribir}
-          </button>
-        </div>
-        <div className="camara__fila">
-          <button
-            type="button"
-            className="camara__lateral"
-            aria-label={t.galeria}
-            disabled={ocupada}
-            onClick={() => void usarFoto(elegirDeGaleria)}
-          >
-            <Icono nombre="galeria" />
-          </button>
-          <button
-            type="button"
-            className="camara__disparador"
-            aria-label={t.disparar}
-            disabled={!lista || ocupada}
-            onClick={disparar}
-          >
-            <span className="camara__disparador-centro" />
-          </button>
-          <span className="camara__lateral camara__lateral--vacio" aria-hidden="true" />
-        </div>
-        {error && (
-          <p role="alert" className="camara__error texto-pequeno">
-            {error}
-          </p>
-        )}
-        {uso && (
-          <p className="camara__uso texto-pequeno cifras">
-            {textos.comun.usosRestantes(formatoEntero(uso.restantes), formatoEntero(uso.limite))}
-          </p>
-        )}
       </div>
-    </div>
+      {/* Fuera de la cámara: la hoja sigue el tema de la app */}
+      {editandoNota && (
+        <HojaNota
+          inicial={nota}
+          onCerrar={() => {
+            setEditandoNota(false)
+          }}
+          onAceptar={(nueva) => {
+            setNota(nueva)
+            setEditandoNota(false)
+          }}
+        />
+      )}
+    </>
   )
 }

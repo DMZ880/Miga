@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 import { ProveedorGemini, textoDeInteraccion, URL_INTERACCIONES } from '../src/ia/gemini.ts'
-import { IANoDisponibleError, IASaturadaError, PETICION_FOTO } from '../src/ia/proveedor.ts'
+import {
+  IANoDisponibleError,
+  IASaturadaError,
+  INSTRUCCIONES_NUTRICION,
+  PETICION_FOTO,
+} from '../src/ia/proveedor.ts'
 
 const ANALISIS = {
   plato: 'Tostada con tomate',
@@ -55,6 +60,7 @@ describe('ProveedorGemini', () => {
     const cuerpo = JSON.parse(init?.body as string) as Record<string, unknown>
     expect(cuerpo).toMatchObject({
       model: 'modelo-x',
+      system_instruction: INSTRUCCIONES_NUTRICION,
       input: 'una tostada con tomate',
       store: false,
       response_format: { type: 'text', mime_type: 'application/json' },
@@ -77,6 +83,18 @@ describe('ProveedorGemini', () => {
         { type: 'image', mime_type: 'image/jpeg', data: '/9j/4AAQ' },
       ],
     })
+  })
+
+  it('añade la nota de la persona a la petición de la foto', async () => {
+    const { fetch, proveedor } = proveedorCon(Response.json(interaccion(JSON.stringify(ANALISIS))))
+
+    await proveedor.analizarImagen({ tipo: 'image/jpeg', datos: '/9j/4AAQ' }, 'con 20 g de aceite')
+
+    const cuerpo = JSON.parse(fetch.mock.calls[0]?.[1]?.body as string) as {
+      input: { text?: string }[]
+    }
+    expect(cuerpo.input[0]?.text).toContain(PETICION_FOTO)
+    expect(cuerpo.input[0]?.text).toContain('«con 20 g de aceite»')
   })
 
   it('la clave no viaja en la URL', async () => {
@@ -106,6 +124,20 @@ describe('ProveedorGemini', () => {
   it('exige clave y modelo', () => {
     expect(() => new ProveedorGemini({ claveApi: '', modelo: 'm' })).toThrow('clave')
     expect(() => new ProveedorGemini({ claveApi: 'k', modelo: '' })).toThrow('modelo')
+  })
+})
+
+describe('INSTRUCCIONES_NUTRICION', () => {
+  const regla = INSTRUCCIONES_NUTRICION.split('\n').find((linea) => linea.includes('en seco'))
+
+  it('distingue lo que se mide en seco, por el envase, de lo que ya está cocido', () => {
+    expect(regla).toMatch(/pasta, arroz, legumbres/i)
+    expect(regla).toMatch(/envase \(bolsa, paquete/)
+    expect(regla).toMatch(/plato servido/)
+  })
+
+  it('pide que el nombre diga si las cifras son en seco o en cocido', () => {
+    expect(regla).toMatch(/nombre.*«\(en seco\)».*«\(cocido\)»/)
   })
 })
 

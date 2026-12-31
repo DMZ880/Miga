@@ -13,7 +13,12 @@ import {
 } from './datos/almacen.ts'
 import { GestorCopia, observarCambios, type EstadoNube } from './copia/gestor.ts'
 import { claveDia } from './datos/fechas.ts'
-import { borradorDeAnalisis, comidaDeBorrador, restablecer } from './flujo/borrador.ts'
+import {
+  borradorDeAnalisis,
+  comidaDeBorrador,
+  peticionDeEntrada,
+  restablecer,
+} from './flujo/borrador.ts'
 import { moverComida, type Cuando } from './flujo/cuando.ts'
 import type { Borrador, Entrada } from './flujo/tipos.ts'
 import { textos } from './i18n/es.ts'
@@ -36,7 +41,13 @@ import { Resultado } from './pantallas/Resultado.tsx'
 import { Texto } from './pantallas/Texto.tsx'
 import { fechaDeClave, lunesDe, sumarDias } from './seguimiento/dias.ts'
 import { lugarAlGuardar, lugarDe } from './seguimiento/presentacion.ts'
-import { desplazarPeriodo, rangoDe, type Periodo } from './seguimiento/progreso.ts'
+import {
+  desplazarPeriodo,
+  periodoDeClave,
+  rangoDe,
+  ventanaDe,
+  type Periodo,
+} from './seguimiento/progreso.ts'
 import {
   comidaRepetida,
   favoritoDe,
@@ -47,8 +58,9 @@ import {
 import { estadoServicios, type Servicios } from './servicios.ts'
 import { AvisoEmergente } from './ui/AvisoEmergente.tsx'
 import { atenderAtras } from './ui/atras.ts'
+import { useVentana } from './datos/ventana.ts'
 import { ConfirmarRepetir } from './ui/ConfirmarRepetir.tsx'
-import type { Seccion } from './ui/MenuLateral.tsx'
+import { MenuLateral, type Seccion } from './ui/MenuLateral.tsx'
 import { SeccionCopia } from './ui/SeccionCopia.tsx'
 
 /** Cuántas comidas recientes se miran para sugerir las repetidas. */
@@ -80,6 +92,16 @@ type VueltaDia = { nombre: 'historial' } | { nombre: 'progreso'; periodo: Period
 /** Adónde vuelve el detalle de una comida. */
 type Vuelta =
   { nombre: 'hoy' } | { nombre: 'historial' } | { nombre: 'dia'; dia: string; desde: VueltaDia }
+
+/** Sección del menú lateral de cada pantalla principal. Llevan la pestaña todas menos Perfil. */
+const SECCION_DE_VISTA: Partial<Record<Vista['nombre'], Seccion>> = {
+  hoy: 'hoy',
+  historial: 'historial',
+  progreso: 'progreso',
+  favoritos: 'favoritos',
+  recetas: 'recetas',
+  perfil: 'perfil',
+}
 
 /** Lo que hace «Deshacer» en un aviso. */
 type Reversion =
@@ -191,22 +213,26 @@ function Miga({ servicios }: { servicios: Servicios }) {
     setAviso({ ...nuevo, clave: contadorAvisos.current })
   }, [])
 
-  const semanaHistorial = useCarga(
-    vista.nombre === 'historial' ? `semana:${lunesHistorial}` : null,
+  // Historial y Progreso: el periodo que se ve y sus vecinos, para poder deslizar hacia ellos
+  const ventana =
+    vista.nombre === 'historial'
+      ? ventanaDe('semana', lunesHistorial, fecha)
+      : vista.nombre === 'progreso'
+        ? ventanaDe(vista.periodo, vista.inicio, fecha)
+        : null
+  const comidasDePeriodo = useVentana(
+    ventana
+      ? [ventana.actual, ventana.anterior, ventana.siguiente].filter((c) => c !== undefined)
+      : [],
     version,
-    () =>
-      almacen.comidasEntre(lunesHistorial, claveDia(sumarDias(fechaDeClave(lunesHistorial), 6))),
+    (clave) => {
+      const { rango } = periodoDeClave(clave)
+      return almacen.comidasEntre(rango.desde, rango.hasta)
+    },
   )
   const diaVisto = vista.nombre === 'dia' ? vista.dia : null
   const comidasDia = useCarga(diaVisto && `dia:${diaVisto}`, version, () =>
     almacen.comidasDelDia(diaVisto ?? ''),
-  )
-  const rangoProgreso =
-    vista.nombre === 'progreso' ? rangoDe(vista.periodo, fechaDeClave(vista.inicio)) : null
-  const comidasProgreso = useCarga(
-    rangoProgreso && `progreso:${rangoProgreso.desde}:${rangoProgreso.hasta}`,
-    version,
-    () => almacen.comidasEntre(rangoProgreso?.desde ?? '', rangoProgreso?.hasta ?? ''),
   )
   const comidasParaSugerir = useCarga(
     vista.nombre === 'favoritos' ? 'recientes' : null,
@@ -322,9 +348,7 @@ function Miga({ servicios }: { servicios: Servicios }) {
       analisisEnCurso.current = control
       const momento = new Date()
       setVista({ nombre: 'analizando', entrada })
-      const peticion: PeticionAnalisis =
-        entrada.tipo === 'texto' ? { texto: entrada.texto } : { imagen: entrada.foto.imagen }
-      const resultado = await pedirAnalisis(peticion, control.signal)
+      const resultado = await pedirAnalisis(peticionDeEntrada(entrada), control.signal)
       if (control.signal.aborted) return
       analisisEnCurso.current = null
       if (!resultado.ok) {
@@ -764,7 +788,8 @@ function Miga({ servicios }: { servicios: Servicios }) {
       }}
     />
   )
-  const aFoto = (foto: FotoPreparada) => void analizar({ tipo: 'foto', foto })
+  const aFoto = (foto: FotoPreparada, nota: string) =>
+    void analizar({ tipo: 'foto', foto, ...(nota ? { nota } : {}) })
 
   const pintarVista = () => {
     switch (vista.nombre) {
@@ -837,7 +862,6 @@ function Miga({ servicios }: { servicios: Servicios }) {
             onAbrir={(comida) => {
               abrirComida(comida, { nombre: 'hoy' })
             }}
-            onIr={irA}
           />
         )
       case 'camara':
@@ -922,8 +946,8 @@ function Miga({ servicios }: { servicios: Servicios }) {
         return (
           <Historial
             hoy={fecha}
-            lunes={fechaDeClave(lunesHistorial)}
-            comidas={semanaHistorial}
+            ventana={ventana ?? ventanaDe('semana', lunesHistorial, fecha)}
+            comidasDe={comidasDePeriodo}
             perfil={perfil ?? perfilInicial()}
             aviso={nodoAviso}
             onSemana={(desplazamiento) => {
@@ -941,7 +965,6 @@ function Miga({ servicios }: { servicios: Servicios }) {
               abrirComida(comida, { nombre: 'historial' })
             }}
             onRepetir={pedirRepetir}
-            onIr={irA}
           />
         )
       case 'dia': {
@@ -975,13 +998,13 @@ function Miga({ servicios }: { servicios: Servicios }) {
       }
       case 'progreso': {
         const { periodo, inicio } = vista
-        const rango = rangoProgreso ?? rangoDe(periodo, fechaDeClave(inicio))
+        const rango = rangoDe(periodo, fechaDeClave(inicio))
         return (
           <Progreso
             periodo={periodo}
-            rango={rango}
+            ventana={ventana ?? ventanaDe(periodo, inicio, fecha)}
             hoy={fecha}
-            comidas={comidasProgreso}
+            comidasDe={comidasDePeriodo}
             perfil={perfil ?? perfilInicial()}
             aviso={nodoAviso}
             onVolver={() => {
@@ -999,7 +1022,6 @@ function Miga({ servicios }: { servicios: Servicios }) {
             onVerDia={(dia) => {
               setVista({ nombre: 'dia', dia, desde: { nombre: 'progreso', periodo, inicio } })
             }}
-            onIr={irA}
           />
         )
       }
@@ -1013,11 +1035,10 @@ function Miga({ servicios }: { servicios: Servicios }) {
             onAnadir={pedirRepetir}
             onQuitarFavorito={(favorito) => void alternarFavorito(favorito)}
             onMarcarFavorito={(plantilla) => void alternarFavorito(plantilla)}
-            onIr={irA}
           />
         )
       case 'recetas':
-        return <Recetas perfil={perfil ?? perfilInicial()} aviso={nodoAviso} onIr={irA} />
+        return <Recetas perfil={perfil ?? perfilInicial()} aviso={nodoAviso} />
       case 'detalle': {
         const { comida, desde } = vista
         return (
@@ -1068,6 +1089,11 @@ function Miga({ servicios }: { servicios: Servicios }) {
 
   return (
     <>
+      <MenuLateral
+        activa={SECCION_DE_VISTA[vista.nombre]}
+        conPestana={vista.nombre !== 'perfil' && vista.nombre in SECCION_DE_VISTA}
+        onIr={irA}
+      />
       {pintarVista()}
       {porRepetir && (
         <ConfirmarRepetir
